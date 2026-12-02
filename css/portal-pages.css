@@ -3821,3 +3821,102 @@ html[data-auth="admin"] li.admin-only-feature {
 body:has(.itinerary-bottom-nav) .site-footer {
   padding-bottom: 5.5rem;
 }
+
+
+/* ==========================================================================
+   Fixed Vertical Text Alignment Across Cards (Attractions, QR Passes, Events)
+   ========================================================================== */
+.portal-item-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-item-title {
+  min-height: 2.6em;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.portal-item-desc {
+  min-height: 2.9em;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.profile-pass-item {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.profile-pass-item > div:first-child {
+  min-height: 3.7rem;
+}
+
+.profile-pass-item > div:last-child {
+  margin-top: auto;
+}
+
+.event-catalog-banner {
+  min-height: 280px;
+}
+
+.event-catalog-banner-content h3 {
+  min-height: 1.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.event-catalog-banner-content p {
+  min-height: 2.9em;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+
+/* ==========================================================================
+   Minimalist Boxless Style for Portal Stats, QR Cards, Calendar & About
+   ========================================================================== */
+.portal-stat-card,
+[data-theme="dark"] .portal-stat-card,
+.profile-pass-item,
+[data-theme="dark"] .profile-pass-item,
+.profile-pass-item > div:nth-child(2),
+.about-hero-card,
+.about-purpose-card,
+.about-feature-card,
+.schedule-calendar-section,
+.calendar-view-card,
+.schedule-day-events-panel,
+[data-theme="dark"] .about-hero-card,
+[data-theme="dark"] .about-purpose-card,
+[data-theme="dark"] .about-feature-card,
+[data-theme="dark"] .schedule-calendar-section,
+[data-theme="dark"] .calendar-view-card,
+[data-theme="dark"] .schedule-day-events-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Remove grey background box behind all portal filter bars */
+.portal-filter-bar,
+[data-theme="dark"] .portal-filter-bar,
+.portal-dropdown-group,
+[data-theme="dark"] .portal-dropdown-group {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}

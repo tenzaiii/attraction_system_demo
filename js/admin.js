@@ -1950,7 +1950,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const downloadAnchor = document.createElement('a');
     const todayDate = new Date().toISOString().slice(0, 10);
     downloadAnchor.href = url;
-    downloadAnchor.setAttribute('download', `AttractionsEase_Analytics_Report_${todayDate}.csv`);
+    downloadAnchor.setAttribute('download', `AttractionEase_Analytics_Report_${todayDate}.csv`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     document.body.removeChild(downloadAnchor);

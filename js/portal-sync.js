@@ -132,16 +132,6 @@
                   <span class="rating-count">(${item.reviews || '120'})</span>
                 </div>
                 <p class="portal-item-desc">${item.description || 'Explore verified visitor spots with real-time capacity monitoring.'}</p>
-                <div class="portal-item-meta-list">
-                  <div class="portal-item-meta-row">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-                    <span>${locationStr}</span>
-                  </div>
-                  <div class="portal-item-meta-row">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>${hoursStr}</span>
-                  </div>
-                </div>
               </div>
             </article>
           `;

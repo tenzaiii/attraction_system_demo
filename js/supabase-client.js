@@ -20,12 +20,12 @@
           autoRefreshToken: true
         }
       });
-      console.log('⚡ [AttractionsEase] Supabase client connected to project:', config.url);
+      console.log('⚡ [AttractionEase] Supabase client connected to project:', config.url);
     } catch (err) {
-      console.error('❌ [AttractionsEase] Failed to initialize Supabase client:', err);
+      console.error('❌ [AttractionEase] Failed to initialize Supabase client:', err);
     }
   } else {
-    console.info('ℹ️ [AttractionsEase] Running in offline demo mode. Fill in credentials in js/supabase-config.js to connect to live Supabase.');
+    console.info('ℹ️ [AttractionEase] Running in offline demo mode. Fill in credentials in js/supabase-config.js to connect to live Supabase.');
   }
 
   const TourismHubSupabase = {

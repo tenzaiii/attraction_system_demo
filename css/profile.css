@@ -414,3 +414,20 @@
         padding: 1rem !important;
       }
     }
+
+
+/* ==========================================================================
+   Minimalist Boxless Style for Profile Sidebar & Settings Cards
+   ========================================================================== */
+.profile-nav-card,
+.profile-sidebar-card,
+.profile-tabs-nav,
+.settings-group-card,
+[data-theme="dark"] .profile-nav-card,
+[data-theme="dark"] .profile-sidebar-card,
+[data-theme="dark"] .profile-tabs-nav,
+[data-theme="dark"] .settings-group-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}

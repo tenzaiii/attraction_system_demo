@@ -713,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = `AttractionsEase-QR-${code}.png`;
+      a.download = `AttractionEase-QR-${code}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
