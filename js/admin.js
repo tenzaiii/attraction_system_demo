@@ -532,6 +532,63 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  async function fetchNominatimCoords(title, location) {
+    const cleanTitle = String(title || '').replace(/\s*[(&•·-].*$/, '').trim();
+    const loc = String(location || 'Manila').trim();
+    const queries = [
+      `${title}, ${loc}, Philippines`,
+      cleanTitle && cleanTitle !== title ? `${cleanTitle}, ${loc}, Philippines` : null,
+      cleanTitle ? `${cleanTitle}, Metro Manila, Philippines` : null,
+      `${loc}, Metro Manila, Philippines`
+    ].filter(Boolean);
+
+    for (const q of queries) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph&q=${encodeURIComponent(q)}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+          return {
+            lat: parseFloat(Number(data[0].lat).toFixed(6)),
+            lng: parseFloat(Number(data[0].lon).toFixed(6))
+          };
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  document.getElementById('attrAutoGeocodeBtn')?.addEventListener('click', async () => {
+    const titleVal = document.getElementById('attrFormTitle')?.value.trim() || '';
+    const locVal = document.getElementById('attrFormLocation')?.value || 'Manila';
+    if (!titleVal) {
+      await TourismHubDialog.alert('Please enter an Attraction Title first so coordinates can be looked up.', { title: 'Title Required' });
+      return;
+    }
+    const btn = document.getElementById('attrAutoGeocodeBtn');
+    const origText = btn ? btn.textContent : 'Auto-Fill Coordinates';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Locating...';
+    }
+    const coords = await fetchNominatimCoords(titleVal, locVal);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+    if (coords) {
+      const latEl = document.getElementById('attrFormLat');
+      const lngEl = document.getElementById('attrFormLng');
+      if (latEl) latEl.value = coords.lat;
+      if (lngEl) lngEl.value = coords.lng;
+      showToast(`Coordinates auto-filled (${coords.lat}, ${coords.lng})`);
+    } else {
+      await TourismHubDialog.alert('Could not automatically locate exact coordinates for this title. You can enter Latitude and Longitude manually.', { title: 'Location Not Found' });
+    }
+  });
+
   // Open modal to add new attraction
   window.openAddAttractionModal = function() {
     attractionForm?.reset();
@@ -540,6 +597,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('attractionModalId').value = '';
     const mapInput = document.getElementById('attrFormMapEmbed');
     if (mapInput) mapInput.value = '';
+    const latInput = document.getElementById('attrFormLat');
+    const lngInput = document.getElementById('attrFormLng');
+    if (latInput) latInput.value = '';
+    if (lngInput) lngInput.value = '';
     updateAdminMapEmbedPreview(false);
     document.getElementById('attractionModalTitle').textContent = 'Catalog New Attraction';
     attractionModal?.classList.add('active');
@@ -570,6 +631,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mapInput) {
       mapInput.value = item.rawMapEmbed || '';
     }
+    const latInput = document.getElementById('attrFormLat');
+    const lngInput = document.getElementById('attrFormLng');
+    if (latInput) latInput.value = (item.latitude !== undefined && item.latitude !== null && !isNaN(Number(item.latitude))) ? item.latitude : '';
+    if (lngInput) lngInput.value = (item.longitude !== undefined && item.longitude !== null && !isNaN(Number(item.longitude))) ? item.longitude : '';
     updateAdminMapEmbedPreview(Boolean(item.rawMapEmbed));
 
     // Load existing picture (max 1)
@@ -631,6 +696,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = document.getElementById('attrFormStatus')?.value || 'active';
     const desc = document.getElementById('attrFormDesc')?.value.trim();
     const rawMapEmbed = document.getElementById('attrFormMapEmbed')?.value.trim() || '';
+    const rawLatStr = document.getElementById('attrFormLat')?.value.trim() ?? '';
+    const rawLngStr = document.getElementById('attrFormLng')?.value.trim() ?? '';
+    let latitude = rawLatStr !== '' && !isNaN(Number(rawLatStr)) ? Number(rawLatStr) : null;
+    let longitude = rawLngStr !== '' && !isNaN(Number(rawLngStr)) ? Number(rawLngStr) : null;
+
+    if (latitude === null || longitude === null) {
+      const autoCoords = await fetchNominatimCoords(title, location);
+      if (autoCoords) {
+        latitude = autoCoords.lat;
+        longitude = autoCoords.lng;
+      }
+    }
 
     const feeTiers = [];
     const numericPrice = 0;
@@ -660,6 +737,8 @@ document.addEventListener('DOMContentLoaded', () => {
         description: desc,
         rawMapEmbed,
         mapEmbed: resolvedMapEmbed,
+        latitude,
+        longitude,
         image: primaryImg,
         images: finalImages
       };
@@ -688,6 +767,8 @@ document.addEventListener('DOMContentLoaded', () => {
         status,
         rawMapEmbed,
         mapEmbed: resolvedMapEmbed,
+        latitude,
+        longitude,
         image: primaryImg,
         images: finalImages,
         description: desc
@@ -1869,7 +1950,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const downloadAnchor = document.createElement('a');
     const todayDate = new Date().toISOString().slice(0, 10);
     downloadAnchor.href = url;
-    downloadAnchor.setAttribute('download', `TourismHub_Analytics_Report_${todayDate}.csv`);
+    downloadAnchor.setAttribute('download', `AttractionsEase_Analytics_Report_${todayDate}.csv`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     document.body.removeChild(downloadAnchor);

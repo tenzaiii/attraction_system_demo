@@ -44,7 +44,7 @@
       return;
     }
 
-    document.title = `${ev.title || 'Event Details'} — TourismHub Portal`;
+    document.title = `${ev.title || 'Event Details'} — AttractionsEase Portal`;
 
     const parentAttr = catalog.find(a => a.id === ev.parentAttractionId) || null;
     const banner = (ev.images && ev.images[0]) || ev.image || (parentAttr && parentAttr.image) || 'assets/no-image.svg';

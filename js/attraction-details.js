@@ -34,13 +34,70 @@
     return 12742 * Math.asin(Math.sqrt(h));
   }
 
+  const GEO_CACHE_KEY = 'tourismhub_geo_cache_v1';
+  let activeGeocodeReqId = 0;
+
+  function readGeoCache() {
+    try {
+      const raw = localStorage.getItem(GEO_CACHE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeGeoCache(attrId, lat, lng) {
+    if (!attrId || isNaN(lat) || isNaN(lng)) return;
+    try {
+      const cache = readGeoCache();
+      cache[attrId] = { lat, lng };
+      localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {}
+  }
+
+  function extractCoordsFromMapEmbed(rawStr) {
+    const str = String(rawStr || '');
+    if (!str) return null;
+    // Match Google Maps !3dLAT!4dLNG or @LAT,LNG or q=LAT,LNG
+    const m3d = str.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    if (m3d) return { lat: parseFloat(m3d[1]), lng: parseFloat(m3d[2]) };
+    const mAt = str.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (mAt) return { lat: parseFloat(mAt[1]), lng: parseFloat(mAt[2]) };
+    const mQ = str.match(/[?&]q=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (mQ) return { lat: parseFloat(mQ[1]), lng: parseFloat(mQ[2]) };
+    return null;
+  }
+
+  function resolveSyncCoords(attr) {
+    if (!attr) return null;
+    const lat = parseFloat(attr.latitude);
+    const lng = parseFloat(attr.longitude);
+    if (!isNaN(lat) && !isNaN(lng)) return { lat, lng };
+
+    const embedded = extractCoordsFromMapEmbed(attr.rawMapEmbed || attr.mapEmbed || attr.map_embed);
+    if (embedded && !isNaN(embedded.lat) && !isNaN(embedded.lng)) return embedded;
+
+    if (attr.id) {
+      const cached = readGeoCache()[attr.id];
+      if (cached && !isNaN(parseFloat(cached.lat)) && !isNaN(parseFloat(cached.lng))) {
+        return { lat: parseFloat(cached.lat), lng: parseFloat(cached.lng) };
+      }
+    }
+    return null;
+  }
+
   // Returns true when the Leaflet map is being shown (attraction has coordinates)
   function renderLeafletMap(attr) {
     const el = document.getElementById('detailsLeafletMap');
     if (!el || !window.L) return false;
-    const lat = parseFloat(attr.latitude);
-    const lng = parseFloat(attr.longitude);
-    if (isNaN(lat) || isNaN(lng)) return leafletAttrId === attr.id; // keep an already-drawn map
+    const coords = resolveSyncCoords(attr);
+    if (!coords) {
+      if (leafletAttrId !== attr.id) {
+        el.style.display = 'none';
+      }
+      return leafletAttrId === attr.id;
+    }
+    const { lat, lng } = coords;
 
     el.style.display = 'block';
     if (!leafletMap) {
@@ -55,7 +112,7 @@
 
     L.marker([lat, lng]).addTo(leafletLayer).bindPopup(`<b>${mapEsc(attr.title)}</b>`);
     leafletMap.setView([lat, lng], 15);
-    leafletMap.invalidateSize();
+    setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 50);
 
     const layer = leafletLayer;
     if (window.HotelEaseBranches) {
@@ -77,8 +134,53 @@
     return true;
   }
 
+  async function geocodeAndRenderLeafletMap(attr) {
+    if (!attr || !window.L) return;
+    const reqToken = ++activeGeocodeReqId;
+    const rawTitle = String(attr.title || '').trim();
+    const cleanTitle = rawTitle.replace(/\s*[(&•·-].*$/, '').trim();
+    const loc = String(attr.location || 'Manila').trim();
+    const queries = [
+      `${rawTitle}, ${loc}, Philippines`,
+      cleanTitle && cleanTitle !== rawTitle ? `${cleanTitle}, ${loc}, Philippines` : null,
+      cleanTitle ? `${cleanTitle}, Metro Manila, Philippines` : null,
+      `${loc}, Metro Manila, Philippines`
+    ].filter(Boolean);
+
+    for (const q of queries) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph&q=${encodeURIComponent(q)}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (reqToken !== activeGeocodeReqId) return;
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (reqToken !== activeGeocodeReqId) return;
+        if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+          const lat = parseFloat(Number(data[0].lat).toFixed(6));
+          const lng = parseFloat(Number(data[0].lon).toFixed(6));
+          if (!isNaN(lat) && !isNaN(lng)) {
+            writeGeoCache(attr.id, lat, lng);
+            attr.latitude = lat;
+            attr.longitude = lng;
+            if (currentAttraction && currentAttraction.id === attr.id) {
+              currentAttraction.latitude = lat;
+              currentAttraction.longitude = lng;
+              const rendered = renderLeafletMap(currentAttraction);
+              const mapIframe = document.getElementById('detailsGoogleMapIframe');
+              if (rendered && mapIframe && mapIframe.parentElement) {
+                mapIframe.parentElement.style.display = 'none';
+              }
+            }
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
   function populateAttractionDetailsUI(attr) {    if (!attr) return;
-    document.title = `${attr.title} — TourismHub`;
+    document.title = `${attr.title} — AttractionsEase`;
     const titleEl = document.getElementById('detailsTitle');
     const breadcrumbTitle = document.getElementById('breadcrumbCurrentTitle');
     const topHeading = document.getElementById('topPageHeading');
@@ -109,27 +211,33 @@
     if (hoursEl) hoursEl.textContent = attr.operatingHours || '08:00 AM – 06:00 PM';
     if (priceEl) priceEl.textContent = syncedAdmission;
 
-    // Google Map Embed & External Link
-    const mapIframe = document.getElementById('detailsGoogleMapIframe');
+    // Leaflet Interactive Map (Prioritized — No Google Maps Iframe)
     const mapAddrLabel = document.getElementById('detailsMapAddressLabel');
     const mapExtLink = document.getElementById('detailsOpenGoogleMapsLink');
-    const rawMapInput = attr.rawMapEmbed || attr.mapEmbed || attr.map_embed || '';
-    const embedUrl = (window.TourismHubStore && typeof TourismHubStore.normalizeMapEmbedUrl === 'function')
-      ? TourismHubStore.normalizeMapEmbedUrl(rawMapInput, attr.title, attr.location)
-      : `https://maps.google.com/maps?q=${encodeURIComponent(`${attr.title}, ${attr.location || 'Manila'}, Philippines`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
     const usedLeaflet = renderLeafletMap(attr);
-    if (mapIframe && mapIframe.parentElement) mapIframe.parentElement.style.display = usedLeaflet ? 'none' : '';
-    if (!usedLeaflet && mapIframe && mapIframe.getAttribute('src') !== embedUrl) {
-      mapIframe.src = embedUrl;
-      mapIframe.title = `Google Map of ${attr.title}`;
+    if (!usedLeaflet) {
+      // Initialize Leaflet immediately at Metro Manila center while Nominatim resolves exact coordinates
+      const el = document.getElementById('detailsLeafletMap');
+      if (el && window.L) {
+        el.style.display = 'block';
+        if (!leafletMap) {
+          leafletMap = L.map(el);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors', maxZoom: 19
+          }).addTo(leafletMap);
+          leafletMap.setView([14.5995, 120.9842], 12);
+        }
+        setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 50);
+      }
+      geocodeAndRenderLeafletMap(attr);
     }
     if (mapAddrLabel) {
       mapAddrLabel.textContent = `${attr.title} · ${attr.location || 'Metro Manila'}, Philippines`;
     }
     if (mapExtLink) {
       const extQuery = encodeURIComponent(`${attr.title}, ${attr.location || 'Manila'}, Philippines`);
-      mapExtLink.href = `https://www.google.com/maps/search/?api=1&query=${extQuery}`;
+      mapExtLink.href = `https://www.openstreetmap.org/search?query=${extQuery}`;
     }
   }
 
@@ -320,6 +428,10 @@
         if (!liveItem.rawMapEmbed && !liveItem.mapEmbed && prevAttr) {
           liveItem.rawMapEmbed = prevAttr.rawMapEmbed || '';
           liveItem.mapEmbed = prevAttr.mapEmbed || '';
+        }
+        if ((liveItem.latitude == null || isNaN(Number(liveItem.latitude))) && prevAttr && prevAttr.latitude != null) {
+          liveItem.latitude = prevAttr.latitude;
+          liveItem.longitude = prevAttr.longitude;
         }
         const syncedAdmission = liveItem.admission || liveItem.priceLabel || (prevAttr && prevAttr.admission) || '';
         if (syncedAdmission) {

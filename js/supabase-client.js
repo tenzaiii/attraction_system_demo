@@ -20,12 +20,12 @@
           autoRefreshToken: true
         }
       });
-      console.log('⚡ [TourismHub] Supabase client connected to project:', config.url);
+      console.log('⚡ [AttractionsEase] Supabase client connected to project:', config.url);
     } catch (err) {
-      console.error('❌ [TourismHub] Failed to initialize Supabase client:', err);
+      console.error('❌ [AttractionsEase] Failed to initialize Supabase client:', err);
     }
   } else {
-    console.info('ℹ️ [TourismHub] Running in offline demo mode. Fill in credentials in js/supabase-config.js to connect to live Supabase.');
+    console.info('ℹ️ [AttractionsEase] Running in offline demo mode. Fill in credentials in js/supabase-config.js to connect to live Supabase.');
   }
 
   const TourismHubSupabase = {
@@ -472,6 +472,8 @@
         location: item.location || 'Manila',
         badge: isEvent ? (item.parentAttractionId || item.badge || '') : (item.badge || 'Featured'),
         map_embed: item.rawMapEmbed || item.mapEmbed || '',
+        latitude: (item.latitude !== undefined && item.latitude !== null && item.latitude !== '' && !isNaN(Number(item.latitude))) ? Number(item.latitude) : null,
+        longitude: (item.longitude !== undefined && item.longitude !== null && item.longitude !== '' && !isNaN(Number(item.longitude))) ? Number(item.longitude) : null,
         description: item.description || ''
       };
     },
@@ -522,6 +524,12 @@
           if (msg.includes('map_embed') && Object.prototype.hasOwnProperty.call(fallbackPayload, 'map_embed')) {
             console.warn('⚠️ [Supabase] Retrying catalog upsert without `map_embed` column...');
             delete fallbackPayload.map_embed;
+            stripped = true;
+          }
+          if ((msg.includes('latitude') || msg.includes('longitude')) && (Object.prototype.hasOwnProperty.call(fallbackPayload, 'latitude') || Object.prototype.hasOwnProperty.call(fallbackPayload, 'longitude'))) {
+            console.warn('⚠️ [Supabase] Retrying catalog upsert without `latitude`/`longitude` columns...');
+            delete fallbackPayload.latitude;
+            delete fallbackPayload.longitude;
             stripped = true;
           }
           if (!stripped) break;

@@ -537,7 +537,7 @@
           const blobUrl = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = blobUrl;
-          a.download = `TourismHub-QR-${code}.png`;
+          a.download = `AttractionsEase-QR-${code}.png`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
