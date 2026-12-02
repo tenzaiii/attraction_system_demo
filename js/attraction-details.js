@@ -19,8 +19,65 @@
     return (typeof attr.price === 'number' && !isNaN(attr.price)) ? attr.price : 0;
   }
 
-  function populateAttractionDetailsUI(attr) {
-    if (!attr) return;
+  // --- Leaflet map: attraction pin + nearby HotelEase branch pins ---
+  const NEARBY_KM = 5;
+  let leafletMap = null, leafletLayer = null, leafletAttrId = null;
+
+  function mapEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function kmBetween(aLat, aLng, bLat, bLng) {
+    const r = Math.PI / 180;
+    const dLat = (bLat - aLat) * r, dLng = (bLng - aLng) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLng / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+
+  // Returns true when the Leaflet map is being shown (attraction has coordinates)
+  function renderLeafletMap(attr) {
+    const el = document.getElementById('detailsLeafletMap');
+    if (!el || !window.L) return false;
+    const lat = parseFloat(attr.latitude);
+    const lng = parseFloat(attr.longitude);
+    if (isNaN(lat) || isNaN(lng)) return leafletAttrId === attr.id; // keep an already-drawn map
+
+    el.style.display = 'block';
+    if (!leafletMap) {
+      leafletMap = L.map(el);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors', maxZoom: 19
+      }).addTo(leafletMap);
+    }
+    if (leafletLayer) leafletLayer.remove();
+    leafletLayer = L.layerGroup().addTo(leafletMap);
+    leafletAttrId = attr.id;
+
+    L.marker([lat, lng]).addTo(leafletLayer).bindPopup(`<b>${mapEsc(attr.title)}</b>`);
+    leafletMap.setView([lat, lng], 15);
+    leafletMap.invalidateSize();
+
+    const layer = leafletLayer;
+    if (window.HotelEaseBranches) {
+      HotelEaseBranches.getBranches().then(branches => {
+        if (leafletLayer !== layer) return;
+        const pts = [[lat, lng]];
+        const icon = L.icon({ iconUrl: HotelEaseBranches.logo, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -22] });
+        branches.forEach(b => {
+          const bl = parseFloat(b.latitude), bg = parseFloat(b.longitude);
+          if (kmBetween(lat, lng, bl, bg) > NEARBY_KM) return;
+          L.marker([bl, bg], { icon }).addTo(layer).bindPopup(
+            `<b>${mapEsc(b.name)}</b><br>${mapEsc(b.address)}${b.contact ? '<br>' + mapEsc(b.contact) : ''}<br><i>HotelEase branch</i>`
+          );
+          pts.push([bl, bg]);
+        });
+        if (pts.length > 1) leafletMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
+      });
+    }
+    return true;
+  }
+
+  function populateAttractionDetailsUI(attr) {    if (!attr) return;
     document.title = `${attr.title} — TourismHub`;
     const titleEl = document.getElementById('detailsTitle');
     const breadcrumbTitle = document.getElementById('breadcrumbCurrentTitle');
@@ -61,7 +118,9 @@
       ? TourismHubStore.normalizeMapEmbedUrl(rawMapInput, attr.title, attr.location)
       : `https://maps.google.com/maps?q=${encodeURIComponent(`${attr.title}, ${attr.location || 'Manila'}, Philippines`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
-    if (mapIframe && mapIframe.getAttribute('src') !== embedUrl) {
+    const usedLeaflet = renderLeafletMap(attr);
+    if (mapIframe && mapIframe.parentElement) mapIframe.parentElement.style.display = usedLeaflet ? 'none' : '';
+    if (!usedLeaflet && mapIframe && mapIframe.getAttribute('src') !== embedUrl) {
       mapIframe.src = embedUrl;
       mapIframe.title = `Google Map of ${attr.title}`;
     }

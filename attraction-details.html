@@ -20,6 +20,7 @@
     if (localStorage.getItem('tourismhub_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.style.backgroundColor = '#0b1120'; document.documentElement.style.colorScheme = 'dark'; } try { var _a = localStorage.getItem('tourismhub_temp_admin_auth'); var _c = localStorage.getItem('tourismhub_temp_client_auth'); document.documentElement.setAttribute('data-auth', (_a && _a !== 'null') ? 'admin' : (_c && _c !== 'null') ? 'client' : 'guest'); } catch(e) {}
   </script>
   <link rel="stylesheet" href="css/dark-overrides.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 
 <body>
@@ -320,6 +321,7 @@
                   referrerpolicy="no-referrer-when-downgrade"
                   allowfullscreen></iframe>
               </div>
+              <div id="detailsLeafletMap" style="display:none;height:360px;width:100%;border-radius:12px;overflow:hidden;"></div>
             </div>
           </div>
         </div>
@@ -632,6 +634,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/hotelease-branches.js"></script>
 
   <!-- Shared State Store & Universal Modules -->
   <script src="js/store.js"></script>

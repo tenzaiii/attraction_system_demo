@@ -426,7 +426,9 @@
         location: row.location || 'Manila',
         badge: row.badge || 'Featured',
         description: row.description || '',
-        ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
+                ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
+        latitude: row.latitude != null ? Number(row.latitude) : undefined,
+        longitude: row.longitude != null ? Number(row.longitude) : undefined,
         created_at: row.created_at,
         updated_at: row.updated_at
       };
