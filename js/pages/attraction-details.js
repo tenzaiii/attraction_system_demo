@@ -669,7 +669,8 @@
 
     const capacityData = TourismHubStore.getCapacityData();
 
-    grid.innerHTML = others.map(item => {
+    grid.classList.add('other-locations-swiper-host');
+    const slidesHtml = others.map(item => {
       const isFav = TourismHubStore.isFavorite(item.id);
       const slots = capacityData[item.id] || [];
       let capText = `${item.capacityPerSlot || 100} slots`;
@@ -685,7 +686,8 @@
         : '../assets/no-image.svg';
 
       return `
-            <article class="other-loc-card" data-id="${item.id}" style="cursor: pointer; flex: 0 0 260px; scroll-snap-align: start;" onclick="if (!event.target.closest('button')) window.location.href='../pages/attraction-details.html?id=${item.id}'">
+            <div class="swiper-slide">
+            <article class="other-loc-card" data-id="${item.id}" style="cursor: pointer;" onclick="if (!event.target.closest('button')) window.location.href='../pages/attraction-details.html?id=${item.id}'">
               <div class="other-loc-media">
                 <img src="${safeImg}" alt="${item.title}" class="other-loc-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
                 <span class="other-loc-badge">${item.badge || item.category || 'Featured'}</span>
@@ -700,8 +702,26 @@
                 <h3 class="other-loc-title">${item.title}</h3>
               </div>
             </article>
+            </div>
           `;
     }).join('');
+
+    grid.innerHTML = `
+      <div class="swiper other-locations-swiper">
+        <div class="swiper-wrapper">${slidesHtml}</div>
+      </div>
+    `;
+    if (window._otherLocSwiper && typeof window._otherLocSwiper.destroy === 'function') {
+      window._otherLocSwiper.destroy(true, true);
+    }
+    if (typeof window.Swiper === 'function') {
+      window._otherLocSwiper = new window.Swiper('#otherLocationsGrid .other-locations-swiper', {
+        slidesPerView: 'auto',
+        spaceBetween: 16,
+        grabCursor: true,
+        freeMode: true
+      });
+    }
   }
 
   // Booking Modal Logic

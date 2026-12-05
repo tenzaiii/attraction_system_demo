@@ -3016,3 +3016,162 @@ textarea.form-control {
   flex-shrink: 0;
   margin-left: 0.15rem;
 }
+
+/* ==========================================================================
+   Comprehensive Admin Mobile UI Responsive Fixes (<= 900px / <= 768px / <= 480px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  html,
+  body,
+  .admin-layout,
+  .admin-main,
+  .admin-content,
+  .tab-pane {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .admin-sidebar {
+    width: min(280px, 85vw) !important;
+  }
+
+  .admin-header {
+    height: auto !important;
+    min-height: 60px;
+    padding: 0.65rem 1rem !important;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.65rem;
+  }
+
+  .header-title-box {
+    min-width: 0;
+  }
+
+  .header-title-box h1 {
+    font-size: 1.05rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-title-box p {
+    font-size: 0.74rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    gap: 0.45rem !important;
+    flex-shrink: 0;
+  }
+
+  .admin-content {
+    padding: 1rem !important;
+  }
+
+  /* Stack all multi-column admin grids cleanly */
+  .catalog-grid,
+  #adminEventsGrid,
+  .quick-actions-grid,
+  .capacity-slots-grid,
+  .admin-schedule-grid,
+  .scanner-grid,
+  .analytics-charts-grid,
+  .dispatch-layout-grid,
+  .overview-lower-grid,
+  .form-row-2,
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.85rem !important;
+  }
+
+  .kpi-card,
+  .chart-card,
+  .catalog-card,
+  .scanner-card,
+  .dispatch-card,
+  .recent-scans-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 1rem !important;
+  }
+
+  /* Headings, mode switcher & toolbars */
+  .section-heading-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+
+  .section-heading-row > button,
+  .section-heading-row .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #adminCatalogModeTabs {
+    align-self: flex-start;
+  }
+
+  .admin-toolbar,
+  .catalog-toolbar,
+  .filter-controls,
+  .scanner-input-group {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  .admin-toolbar input,
+  .admin-toolbar select,
+  .catalog-toolbar input,
+  .catalog-toolbar select,
+  .scanner-input-group input,
+  .scanner-input-group button {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Scrollable tables inside cards */
+  .table-responsive,
+  .recent-scans-table-wrap,
+  .admin-table-wrap {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Responsive Modals */
+  .admin-modal-overlay,
+  .modal-overlay {
+    padding: 0.75rem !important;
+    align-items: flex-start !important;
+  }
+
+  .admin-modal-content,
+  .modal-dialog {
+    width: 100% !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100vh - 1.5rem) !important;
+    margin: 0 auto !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

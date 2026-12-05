@@ -207,8 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     });
 
-    // Limit initial display unless expanded
-    const displayList = showAll ? filtered : filtered.slice(0, 3);
+    // Include all matching attractions in the horizontal Swiper slider
+    const displayList = filtered;
     const savedAttractions = getSavedSet();
 
     if (displayList.length === 0) {
@@ -234,30 +234,60 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    attractionsGrid.innerHTML = displayList.map(item => `
+    attractionsGrid.classList.add('attractions-swiper-host');
+    const cardsHtml = displayList.map(item => `
+      <div class="swiper-slide">
       <article class="attraction-card" data-id="${item.id}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href='pages/attraction-details.html?id=${item.id}'">
         <div class="card-media-wrapper image-preload-wrapper" onclick="window.location.href='pages/attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View ${item.title} details">
           <img src="${(item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : 'assets/no-image.svg'}" alt="${item.title}" class="card-image is-preloading" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='assets/no-image.svg';">
-          <span class="card-badge-floating">${item.badge || 'Featured'}</span>
           <button class="card-wishlist-btn ${savedAttractions.has(item.id) ? 'saved' : ''}" 
                   aria-label="Save ${item.title}" 
+                  style="left: 12px; right: auto; top: 12px; background: #ffffff; color: ${savedAttractions.has(item.id) ? '#ef4444' : '#475569'}; box-shadow: 0 2px 8px rgba(0,0,0,0.16);"
                   onclick="event.stopPropagation(); toggleWishlist('${item.id}', '${item.title}')">
-            <i class="bi bi-heart" style="font-size:20px" aria-hidden="true"></i>
+            <i class="bi ${savedAttractions.has(item.id) ? 'bi-heart-fill' : 'bi-heart'}" style="font-size:18px" aria-hidden="true"></i>
           </button>
+          <span class="card-badge-floating" style="right: 12px; left: auto; top: 12px; background: #0f766e; color: #ffffff; font-weight: 700; font-size: 0.78rem; padding: 0.35rem 0.85rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3);">${item.category || 'Tourist Spot'}</span>
         </div>
-        <div class="card-body">
-          <h3 class="card-title" style="cursor: pointer;" onclick="window.location.href='pages/attraction-details.html?id=${item.id}'" title="View details">${item.title}</h3>
-          <p class="card-subtitle">${item.category}</p>
-          <div class="card-meta-row">
-            <div class="card-rating">
-              <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
-              <span>${item.rating || '4.8'}</span>
-              <span class="rating-count">(${item.reviews || 'New'})</span>
-            </div>
+        <div class="card-body" style="padding: 1.15rem 1.2rem 1.25rem; display: flex; flex-direction: column; gap: 0.55rem;">
+          <h3 class="card-title" style="cursor: pointer; margin: 0; font-size: 1.08rem; font-weight: 800;" onclick="window.location.href='pages/attraction-details.html?id=${item.id}'" title="View details">${item.title}</h3>
+          <div class="card-rating" style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem;">
+            <i class="bi bi-star-fill star-icon" style="color: #f59e0b;" aria-hidden="true"></i>
+            <span style="font-weight: 800; color: var(--text-main);">${item.rating || '4.8'}</span>
+            <span class="rating-count" style="color: var(--text-muted);">(${item.reviews || 'New'})</span>
           </div>
+          <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${item.description || 'Explore this featured destination and reserve your digital QR pass.'}</p>
         </div>
       </article>
+      </div>
     `).join('');
+
+    attractionsGrid.innerHTML = `
+      <div class="swiper attractions-swiper">
+        <div class="swiper-wrapper">${cardsHtml}</div>
+        <div class="swiper-button-prev" aria-label="Previous Attractions"></div>
+        <div class="swiper-button-next" aria-label="Next Attractions"></div>
+        <div class="swiper-scrollbar"></div>
+      </div>
+    `;
+    if (window._attractionsSwiper && typeof window._attractionsSwiper.destroy === 'function') {
+      window._attractionsSwiper.destroy(true, true);
+    }
+    if (typeof window.Swiper === 'function') {
+      window._attractionsSwiper = new window.Swiper('#attractionsGrid .attractions-swiper', {
+        slidesPerView: 'auto',
+        spaceBetween: 20,
+        grabCursor: true,
+        freeMode: true,
+        navigation: {
+          nextEl: '#attractionsGrid .swiper-button-next',
+          prevEl: '#attractionsGrid .swiper-button-prev'
+        },
+        scrollbar: {
+          el: '#attractionsGrid .swiper-scrollbar',
+          draggable: true
+        }
+      });
+    }
   }
 
   let currentEventSlideIndex = 0;
@@ -400,7 +430,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isActive = idx === currentEventSlideIndex;
 
       return `
-        <article class="event-banner-slide ${isActive ? 'active' : ''}" data-slide-index="${idx}" data-event-id="${esc(ev.id)}" aria-hidden="${isActive ? 'false' : 'true'}">
+        <div class="swiper-slide">
+        <article class="event-banner-slide active" data-slide-index="${idx}" data-event-id="${esc(ev.id)}">
           <img src="${esc(safeImg)}" alt="${esc(ev.title)}" class="event-banner-bg" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
           <div class="event-banner-overlay"></div>
           <div class="event-banner-content">
@@ -418,40 +449,39 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
         </article>
+        </div>
       `;
     }).join('');
 
     const navControlsHtml = filteredEvents.length > 1 ? `
-      <button type="button" class="event-banner-nav-btn prev" onclick="changeFeaturedEventSlide(-1)" aria-label="Previous Featured Event">
-        <i class="bi bi-chevron-left" style="font-size:18px" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="event-banner-nav-btn next" onclick="changeFeaturedEventSlide(1)" aria-label="Next Featured Event">
-        <i class="bi bi-chevron-right" style="font-size:18px" aria-hidden="true"></i>
-      </button>
-      <div class="event-banner-dots" role="tablist" aria-label="Featured Event Slides">
-        ${filteredEvents.map((ev, idx) => `
-          <button type="button" class="event-banner-dot ${idx === currentEventSlideIndex ? 'active' : ''}" onclick="goToFeaturedEventSlide(${idx})" aria-label="Slide ${idx + 1}: ${esc(ev.title)}" aria-pressed="${idx === currentEventSlideIndex ? 'true' : 'false'}"></button>
-        `).join('')}
-      </div>
+      <div class="swiper-button-prev" aria-label="Previous Featured Event"></div>
+      <div class="swiper-button-next" aria-label="Next Featured Event"></div>
+      <div class="swiper-pagination"></div>
     ` : '';
 
     featuredEventsGrid.innerHTML = `
-      <div class="events-banner-track">
-        ${slidesHtml}
+      <div class="swiper events-swiper">
+        <div class="swiper-wrapper">
+          ${slidesHtml}
+        </div>
+        ${navControlsHtml}
       </div>
-      ${navControlsHtml}
     `;
 
-    if (featuredEventsGrid.dataset.carouselHoverBound !== 'true') {
-      featuredEventsGrid.dataset.carouselHoverBound = 'true';
-      featuredEventsGrid.addEventListener('mouseenter', stopEventCarouselAutoPlay);
-      featuredEventsGrid.addEventListener('mouseleave', () => {
-        const count = featuredEventsGrid.querySelectorAll('.event-banner-slide').length;
-        startEventCarouselAutoPlay(count);
+    stopEventCarouselAutoPlay();
+    if (window._eventsSwiper && typeof window._eventsSwiper.destroy === 'function') {
+      window._eventsSwiper.destroy(true, true);
+    }
+    if (typeof window.Swiper === 'function') {
+      window._eventsSwiper = new window.Swiper('#featuredEventsGrid .events-swiper', {
+        slidesPerView: 1,
+        grabCursor: true,
+        loop: filteredEvents.length > 1,
+        autoplay: filteredEvents.length > 1 ? { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true } : false,
+        pagination: { el: '#featuredEventsGrid .swiper-pagination', clickable: true },
+        navigation: { nextEl: '#featuredEventsGrid .swiper-button-next', prevEl: '#featuredEventsGrid .swiper-button-prev' }
       });
     }
-
-    startEventCarouselAutoPlay(filteredEvents.length);
   }
 
   // Helper to update active filter tab UI

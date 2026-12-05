@@ -4502,3 +4502,168 @@ html[data-auth="admin"] .admin-only-feature {
 .event-catalog-banner-scrim {
   background: linear-gradient(90deg, rgba(16, 42, 67, 0.92) 0%, rgba(16, 42, 67, 0.72) 55%, rgba(16, 42, 67, 0.28) 100%) !important;
 }
+
+/* ==========================================================================
+   Swiper.js Carousels & Auto-Width Sliders
+   ========================================================================== */
+.events-swiper {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.events-swiper .swiper-slide {
+  height: auto;
+}
+
+.events-swiper .event-banner-slide {
+  position: relative !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  inset: auto !important;
+  display: flex;
+  min-height: 360px;
+}
+
+.events-swiper .swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 1;
+}
+
+.events-swiper .swiper-pagination-bullet-active {
+  background: #5eead4;
+  width: 22px;
+  border-radius: 999px;
+}
+
+.events-swiper .swiper-button-prev,
+.events-swiper .swiper-button-next {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(16, 42, 67, 0.72);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.events-swiper .swiper-button-prev::after,
+.events-swiper .swiper-button-next::after {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.events-swiper .swiper-button-prev:hover,
+.events-swiper .swiper-button-next:hover {
+  background: #0f766e;
+}
+
+/* Auto-width horizontal Swiper for Homepage Attractions & Other Locations */
+#attractionsGrid.attractions-swiper-host {
+  display: block !important;
+}
+
+.attractions-swiper {
+  width: 100%;
+  padding: 0.25rem 0 1.25rem;
+}
+
+.attractions-swiper .swiper-slide {
+  width: 310px;
+  height: auto;
+  display: flex;
+}
+
+.attractions-swiper .swiper-slide > * {
+  width: 100%;
+}
+
+#otherLocationsGrid.other-locations-swiper-host {
+  display: block !important;
+  overflow: visible !important;
+}
+
+.other-locations-swiper {
+  width: 100%;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.other-locations-swiper .swiper-slide {
+  width: 270px;
+  height: auto;
+  display: flex;
+}
+
+.other-locations-swiper .swiper-slide > * {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .attractions-swiper .swiper-slide {
+    width: 275px;
+  }
+
+  .other-locations-swiper .swiper-slide {
+    width: 245px;
+  }
+}
+
+/* Frameless Hero Location Caption & Slide Controls (Text/Icons Only) */
+.hero-location-caption-pill,
+.hero-location-caption-pill:hover,
+[data-theme="dark"] .hero-location-caption-pill,
+.hero-location-controls,
+[data-theme="dark"] .hero-location-controls,
+.hero-loc-arrow-btn,
+.hero-loc-arrow-btn:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.hero-location-caption-pill {
+  padding: 0.25rem 0 !important;
+}
+
+/* Featured Attractions Swiper Navigation Arrows & Scrollbar */
+.attractions-swiper {
+  padding-bottom: 1.75rem !important;
+}
+
+.attractions-swiper .swiper-button-prev,
+.attractions-swiper .swiper-button-next {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(16, 42, 67, 0.85);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.attractions-swiper .swiper-button-prev::after,
+.attractions-swiper .swiper-button-next::after {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.attractions-swiper .swiper-button-prev:hover,
+.attractions-swiper .swiper-button-next:hover {
+  background: #0f766e;
+}
+
+.attractions-swiper .swiper-scrollbar {
+  background: rgba(98, 125, 152, 0.22);
+  height: 6px;
+  bottom: 2px;
+}
+
+.attractions-swiper .swiper-scrollbar-drag {
+  background: #0f766e;
+  border-radius: 999px;
+}

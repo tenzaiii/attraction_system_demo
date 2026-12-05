@@ -3995,3 +3995,28 @@ body:has(.itinerary-bottom-nav) .site-footer {
     font-size: 0.88rem !important;
   }
 }
+
+/* Standalone Scanner Page Mobile UI Fixes */
+@media (max-width: 900px) {
+  .scanner-page-grid,
+  .scanner-workspace-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  .scanner-manual-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.6rem !important;
+  }
+
+  .scanner-manual-row input,
+  .scanner-manual-row button {
+    width: 100% !important;
+  }
+
+  .scanner-history-card {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}

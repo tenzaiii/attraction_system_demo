@@ -23,6 +23,7 @@
     if (localStorage.getItem('tourismhub_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.style.backgroundColor = '#0b1120'; document.documentElement.style.colorScheme = 'dark'; } try { var _a = localStorage.getItem('tourismhub_temp_admin_auth'); var _c = localStorage.getItem('tourismhub_temp_client_auth'); document.documentElement.setAttribute('data-auth', (_a && _a !== 'null') ? 'admin' : (_c && _c !== 'null') ? 'client' : 'guest'); } catch(e) {}
   </script>
   <link rel="stylesheet" href="css/dark-overrides.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 </head>
 
 <body>
@@ -292,6 +293,25 @@
     <!-- ==========================================================================
          Featured Attractions Section (Exact Match from Screenshot)
          ========================================================================== -->
+    <!-- ==========================================================================
+         Travel Style Personalized Recommendations Slider (Signed-in Users)
+         ========================================================================== -->
+    <section class="featured-section" id="travelStyleSection" style="display: none; padding-top: 1.5rem; padding-bottom: 1rem;">
+      <div class="container">
+        <div class="section-header-row" style="align-items: flex-end; margin-bottom: 1.15rem;">
+          <div>
+            <h2 class="section-title" style="margin-bottom: 0.2rem;">For Your Travel Style</h2>
+            <p id="travelStyleSubtitle" style="margin: 0; font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">Tailored for Heritage &amp; Culture</p>
+          </div>
+          <a href="pages/profile.html" class="see-all-link">
+            <span>Change Style</span>
+            <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="attractions-grid attractions-swiper-host" id="travelStyleGrid"></div>
+      </div>
+    </section>
+
     <section class="featured-section" id="featuredAttractions" style="padding-top: 1.5rem;">
       <div class="container">
 
@@ -873,11 +893,8 @@
   <script src="js/components/profile-dropdown.js"></script>
   <script src="js/components/portal-sync.js"></script>
   <!-- Application Script -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="js/pages/app.js"></script>
-
-
-
-
 </body>
 
 </html>
