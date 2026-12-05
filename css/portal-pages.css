@@ -275,7 +275,7 @@
 [data-theme="dark"] .notif-icon-circle.gold   { background: rgba(202, 138, 4, 0.2) !important; color: #fde047 !important; }
 [data-theme="dark"] .notif-icon-circle.info   { background: rgba(67, 56, 202, 0.2) !important; color: #818cf8 !important; }
 
-[data-theme="dark"] .portal-pill-badge.blue   { background: rgba(24, 59, 86, 0.2) !important; color: #368981 !important; }
+[data-theme="dark"] .portal-pill-badge.blue   { background: #0f766e !important; color: #ffffff !important; }
 [data-theme="dark"] .portal-pill-badge.purple { background: rgba(126, 34, 206, 0.2) !important; color: #c084fc !important; }
 [data-theme="dark"] .portal-pill-badge.pink   { background: rgba(190, 24, 93, 0.2) !important; color: #f472b6 !important; }
 [data-theme="dark"] .portal-pill-badge.green  { background: rgba(4, 120, 87, 0.2) !important; color: #34d399 !important; }

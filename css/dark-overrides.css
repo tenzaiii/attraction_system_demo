@@ -597,3 +597,21 @@
 
 
 
+
+/* Keep homepage & portal capsule search inputs seamless in dark mode */
+[data-theme="dark"] .hero-search-capsule input.hero-search-input,
+[data-theme="dark"] .portal-hero-search input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* High-contrast solid Dark Cyan pills in dark mode */
+[data-theme="dark"] .details-category-pill,
+[data-theme="dark"] .portal-pill-badge.blue,
+[data-theme="dark"] .card-category-badge {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border-color: #368981 !important;
+}
