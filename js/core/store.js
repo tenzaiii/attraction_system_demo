@@ -1,3 +1,32 @@
+// Global relative URL resolver supporting root (index.html) and subfolders (pages/, account/, admin/)
+window.appUrl = function (target) {
+  if (!target || /^(https?:|data:|mailto:|tel:|#|\/)/i.test(target)) return target;
+  const isSub = /\/(pages|account|admin)\//i.test(window.location.pathname || '');
+  const prefix = isSub ? '../' : '';
+  const map = {
+    'index.html': 'index.html',
+    'attractions.html': 'pages/attractions.html',
+    'attraction-details.html': 'pages/attraction-details.html',
+    'event-details.html': 'pages/event-details.html',
+    'capacity.html': 'pages/capacity.html',
+    'notifications.html': 'pages/notifications.html',
+    'passes.html': 'pages/passes.html',
+    'profile.html': 'pages/profile.html',
+    'about.html': 'pages/about.html',
+    'login.html': 'account/login.html',
+    'admin-login.html': 'account/login.html',
+    'admin.html': 'admin/admin.html',
+    'scanner.html': 'admin/scanner.html'
+  };
+  const match = String(target).match(/^([^?#]+)([?#].*)?$/);
+  if (!match) return target;
+  const base = match[1].replace(/^\.\.\//, '');
+  const rest = match[2] || '';
+  if (map[base]) return prefix + map[base] + rest;
+  if (/^(assets|css|js)\//.test(base)) return prefix + base + rest;
+  return target;
+};
+
 (function (window) {
   'use strict';
 

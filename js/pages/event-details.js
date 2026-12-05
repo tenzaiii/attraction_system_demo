@@ -38,7 +38,7 @@
         <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; text-align: center;">
           <h2 style="margin: 0 0 0.5rem; color: var(--text-main);">Event Not Found</h2>
           <p style="margin: 0 0 1.25rem; color: var(--text-muted);">The event you're looking for may have ended or been removed.</p>
-          <a href="attractions.html?mode=events" class="btn-primary-blue" style="text-decoration: none;">Browse All Events</a>
+          <a href="../pages/attractions.html?mode=events" class="btn-primary-blue" style="text-decoration: none;">Browse All Events</a>
         </div>
       `;
       return;
@@ -47,7 +47,7 @@
     document.title = `${ev.title || 'Event Details'} — AttractionEase Portal`;
 
     const parentAttr = catalog.find(a => a.id === ev.parentAttractionId) || null;
-    const banner = (ev.images && ev.images[0]) || ev.image || (parentAttr && parentAttr.image) || 'assets/no-image.svg';
+    const banner = (ev.images && ev.images[0]) || ev.image || (parentAttr && parentAttr.image) || '../assets/no-image.svg';
 
     // Apply full-page lightly blurred poster background
     const posterBg = document.getElementById('eventDetailsPosterBg');
@@ -70,7 +70,7 @@
     container.innerHTML = `
       <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;">
         <div style="position: relative; height: 320px; background: #0f172a;">
-          <img src="${banner}" alt="${esc(ev.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/no-image.svg'">
+          <img src="${banner}" alt="${esc(ev.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='../assets/no-image.svg'">
           <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,23,42,0.82), rgba(15,23,42,0.12));"></div>
           <div style="position: absolute; bottom: 1.5rem; left: 1.5rem; right: 1.5rem; color: #ffffff;">
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
@@ -106,7 +106,7 @@
               <div style="font-size: 1rem; font-weight: 800; color: var(--text-main);">${esc(venueName)}</div>
               <div style="font-size: 0.84rem; color: var(--text-muted); margin: 0.2rem 0 0.85rem;">${esc(locationStr)}</div>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                ${parentAttr ? `<a href="attraction-details.html?id=${encodeURIComponent(parentAttr.id)}" class="btn-outline-sm" style="text-decoration: none;">View Venue Details</a>` : ''}
+                ${parentAttr ? `<a href="../pages/attraction-details.html?id=${encodeURIComponent(parentAttr.id)}" class="btn-outline-sm" style="text-decoration: none;">View Venue Details</a>` : ''}
                 <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline-sm" style="text-decoration: none;">Get Directions &nearr;</a>
               </div>
             </div>
@@ -132,15 +132,15 @@
     if (relSec && relGrid && related.length) {
       relSec.style.display = 'block';
       relGrid.innerHTML = related.map(item => {
-        const img = (item.images && item.images[0]) || item.image || 'assets/no-image.svg';
+        const img = (item.images && item.images[0]) || item.image || '../assets/no-image.svg';
         const itemDate = formatDate(item);
         const itemAdm = item.admission || 'Free Entry';
         const itemVenue = item.attractionTitle || item.location || 'Featured Venue';
         const itemTime = item.operatingHours || 'All Day';
-        const itemUrl = `event-details.html?id=${encodeURIComponent(item.id)}`;
+        const itemUrl = `../pages/event-details.html?id=${encodeURIComponent(item.id)}`;
         return `
           <article class="event-catalog-banner" onclick="window.location.href='${itemUrl}'" style="cursor: pointer;">
-            <img src="${img}" alt="${esc(item.title)}" class="event-catalog-banner-img" onerror="this.src='assets/no-image.svg'">
+            <img src="${img}" alt="${esc(item.title)}" class="event-catalog-banner-img" onerror="this.src='../assets/no-image.svg'">
             <div class="event-catalog-banner-scrim"></div>
             <div class="event-catalog-banner-top">
               <span style="background: rgba(15, 118, 110, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemDate)}</span>
@@ -214,7 +214,7 @@
     const user = getActiveUser();
     if (!user) {
       const returnUrl = encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search);
-      window.location.href = `login.html?redirect=${returnUrl}`;
+      window.location.href = `../account/login.html?redirect=${returnUrl}`;
       return;
     }
 
@@ -229,7 +229,7 @@
     const modal = document.getElementById('eventBookingModal');
     if (!modal) return;
 
-    const banner = (ev.images && ev.images[0]) || ev.image || 'assets/no-image.svg';
+    const banner = (ev.images && ev.images[0]) || ev.image || '../assets/no-image.svg';
     const cap = Number(ev.capacityPerSlot) || 100;
     const booked = Number(ev.bookedCount) || 0;
     const remaining = Math.max(0, cap - booked);
@@ -303,9 +303,9 @@
     window.closeEventBookingModal();
     if (window.TourismHubDialog && typeof TourismHubDialog.alert === 'function') {
       await TourismHubDialog.alert(`Your QR pass for "${activeEventObj.title}" (${partySize} guest${partySize > 1 ? 's' : ''}) has been generated and saved to your Profile!`, { title: 'Pass Confirmed', okText: 'View My Passes' });
-      window.location.href = 'profile.html#passes';
+      window.location.href = '../pages/profile.html#passes';
     } else {
-      window.location.href = 'profile.html#passes';
+      window.location.href = '../pages/profile.html#passes';
     }
   };
 

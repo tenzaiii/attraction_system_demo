@@ -110,8 +110,8 @@
           const isFav = (typeof TourismHubStore.isFavorite === 'function') ? TourismHubStore.isFavorite(item.id) : false;
 
           return `
-            <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href='attraction-details.html?id=${item.id}'">
-              <div class="portal-item-media image-preload-wrapper" onclick="window.location.href='attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View ${item.title} details">
+            <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
+              <div class="portal-item-media image-preload-wrapper" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View ${item.title} details">
                 <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='assets/no-image.svg';">
                 <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
@@ -121,7 +121,7 @@
                 <span class="portal-badge-tag attraction">${badgeLabel}</span>
               </div>
               <div class="portal-item-body">
-                <h3 class="portal-item-title" onclick="window.location.href='attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View details">${item.title}</h3>
+                <h3 class="portal-item-title" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View details">${item.title}</h3>
                 <div class="card-rating" style="margin: 0.25rem 0 0.5rem;">
                   <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
                   <span>${item.rating || '4.8'}</span>
@@ -147,7 +147,7 @@
             const targetId = ev.parentAttractionId || ev.id;
             const parentName = ev.attractionTitle || 'Attraction Event';
             return `
-              <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href='event-details.html?id=${encodeURIComponent(ev.id)}'" title="View ${parentName} & event details">
+              <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href = (window.appUrl ? window.appUrl('event-details.html?id=${encodeURIComponent(ev.id)}') : 'pages/event-details.html?id=${encodeURIComponent(ev.id)}')" title="View ${parentName} & event details">
                 <img src="${(ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : 'assets/no-image.svg'}" alt="${ev.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="upcoming-event-img" onerror="this.src='assets/no-image.svg'">
                 <div class="upcoming-event-details">
                   <span class="upcoming-event-name">${ev.title}</span>
@@ -499,7 +499,7 @@
             </div>
             <h4 style="margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 800; color: var(--text-main, #0f172a);">${added ? 'Added to Your Itinerary!' : 'Removed from Itinerary'}</h4>
             <p style="margin: 0 0 1rem; font-size: 0.86rem; color: var(--text-muted, #64748b);">${title}</p>
-            <a href="capacity.html" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--primary, #0f766e); color: #ffffff; font-size: 0.82rem; font-weight: 700; text-decoration: none;">View My Itinerary</a>
+            <a href="${window.appUrl ? window.appUrl('capacity.html') : 'pages/capacity.html'}" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--primary, #0f766e); color: #ffffff; font-size: 0.82rem; font-weight: 700; text-decoration: none;">View My Itinerary</a>
           </div>
         </div>
       `;

@@ -116,14 +116,14 @@ function renderEmbeddedEventsCalendar() {
         listEl.innerHTML = itinIds.map((id, idx) => {
           const item = catalog.find(a => a.id === id);
           if (!item) return '';
-          const img = item.image || 'assets/no-image.svg';
+          const img = item.image || '../assets/no-image.svg';
           return `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
               <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0f766e); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
-              <img src="${img}" alt="${item.title}" onerror="this.src='assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+              <img src="${img}" alt="${item.title}" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
-                <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
+                <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'} &bull; ${item.operatingHours || 'Open Daily'}</div>
               </div>
             </div>
@@ -166,11 +166,11 @@ function renderEmbeddedEventsCalendar() {
   const renderCalEventCard = (ev) => {
     const targetId = ev.parentAttractionId || ev.id;
     const venueName = ev.attractionTitle || ev.category || 'Metro Manila Attraction';
-    const thumb = (Array.isArray(ev.images) && ev.images[0]) || ev.image || 'assets/no-image.svg';
-    const safeThumb = String(thumb).includes('images.unsplash.com/photo-') ? 'assets/no-image.svg' : thumb;
+    const thumb = (Array.isArray(ev.images) && ev.images[0]) || ev.image || '../assets/no-image.svg';
+    const safeThumb = String(thumb).includes('images.unsplash.com/photo-') ? '../assets/no-image.svg' : thumb;
     return `
-          <article class="schedule-event-item" style="cursor: pointer;" onclick="if (!event.target.closest('a')) window.location.href='event-details.html?id=${encodeURIComponent(ev.id)}'">
-            <img src="${escapeCalHtml(safeThumb)}" alt="${escapeCalHtml(ev.title)}" class="schedule-event-thumb" onerror="this.src='assets/no-image.svg'">
+          <article class="schedule-event-item" style="cursor: pointer;" onclick="if (!event.target.closest('a')) window.location.href='../pages/event-details.html?id=${encodeURIComponent(ev.id)}'">
+            <img src="${escapeCalHtml(safeThumb)}" alt="${escapeCalHtml(ev.title)}" class="schedule-event-thumb" onerror="this.src='../assets/no-image.svg'">
             <div class="schedule-event-main">
               <div class="schedule-event-top">
                 <span class="schedule-event-venue">${escapeCalHtml(venueName)}</span>
@@ -180,7 +180,7 @@ function renderEmbeddedEventsCalendar() {
               <p class="schedule-event-meta">${escapeCalHtml(ev.operatingHours || 'TBA')} · ${Number(ev.capacityPerSlot || 100)} slots</p>
             </div>
             <div class="schedule-event-actions">
-              <a href="event-details.html?id=${encodeURIComponent(ev.id)}" class="btn-outline-sm" style="text-decoration: none;">Details</a>
+              <a href="../pages/event-details.html?id=${encodeURIComponent(ev.id)}" class="btn-outline-sm" style="text-decoration: none;">Details</a>
             </div>
           </article>
         `;
@@ -239,7 +239,7 @@ function resolveItineraryStop(id, catalog, events) {
       title: attr.title || attr.name || 'Attraction',
       mapTarget: attr.title || attr.name || 'Manila',
       location: attr.location || 'Manila',
-      image: (attr.images && attr.images[0]) || attr.image || 'assets/no-image.svg',
+      image: (attr.images && attr.images[0]) || attr.image || '../assets/no-image.svg',
       isEvent: false
     };
   }
@@ -254,7 +254,7 @@ function resolveItineraryStop(id, catalog, events) {
       mapTarget: venueName,
       location: `${venueName} • ${loc}`,
       mapLocation: loc,
-      image: (ev.images && ev.images[0]) || ev.image || (parentAttr && parentAttr.image) || 'assets/no-image.svg',
+      image: (ev.images && ev.images[0]) || ev.image || (parentAttr && parentAttr.image) || '../assets/no-image.svg',
       isEvent: true
     };
   }
@@ -337,7 +337,7 @@ function renderCapacityItineraryTracker() {
   listEl.innerHTML = itinIds.map((id, idx) => {
     const item = resolveItineraryStop(id, catalog, events);
     if (!item) return '';
-    const img = item.image || 'assets/no-image.svg';
+    const img = item.image || '../assets/no-image.svg';
     const isVisited = visitedIds.includes(id);
     const isLast = idx === itinIds.length - 1;
     return `
@@ -351,9 +351,9 @@ function renderCapacityItineraryTracker() {
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
               <input type="checkbox" ${isVisited ? 'checked' : ''} onchange="TourismHubStore.toggleItineraryVisited('${item.id}'); renderCapacityItineraryTracker();" title="Mark as visited" style="width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
               <span style="width: 26px; height: 26px; border-radius: 50%; background: ${isVisited ? '#10b981' : 'var(--primary, #0f766e)'}; color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${isVisited ? '✓' : idx + 1}</span>
-              <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
+              <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
               <div>
-                <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
+                <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'} &bull; ${item.operatingHours || 'Open Daily'}</div>
               </div>
             </div>
@@ -498,7 +498,7 @@ window.openCapacityDetails = function (name, cap, booked, avail, itemId) {
   if (bookBtn) {
     bookBtn.onclick = function () {
       closePortalModal('capacityDetailsModal');
-      window.location.href = `attraction-details.html?id=${encodeURIComponent(targetAttractionId)}`;
+      window.location.href = `../pages/attraction-details.html?id=${encodeURIComponent(targetAttractionId)}`;
     };
   }
 
@@ -553,7 +553,7 @@ function handleScheduleSubmit(e) {
   const parentLoc = parentAttr ? parentAttr.location : 'Metro Manila';
   const parentImg = (parentAttr && parentAttr.image && !String(parentAttr.image).includes('images.unsplash.com/photo-'))
     ? parentAttr.image
-    : 'assets/no-image.svg';
+    : '../assets/no-image.svg';
   const parentImages = (parentAttr && Array.isArray(parentAttr.images) && parentAttr.images.length > 0)
     ? parentAttr.images
     : [parentImg];

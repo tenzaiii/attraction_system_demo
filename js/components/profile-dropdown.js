@@ -73,7 +73,7 @@
       showToast('Signed out successfully. Returning to sign-in portal...');
     }
     setTimeout(() => {
-      window.location.href = 'login.html';
+      window.location.href = (window.appUrl ? window.appUrl('login.html') : 'account/login.html');
     }, 350);
   };
 
@@ -191,22 +191,22 @@
         </div>
 
         <nav class="dropdown-profile-nav" aria-label="Profile Sections">
-          <a href="profile.html#account" class="dropdown-profile-item ${activeTab === 'account' ? 'active' : ''}" data-profile-tab="account" onclick="return navigateProfileSection(event, 'account')">
+          <a href="${window.appUrl ? window.appUrl('profile.html#account') : 'pages/profile.html#account'}" class="dropdown-profile-item ${activeTab === 'account' ? 'active' : ''}" data-profile-tab="account" onclick="return navigateProfileSection(event, 'account')">
             <i class="bi bi-person" style="font-size:18px" aria-hidden="true"></i>
             <span>Account & Security</span>
           </a>
 
-          <a href="profile.html#favorites" class="dropdown-profile-item ${activeTab === 'favorites' ? 'active' : ''}" data-profile-tab="favorites" onclick="return navigateProfileSection(event, 'favorites')">
+          <a href="${window.appUrl ? window.appUrl('profile.html#favorites') : 'pages/profile.html#favorites'}" class="dropdown-profile-item ${activeTab === 'favorites' ? 'active' : ''}" data-profile-tab="favorites" onclick="return navigateProfileSection(event, 'favorites')">
             <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
             <span>Saved Favorites (${favCount})</span>
           </a>
 
-          <a href="profile.html#passes" class="dropdown-profile-item ${activeTab === 'passes' ? 'active' : ''}" data-profile-tab="passes" onclick="return navigateProfileSection(event, 'passes')">
+          <a href="${window.appUrl ? window.appUrl('profile.html#passes') : 'pages/profile.html#passes'}" class="dropdown-profile-item ${activeTab === 'passes' ? 'active' : ''}" data-profile-tab="passes" onclick="return navigateProfileSection(event, 'passes')">
             <i class="bi bi-qr-code-scan" style="font-size:18px" aria-hidden="true"></i>
             <span>My QR Passes (${passCount})</span>
           </a>
 
-          <a href="profile.html#settings" class="dropdown-profile-item ${activeTab === 'settings' ? 'active' : ''}" data-profile-tab="settings" onclick="return navigateProfileSection(event, 'settings')">
+          <a href="${window.appUrl ? window.appUrl('profile.html#settings') : 'pages/profile.html#settings'}" class="dropdown-profile-item ${activeTab === 'settings' ? 'active' : ''}" data-profile-tab="settings" onclick="return navigateProfileSection(event, 'settings')">
             <i class="bi bi-gear" style="font-size:18px" aria-hidden="true"></i>
             <span>Settings & Preferences</span>
           </a>
@@ -234,12 +234,12 @@
         </div>
 
         <div style="padding: 0.85rem;">
-          <a href="login.html" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0f766e 0%, #183b56 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
+          <a href="${window.appUrl ? window.appUrl('login.html') : 'account/login.html'}" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0f766e 0%, #183b56 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
             <i class="bi bi-box-arrow-in-right" style="font-size:16px" aria-hidden="true"></i>
             <span>Sign In / Create Account</span>
           </a>
 
-          <a href="attractions.html" class="dropdown-action-btn" style="text-decoration: none;">
+          <a href="${window.appUrl ? window.appUrl('attractions.html') : 'pages/attractions.html'}" class="dropdown-action-btn" style="text-decoration: none;">
             <i class="bi bi-compass" style="font-size:16px" aria-hidden="true"></i>
             <span>Browse Attractions & Events</span>
           </a>
@@ -267,9 +267,9 @@
     }
     const auth = getActiveUser();
     if (auth.user) {
-      window.location.href = 'profile.html';
+      window.location.href = (window.appUrl ? window.appUrl('profile.html') : 'pages/profile.html');
     } else {
-      window.location.href = 'login.html?redirect=profile.html';
+      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'account/login.html?redirect=profile.html');
     }
   };
 
@@ -281,7 +281,7 @@
     }
     const auth = getActiveUser();
     if (!auth.user) {
-      window.location.href = 'login.html?redirect=profile.html';
+      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'account/login.html?redirect=profile.html');
       return false;
     }
 
@@ -359,7 +359,7 @@
         ${listHtml}
       </div>
       <div class="notif-dropdown-footer">
-        <a href="notifications.html" class="notif-dropdown-see-all">
+        <a href="${window.appUrl ? window.appUrl('notifications.html') : 'pages/notifications.html'}" class="notif-dropdown-see-all">
           <span>See More Notifications</span>
           <i class="bi bi-chevron-right" style="font-size:15px" aria-hidden="true"></i>
         </a>
@@ -377,7 +377,7 @@
           const label = (t === 'alert' || t === 'weather' || item.priority === 'urgent') ? 'Alert' : (t === 'event' ? 'Event' : 'Announcement');
           window.openAnnouncementDetail(item.title || 'Announcement', item.text || '', label, item.timestamp || 'Recent', item.target || 'All Visitors');
         } else {
-          window.location.href = 'notifications.html';
+          window.location.href = (window.appUrl ? window.appUrl('notifications.html') : 'pages/notifications.html');
         }
       });
     });

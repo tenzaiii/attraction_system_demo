@@ -38,14 +38,14 @@
       listEl.innerHTML = itinIds.map((id, idx) => {
         const item = catalog.find(a => a.id === id);
         if (!item) return '';
-        const img = item.image || 'assets/no-image.svg';
+        const img = item.image || '../assets/no-image.svg';
         return `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
               <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0f766e); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
-              <img src="${img}" alt="${item.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'" style="width: 54px; height: 42px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+              <img src="${img}" alt="${item.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width: 54px; height: 42px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
-                <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
+                <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'} &bull; ${item.operatingHours || 'Open Daily'}</div>
               </div>
             </div>
@@ -75,7 +75,7 @@
             <i class="bi bi-heart" style="font-size:48px;margin: 0 auto 0.75rem" aria-hidden="true"></i>
             <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">No Saved Favorites Yet</h3>
             <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 420px; margin: 0.5rem auto 1.25rem;">Browse our attractions catalog and tap the heart icon on any destination to save it here for quick access.</p>
-            <a href="attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Explore Attractions</a>
+            <a href="../pages/attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Explore Attractions</a>
           </div>
         `;
         return;
@@ -85,12 +85,12 @@
       const favItems = favIds.map(id => catalog.find(c => c.id === id)).filter(Boolean);
 
       listEl.innerHTML = favItems.map(item => {
-        const fallbackImg = item.image || 'assets/no-image.svg';
+        const fallbackImg = item.image || '../assets/no-image.svg';
         return `
           <div class="profile-pass-item" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="position: relative; border-radius: 8px; overflow: hidden; height: 160px; margin-bottom: 0.85rem;">
-                <img src="${fallbackImg}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+                <img src="${fallbackImg}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
                 <span class="portal-pill-badge blue" style="position: absolute; top: 10px; left: 10px; backdrop-filter: blur(4px);">${item.category || item.badge || 'Attraction'}</span>
               </div>
               <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">${item.title}</h4>
@@ -104,7 +104,7 @@
             </div>
 
             <div style="display: flex; gap: 0.5rem; margin-top: auto; pt: 0.5rem; border-top: 1px solid var(--border);">
-              <a href="index.html#featuredAttractions" class="btn-primary-blue" style="flex: 1; text-align: center; justify-content: center; text-decoration: none; font-size: 0.82rem; padding: 0.55rem;">
+              <a href="../index.html#featuredAttractions" class="btn-primary-blue" style="flex: 1; text-align: center; justify-content: center; text-decoration: none; font-size: 0.82rem; padding: 0.55rem;">
                 Book Pass
               </a>
               <button type="button" onclick="removeProfileFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}')" style="padding: 0.55rem 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; color: #ef4444; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;" title="Remove from favorites">
@@ -334,7 +334,7 @@
       const user = admin || client;
 
       if (!user) {
-        window.location.href = 'login.html';
+        window.location.href = '../account/login.html';
         return;
       }
 
@@ -565,7 +565,7 @@
               <i class="bi bi-qr-code-scan" style="font-size:48px;margin: 0 auto 0.75rem; color: var(--text-muted)" aria-hidden="true"></i>
               <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">No Digital Passes Issued Yet</h3>
               <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 420px; margin: 0.5rem auto 1.25rem;">Explore our featured attractions and festivals to reserve your priority entry pass.</p>
-              <a href="attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Browse Catalog</a>
+              <a href="../pages/attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Browse Catalog</a>
             </div>
           `;
         } else {

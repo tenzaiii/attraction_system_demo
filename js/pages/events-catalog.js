@@ -75,7 +75,7 @@
     }
 
     grid.innerHTML = events.map(ev => {
-      const thumb = (ev.images && ev.images[0]) || ev.image || 'assets/no-image.svg';
+      const thumb = (ev.images && ev.images[0]) || ev.image || '../assets/no-image.svg';
       const dateStr = formatEventDate(ev);
       const timeStr = ev.operatingHours || 'All Day';
       const venue = ev.attractionTitle || ev.location || 'Featured Venue';
@@ -84,13 +84,13 @@
       const booked = Number(ev.bookedCount) || 0;
       const fillPct = Math.min(100, Math.round((booked / Math.max(1, cap)) * 100));
 
-      const evUrl = `event-details.html?id=${encodeURIComponent(ev.id)}`;
+      const evUrl = `../pages/event-details.html?id=${encodeURIComponent(ev.id)}`;
       const inItin = (window.TourismHubStore && typeof TourismHubStore.getItinerary === 'function')
         ? TourismHubStore.getItinerary().includes(ev.id)
         : false;
       return `
         <article class="event-catalog-banner" onclick="window.location.href='${evUrl}'" style="cursor: pointer;">
-          <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" onerror="this.src='assets/no-image.svg'">
+          <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" onerror="this.src='../assets/no-image.svg'">
           <div class="event-catalog-banner-scrim"></div>
           <div class="event-catalog-banner-content">
             <div style="font-size: 0.84rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(venue)} &bull; ${esc(dateStr)} &bull; ${esc(timeStr)}</div>

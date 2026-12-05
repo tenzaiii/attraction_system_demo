@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       heroLocationCaptionText.textContent = `${activeItem.title} \u2022 ${activeItem.location || 'Metro Manila'}`;
     }
     if (activeItem && heroLocationCaptionLink) {
-      heroLocationCaptionLink.href = `attraction-details.html?id=${encodeURIComponent(activeItem.id)}`;
+      heroLocationCaptionLink.href = `pages/attraction-details.html?id=${encodeURIComponent(activeItem.id)}`;
     }
   }
 
@@ -235,8 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     attractionsGrid.innerHTML = displayList.map(item => `
-      <article class="attraction-card" data-id="${item.id}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href='attraction-details.html?id=${item.id}'">
-        <div class="card-media-wrapper image-preload-wrapper" onclick="window.location.href='attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View ${item.title} details">
+      <article class="attraction-card" data-id="${item.id}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href='pages/attraction-details.html?id=${item.id}'">
+        <div class="card-media-wrapper image-preload-wrapper" onclick="window.location.href='pages/attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View ${item.title} details">
           <img src="${(item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : 'assets/no-image.svg'}" alt="${item.title}" class="card-image is-preloading" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='assets/no-image.svg';">
           <span class="card-badge-floating">${item.badge || 'Featured'}</span>
           <button class="card-wishlist-btn ${savedAttractions.has(item.id) ? 'saved' : ''}" 
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </button>
         </div>
         <div class="card-body">
-          <h3 class="card-title" style="cursor: pointer;" onclick="window.location.href='attraction-details.html?id=${item.id}'" title="View details">${item.title}</h3>
+          <h3 class="card-title" style="cursor: pointer;" onclick="window.location.href='pages/attraction-details.html?id=${item.id}'" title="View details">${item.title}</h3>
           <p class="card-subtitle">${item.category}</p>
           <div class="card-meta-row">
             <div class="card-rating">
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       const hasImage = safeImg && !String(safeImg).includes('no-image.svg');
-      const detailsHref = `event-details.html?id=${encodeURIComponent(ev.id)}`;
+      const detailsHref = `pages/event-details.html?id=${encodeURIComponent(ev.id)}`;
       const dateText = formatBannerEventDate(ev);
       const isActive = idx === currentEventSlideIndex;
 
@@ -514,7 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       heroSearchDropdown.innerHTML = matches.map(item => {
         const img = (item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : 'assets/no-image.svg';
         return `
-          <a href="attraction-details.html?id=${encodeURIComponent(item._targetId)}" class="hero-search-result-item" role="option">
+          <a href="pages/attraction-details.html?id=${encodeURIComponent(item._targetId)}" class="hero-search-result-item" role="option">
             <img src="${img}" alt="${item.title}" class="hero-search-result-thumb" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
             <div style="min-width: 0;">
               <div style="font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</div>
@@ -625,7 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('')}
       </div>
       <div style="margin-top: 1.15rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
-        <a href="notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
+        <a href="pages/notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
           <span>See More Notifications</span>
           <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
         </a>
@@ -737,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ticketsBody.innerHTML = `
         <div style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
           <p style="margin-bottom: 1rem;">Please sign in to view QR codes for passes you have booked.</p>
-          <a href="login.html?redirect=index.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Sign In to View Passes</a>
+          <a href="account/login.html?redirect=index.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Sign In to View Passes</a>
         </div>
       `;
       return;
@@ -831,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!clientAuth && !adminAuth) {
       // Redirect to login page with return parameter to resume booking
-      window.location.href = `login.html?redirect=index.html%23featuredAttractions`;
+      window.location.href = `account/login.html?redirect=index.html%23featuredAttractions`;
       return;
     }
 
@@ -1060,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     showToast('Signed out successfully. Returning to sign in gateway...');
     setTimeout(() => {
-      window.location.href = 'login.html';
+      window.location.href = 'account/login.html';
     }, 450);
   };
 
@@ -1160,7 +1160,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>` : ''}
         </div>
         ${adminAuth ? `
-        <button type="button" class="dropdown-action-btn" style="color: #0f766e; border-color: #c9d9e7; background: #e6eff6;" onclick="location.href='admin.html'">
+        <button type="button" class="dropdown-action-btn" style="color: #0f766e; border-color: #c9d9e7; background: #e6eff6;" onclick="location.href='admin/admin.html'">
           <i class="bi bi-qr-code" style="font-size:15px" aria-hidden="true"></i>
           <span>Open Operator Admin Dashboard</span>
         </button>` : ''}
@@ -1204,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (authLink) {
         authLink.style.display = 'inline-flex';
         authLink.innerHTML = `<i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i><span>Sign In</span>`;
-        authLink.href = 'login.html';
+        authLink.href = 'account/login.html';
       }
       // Hide tourist name and profile icon completely when exploring as guest
       if (profileBtn) {

@@ -9,17 +9,17 @@
   <title>AttractionEase — Attraction Operator Admin Dashboard</title>
 
   <!-- Favicon SVG -->
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="../assets/logo.png">
 
   <!-- Admin Stylesheet (Separated) -->
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="../css/admin.css">
 
   <script>
     if (localStorage.getItem('tourismhub_theme') === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
   </script>
-  <link rel="stylesheet" href="css/dark-overrides.css">
+  <link rel="stylesheet" href="../css/dark-overrides.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
@@ -34,7 +34,7 @@
       <!-- Sidebar Brand -->
       <div class="sidebar-brand">
         <a href="admin.html" class="brand-link">
-          <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon" style="object-fit: contain; border-radius: 50%">
+          <img src="../assets/logo.png" alt="AttractionEase Logo" class="brand-icon" style="object-fit: contain; border-radius: 50%">
           <span class="brand-title">AttractionEase</span>
           <span class="brand-badge">ADMIN</span>
         </a>
@@ -88,7 +88,7 @@
 
       <!-- Sidebar Footer User Profile -->
       <div class="sidebar-footer">
-        <div class="user-snippet" onclick="window.location.href='profile.html'" style="cursor: pointer;" title="View Profile">
+        <div class="user-snippet" onclick="window.location.href='../pages/profile.html'" style="cursor: pointer;" title="View Profile">
           <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%230284c7'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans,Inter,sans-serif' font-size='28' font-weight='400' fill='%23ffffff'%3EJR%3C/text%3E%3C/svg%3E"
             alt="Administrator Profile" class="user-avatar">
           <div class="user-info">
@@ -97,11 +97,11 @@
           </div>
         </div>
         <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
-          <a href="index.html" class="public-portal-link" style="flex: 1; margin-top: 0;" title="Open Public Tourist Portal">
+          <a href="../index.html" class="public-portal-link" style="flex: 1; margin-top: 0;" title="Open Public Tourist Portal">
             <i class="bi bi-box-arrow-up-right" style="font-size:14px" aria-hidden="true"></i>
             <span>Public</span>
           </a>
-          <a href="login.html" class="public-portal-link" style="flex: 1; margin-top: 0; color: #f87171; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08);" title="Lock Terminal & Log Out" onclick="if(window.TourismHubStore){TourismHubStore.adminLogout();}">
+          <a href="../account/login.html" class="public-portal-link" style="flex: 1; margin-top: 0; color: #f87171; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08);" title="Lock Terminal & Log Out" onclick="if(window.TourismHubStore){TourismHubStore.adminLogout();}">
             <i class="bi bi-box-arrow-right" style="font-size:14px" aria-hidden="true"></i>
             <span>Sign Out</span>
           </a>
@@ -901,13 +901,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- HTML5 QR Code Scanner Library -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/supabase-client.js"></script>
+  <script src="../js/core/supabase-config.js"></script>
+  <script src="../js/core/supabase-client.js"></script>
 
   <!-- Shared State Store & Synchronization -->
-  <script src="js/store.js"></script>
+  <script src="../js/core/store.js"></script>
   <!-- Admin Application Script (Separated) -->
-  <script src="js/admin.js"></script>
+  <script src="../js/admin/admin.js"></script>
 </body>
 
 </html>

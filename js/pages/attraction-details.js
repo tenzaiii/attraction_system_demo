@@ -261,7 +261,7 @@
       searchInput.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           const q = encodeURIComponent(this.value.trim());
-          if (q) window.location.href = `attractions.html?search=${q}`;
+          if (q) window.location.href = `../pages/attractions.html?search=${q}`;
         }
       });
     }
@@ -308,12 +308,12 @@
       }
 
       gridEl.innerHTML = eventsList.map(ev => {
-        const img = (Array.isArray(ev.images) && ev.images[0]) || ev.image || 'assets/no-image.svg';
+        const img = (Array.isArray(ev.images) && ev.images[0]) || ev.image || '../assets/no-image.svg';
         const { schedule, time } = splitScheduleAndTime(ev);
-        const eventUrl = `event-details.html?id=${encodeURIComponent(ev.id)}`;
+        const eventUrl = `../pages/event-details.html?id=${encodeURIComponent(ev.id)}`;
         return `
               <article class="event-catalog-banner" onclick="window.location.href='${eventUrl}'" style="cursor: pointer;">
-                <img src="${esc(img)}" alt="${esc(ev.title)}" class="event-catalog-banner-img" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+                <img src="${esc(img)}" alt="${esc(ev.title)}" class="event-catalog-banner-img" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
                 <div class="event-catalog-banner-scrim"></div>
                 <div class="event-catalog-banner-content">
                   <div style="font-size: 0.84rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(ev.location || 'Featured Venue')} &bull; ${esc(schedule)} &bull; ${esc(time)}</div>
@@ -413,7 +413,7 @@
       if (liveItem) {
         // Prioritize catalog image first (1 picture limit), falling back to bucket photos
         const liveImages = (Array.isArray(liveItem.images) ? liveItem.images : (liveItem.image ? [liveItem.image] : []))
-          .filter(url => url && typeof url === 'string' && !url.includes('images.unsplash.com/photo-') && !url.includes('assets/no-image.svg'));
+          .filter(url => url && typeof url === 'string' && !url.includes('images.unsplash.com/photo-') && !url.includes('../assets/no-image.svg'));
         const combinedImages = [
           ...liveImages,
           ...bucketPhotos
@@ -474,7 +474,7 @@
 
     // If no images left, use default "No Image Available" picture
     if (rawImages.length === 0) {
-      rawImages = ['assets/no-image.svg'];
+      rawImages = ['../assets/no-image.svg'];
     }
 
     currentGallery = rawImages.map((url, idx) => ({
@@ -510,14 +510,14 @@
       mainImg.referrerPolicy = 'no-referrer';
       mainImg.onerror = function () {
         this.onerror = null;
-        this.src = 'assets/no-image.svg';
+        this.src = '../assets/no-image.svg';
         this.style.opacity = '1';
       };
       mainImg.onload = function () {
         mainImg.style.opacity = '1';
       };
       mainImg.style.opacity = '0.75';
-      mainImg.src = slide.url || 'assets/no-image.svg';
+      mainImg.src = slide.url || '../assets/no-image.svg';
       mainImg.alt = slide.caption || 'Attraction image';
       if (mainImg.complete) {
         mainImg.style.opacity = '1';
@@ -560,7 +560,7 @@
           <button type="button" class="carousel-thumb-btn ${idx === currentSlideIndex ? 'active' : ''}" 
                   data-index="${idx}"
                   onclick="jumpToSlide(${idx})" aria-label="Go to slide ${idx + 1}: ${slide.caption}">
-            <img src="${slide.url}" alt="${slide.caption}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+            <img src="${slide.url}" alt="${slide.caption}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
           </button>
         `).join('');
   }
@@ -682,12 +682,12 @@
       const priceStr = item.admission || item.priceLabel || (numericPrice > 0 ? `₱${numericPrice}` : 'Free Admission');
       const safeImg = (item.image && !String(item.image).includes('images.unsplash.com/photo-'))
         ? item.image
-        : 'assets/no-image.svg';
+        : '../assets/no-image.svg';
 
       return `
-            <article class="other-loc-card" data-id="${item.id}" style="cursor: pointer; flex: 0 0 260px; scroll-snap-align: start;" onclick="if (!event.target.closest('button')) window.location.href='attraction-details.html?id=${item.id}'">
+            <article class="other-loc-card" data-id="${item.id}" style="cursor: pointer; flex: 0 0 260px; scroll-snap-align: start;" onclick="if (!event.target.closest('button')) window.location.href='../pages/attraction-details.html?id=${item.id}'">
               <div class="other-loc-media">
-                <img src="${safeImg}" alt="${item.title}" class="other-loc-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+                <img src="${safeImg}" alt="${item.title}" class="other-loc-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
                 <span class="other-loc-badge">${item.badge || item.category || 'Featured'}</span>
                 <button type="button" class="other-loc-fav-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
@@ -745,7 +745,7 @@
     // Unauthenticated visitor check
     if (!clientAuth && !adminAuth) {
       const returnUrl = encodeURIComponent(`attraction-details.html?id=${currentAttraction ? currentAttraction.id : ''}`);
-      window.location.href = `login.html?redirect=${returnUrl}`;
+      window.location.href = `../account/login.html?redirect=${returnUrl}`;
       return;
     }
 
@@ -821,7 +821,7 @@
     const unitPrice = getActiveBookingUnitPrice();
     const admissionText = activeBookingTarget.admission || activeBookingTarget.priceLabel || '';
 
-    if (imgEl) { imgEl.src = (Array.isArray(activeBookingTarget.images) && activeBookingTarget.images[0]) || activeBookingTarget.image || 'assets/no-image.svg'; imgEl.referrerPolicy = 'no-referrer'; }
+    if (imgEl) { imgEl.src = (Array.isArray(activeBookingTarget.images) && activeBookingTarget.images[0]) || activeBookingTarget.image || '../assets/no-image.svg'; imgEl.referrerPolicy = 'no-referrer'; }
     if (priceEl) priceEl.textContent = admissionText || (unitPrice > 0 ? `₱${unitPrice}` : 'Free (₱0)');
 
     recalculateBookingTotal();
@@ -957,7 +957,7 @@
                 `).join('')}
               </div>
               <div style="margin-top: 1.15rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
-                <a href="notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
+                <a href="../pages/notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
                   <span>See More Notifications</span>
                   <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
                 </a>
@@ -1040,13 +1040,13 @@
       }
 
       dropdown.innerHTML = topMatches.map(item => {
-        const thumb = (item.images && item.images[0]) || item.image || 'assets/no-image.svg';
+        const thumb = (item.images && item.images[0]) || item.image || '../assets/no-image.svg';
         const title = item.title || item.name || 'Untitled';
         const isEvent = String(item.type || '').toLowerCase() === 'event';
         const badgeText = isEvent ? 'Event' : (item.category || 'Attraction');
         return `
-          <a href="attraction-details.html?id=${encodeURIComponent(item.id)}" class="hero-search-result-item" role="option">
-            <img src="${thumb}" alt="${escHtml(title)}" class="hero-search-result-thumb" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+          <a href="../pages/attraction-details.html?id=${encodeURIComponent(item.id)}" class="hero-search-result-item" role="option">
+            <img src="${thumb}" alt="${escHtml(title)}" class="hero-search-result-thumb" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
             <div class="hero-search-result-meta">
               <div class="hero-search-result-title">${escHtml(title)}</div>
               <div class="hero-search-result-sub">${escHtml(item.location || 'Philippines')}</div>
