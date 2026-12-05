@@ -89,7 +89,8 @@
           </div>
         `;
       } else {
-        grid.innerHTML = catalog.map(item => {
+        const sortedCatalog = [...catalog].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+        grid.innerHTML = sortedCatalog.map(item => {
           const badgeLabel = item.category || item.badge || 'Attraction';
           const linkedEvents = events.filter(ev => ev.parentAttractionId === item.id);
 

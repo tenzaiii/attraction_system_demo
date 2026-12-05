@@ -4020,3 +4020,110 @@ body:has(.itinerary-bottom-nav) .site-footer {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* About Hero: Large Frameless Logo on Left + Text on Right */
+.about-hero-card.about-hero-horizontal {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 3.5rem;
+  text-align: left !important;
+  padding: 2.5rem 3rem;
+}
+
+.about-hero-logo-lg {
+  width: 190px;
+  height: 190px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 50%;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.about-hero-horizontal .about-hero-text {
+  flex: 1;
+  max-width: 640px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.about-hero-horizontal .about-hero-title {
+  margin: 0 0 0.5rem;
+}
+
+.about-hero-horizontal .about-hero-tagline {
+  margin: 0;
+  max-width: none;
+}
+
+@media (max-width: 720px) {
+  .about-hero-card.about-hero-horizontal {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 1.25rem;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .about-hero-logo-lg {
+    width: 120px;
+    height: 120px;
+  }
+
+  .about-hero-horizontal .about-hero-text {
+    margin-left: 0;
+  }
+}
+
+/* Event Booking Modal: Mobile UI Friendly */
+#eventBookingModal .modal-dialog {
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  #eventBookingModal {
+    padding: 0.5rem !important;
+    align-items: flex-end !important;
+  }
+
+  #eventBookingModal .modal-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 90vh !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+
+  #eventBookingModal .modal-header {
+    padding: 0.9rem 1.1rem !important;
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 5;
+  }
+
+  #eventBookingForm {
+    grid-template-columns: 1fr !important;
+    padding: 1rem 1.1rem 1.25rem !important;
+    gap: 1rem !important;
+  }
+
+  #eventBookingForm img {
+    max-height: 150px !important;
+    object-fit: cover;
+  }
+}
+
+/* Pending (Yellow) & Cancelled (Red) Pass Status Badges */
+.portal-pill-badge.yellow {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+[data-theme="dark"] .portal-pill-badge.yellow {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fbbf24 !important;
+}

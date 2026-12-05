@@ -192,14 +192,22 @@
     const visitorsEl = document.getElementById('evBookVisitors');
     const unitEl = document.getElementById('evBookUnitRate');
     const totalEl = document.getElementById('evBookTotalPrice');
-    if (!tierEl || !visitorsEl || !unitEl || !totalEl) return;
+    if (!tierEl || !visitorsEl || !unitEl) return;
 
     const unitPrice = parseInt(tierEl.value, 10) || 0;
     const qty = Math.max(1, parseInt(visitorsEl.value, 10) || 1);
     const total = unitPrice * qty;
 
-    unitEl.textContent = unitPrice > 0 ? `₱${unitPrice.toLocaleString()}` : 'Free';
-    totalEl.textContent = total > 0 ? `₱${total.toLocaleString()}` : 'Free';
+    if (total > 0) {
+      unitEl.textContent = qty > 1
+        ? `₱${total.toLocaleString()} (₱${unitPrice.toLocaleString()} × ${qty})`
+        : `₱${unitPrice.toLocaleString()}`;
+    } else {
+      unitEl.textContent = 'Free';
+    }
+    if (totalEl) {
+      totalEl.textContent = total > 0 ? `₱${total.toLocaleString()}` : 'Free';
+    }
   };
 
   window.closeEventBookingModal = function () {

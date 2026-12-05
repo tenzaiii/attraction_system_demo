@@ -292,7 +292,7 @@
       </div>
 
       <!-- 2-Column Responsive Layout -->
-      <div class="attractions-portal-grid">
+      <div class="attractions-portal-grid" style="grid-template-columns: 1fr;">
         <!-- Main Content Column -->
         <div class="attractions-main-col">
           <!-- Top Row: Attractions/Events Switcher (Left) + Compact KPI Stats (Top Right of Search Bar) -->
@@ -367,9 +367,9 @@
                 id="sortSelect"
                 aria-label="Sort attractions"
               >
+                <option value="name" selected>Name (A-Z)</option>
                 <option value="newest">Newest First</option>
                 <option value="capacity">Capacity (High to Low)</option>
-                <option value="name">Name (A-Z)</option>
               </select>
             </div>
           </div>
@@ -409,30 +409,6 @@
             <div class="events-banner-grid" id="eventsCatalogGrid"></div>
           </div>
         </div>
-
-        <!-- Right Column: Upcoming Events -->
-        <aside class="attractions-sidebar-col">
-          <!-- Upcoming Events Widget (Strictly Admin-Scheduled Events; Zero Mock Data) -->
-          <div class="upcoming-events-card">
-            <div class="upcoming-events-header">
-              <span class="upcoming-events-title">Upcoming Events</span>
-              <a href="attractions.html?mode=events" class="upcoming-events-view-all" style="background: var(--primary, #0f766e); color: #ffffff; padding: 0.32rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.78rem; text-decoration: none; display: inline-flex; align-items: center;">View All</a>
-            </div>
-
-            <div class="upcoming-events-list">
-              <div
-                style="
-                  text-align: center;
-                  padding: 1.5rem 0.75rem;
-                  color: var(--text-muted);
-                  font-size: 0.85rem;
-                "
-              >
-                No upcoming events scheduled.
-              </div>
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
 

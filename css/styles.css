@@ -4709,3 +4709,26 @@ html[data-auth="admin"] .admin-only-feature {
     justify-content: center !important;
   }
 }
+
+/* Seamless Services & FAQ Sections (No Distinct Band Background) */
+.features-section,
+.faq-section,
+[data-theme="dark"] .features-section,
+[data-theme="dark"] .faq-section {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* Keep Footer Flush at Bottom Edge on Mobile UI */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 0 !important;
+  }
+
+  .site-footer {
+    margin-bottom: 0 !important;
+    padding-bottom: 2.5rem !important;
+  }
+}

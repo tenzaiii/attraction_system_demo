@@ -292,7 +292,7 @@ function renderCapacityItineraryTracker() {
   const progFill = document.getElementById('itineraryProgressFill');
 
   const mapWrap = document.getElementById('itineraryRouteMapWrap');
-  const mapIframe = document.getElementById('itineraryRouteMapIframe');
+  const leafletEl = document.getElementById('itineraryLeafletMap');
 
   if (itinIds.length === 0) {
     if (mapsBtn) mapsBtn.style.display = 'none';
@@ -318,21 +318,149 @@ function renderCapacityItineraryTracker() {
   const catalog = (typeof TourismHubStore.getCatalog === 'function') ? TourismHubStore.getCatalog() : [];
   const events = (typeof TourismHubStore.getEvents === 'function') ? TourismHubStore.getEvents() : [];
   const resolvedStops = itinIds.map(id => resolveItineraryStop(id, catalog, events)).filter(Boolean);
-  if (mapWrap && mapIframe && resolvedStops.length > 0) {
-    let embedUrl = '';
-    if (resolvedStops.length === 1) {
-      const q = encodeURIComponent(`${resolvedStops[0].mapTarget}, ${resolvedStops[0].mapLocation || resolvedStops[0].location || 'Manila'}, Philippines`);
-      embedUrl = `https://maps.google.com/maps?q=${q}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-    } else {
-      const saddr = encodeURIComponent(`${resolvedStops[0].mapTarget}, ${resolvedStops[0].mapLocation || resolvedStops[0].location || 'Manila'}, Philippines`);
-      const daddrParts = resolvedStops.slice(1).map(s => encodeURIComponent(`${s.mapTarget}, ${s.mapLocation || s.location || 'Manila'}, Philippines`));
-      embedUrl = `https://maps.google.com/maps?saddr=${saddr}&daddr=${daddrParts.join('+to:')}&output=embed`;
-    }
-    if (mapIframe.dataset.lastUrl !== embedUrl) {
-      mapIframe.dataset.lastUrl = embedUrl;
-      mapIframe.src = embedUrl;
-    }
+  if (mapWrap && leafletEl && resolvedStops.length > 0 && typeof window.L !== 'undefined') {
     mapWrap.style.display = 'block';
+    if (!window._itineraryLeafletMap) {
+      window._itineraryLeafletMap = window.L.map(leafletEl, { scrollWheelZoom: false }).setView([14.62, 121.02], 12);
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(window._itineraryLeafletMap);
+      window._itineraryLeafletLayer = window.L.layerGroup().addTo(window._itineraryLeafletMap);
+    }
+    const map = window._itineraryLeafletMap;
+    const layer = window._itineraryLeafletLayer;
+    layer.clearLayers();
+
+    const geoCacheKey = 'tourismhub_geo_cache_v1';
+    let geoCache = {};
+    try { geoCache = JSON.parse(localStorage.getItem(geoCacheKey) || '{}') || {}; } catch (_) {}
+
+    const extractEmbedCoords = (raw) => {
+      const s = String(raw || '');
+      const m1 = s.match(/!3d(-?\d+\.\d+)!2d(-?\d+\.\d+)/);
+      if (m1) return [parseFloat(m1[1]), parseFloat(m1[2])];
+      const m2 = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (m2) return [parseFloat(m2[1]), parseFloat(m2[2])];
+      return null;
+    };
+
+    const resolveStopCoord = async (stop, idx) => {
+      let lat = Number(stop.latitude);
+      let lng = Number(stop.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) {
+        return [lat, lng];
+      }
+      // Check parent attraction for events
+      if (stop.parentAttractionId) {
+        const parent = catalog.find(a => a.id === stop.parentAttractionId);
+        if (parent) {
+          const pLat = Number(parent.latitude);
+          const pLng = Number(parent.longitude);
+          if (Number.isFinite(pLat) && Number.isFinite(pLng) && !(pLat === 0 && pLng === 0)) {
+            return [pLat, pLng];
+          }
+          const fromParentEmbed = extractEmbedCoords(parent.rawMapEmbed || parent.mapEmbed);
+          if (fromParentEmbed) return fromParentEmbed;
+        }
+      }
+      const fromEmbed = extractEmbedCoords(stop.rawMapEmbed || stop.mapEmbed);
+      if (fromEmbed) return fromEmbed;
+
+      const query = `${stop.mapTarget || stop.title || ''}, ${stop.mapLocation || stop.location || 'Metro Manila'}, Philippines`.trim();
+      if (geoCache[query] && Array.isArray(geoCache[query])) return geoCache[query];
+
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+        if (r.ok) {
+          const arr = await r.json();
+          if (arr && arr[0] && arr[0].lat && arr[0].lon) {
+            const pair = [parseFloat(arr[0].lat), parseFloat(arr[0].lon)];
+            geoCache[query] = pair;
+            try { localStorage.setItem(geoCacheKey, JSON.stringify(geoCache)); } catch (_) {}
+            return pair;
+          }
+        }
+      } catch (_) {}
+
+      const isQC = String(stop.location || stop.mapLocation || '').toLowerCase().includes('quezon');
+      return [isQC ? 14.6515 + idx * 0.004 : 14.5896 + idx * 0.004, isQC ? 121.0493 + idx * 0.004 : 120.9747 + idx * 0.004];
+    };
+
+    const renderId = (window._itineraryMapRenderId = (window._itineraryMapRenderId || 0) + 1);
+    Promise.all(resolvedStops.map((stop, idx) => resolveStopCoord(stop, idx))).then(coords => {
+      if (window._itineraryMapRenderId !== renderId) return;
+      layer.clearLayers();
+      resolvedStops.forEach((stop, idx) => {
+        const [lat, lng] = coords[idx];
+        const icon = window.L.divIcon({
+          className: 'itinerary-leaflet-pin',
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:#0f766e;color:#ffffff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        window.L.marker([lat, lng], { icon })
+          .bindPopup(`<strong>${idx + 1}. ${stop.title || 'Stop'}</strong><br><span style="font-size:12px;color:#475569;">${stop.location || 'Metro Manila'}</span>`)
+          .addTo(layer);
+      });
+
+      if (coords.length >= 1) {
+        const routePoints = window._userGpsCoords ? [window._userGpsCoords, ...coords] : [...coords];
+        if (window._userGpsCoords) {
+          const gpsIcon = window.L.divIcon({
+            className: 'itinerary-gps-pin',
+            html: '<div style="width:16px;height:16px;border-radius:50%;background:#0ea5e9;border:3px solid #ffffff;box-shadow:0 0 0 4px rgba(14,165,233,0.35);"></div>',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+          });
+          window.L.marker(window._userGpsCoords, { icon: gpsIcon }).bindPopup('<strong>Your Current Location</strong>').addTo(layer);
+        } else if (navigator.geolocation && !window._userGpsRequested) {
+          window._userGpsRequested = true;
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              window._userGpsCoords = [pos.coords.latitude, pos.coords.longitude];
+              renderCapacityItineraryTracker();
+            },
+            () => {},
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+          );
+        }
+
+        const mapHeaderLabel = mapWrap.querySelector('span');
+        if (routePoints.length > 1) {
+          const osrmCoordStr = routePoints.map(([lat, lng]) => `${lng},${lat}`).join(';');
+          const drawFallback = () => {
+            window.L.polyline(routePoints, { color: '#0f766e', weight: 4, opacity: 0.85, dashArray: '8, 8' }).addTo(layer);
+            map.fitBounds(window.L.latLngBounds(routePoints), { padding: [36, 36] });
+          };
+
+          fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoordStr}?overview=full&geometries=geojson`)
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              if (window._itineraryMapRenderId !== renderId) return;
+              if (!data || !data.routes || !data.routes[0] || !data.routes[0].geometry) {
+                drawFallback();
+                return;
+              }
+              const route = data.routes[0];
+              const routeLayer = window.L.geoJSON(route.geometry, {
+                style: { color: '#0f766e', weight: 5, opacity: 0.9 }
+              }).addTo(layer);
+              const km = (route.distance / 1000).toFixed(1);
+              const mins = Math.max(1, Math.round(route.duration / 60));
+              if (mapHeaderLabel) {
+                mapHeaderLabel.textContent = `Route Map Preview • ${km} km (~${mins} min drive)`;
+              }
+              map.fitBounds(routeLayer.getBounds(), { padding: [36, 36] });
+            })
+            .catch(() => drawFallback());
+        } else {
+          if (mapHeaderLabel) mapHeaderLabel.textContent = 'Route Map Preview';
+          map.setView(coords[0], 15);
+        }
+      }
+      setTimeout(() => map.invalidateSize(), 120);
+    });
   }
   listEl.innerHTML = itinIds.map((id, idx) => {
     const item = resolveItineraryStop(id, catalog, events);

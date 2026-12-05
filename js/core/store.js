@@ -1381,23 +1381,41 @@ window.appUrl = function (target) {
       const cleanCode = String(code || '').toUpperCase().trim();
       if (!cleanCode) return { success: false, message: 'Invalid pass code.' };
       const passes = this.getPasses();
-      const target = passes.find(p => String(p.code || '').toUpperCase().trim() === cleanCode);
-      if (!target) return { success: false, message: 'Pass not found.' };
-      target.status = 'cancelled';
-      setItem(KEYS.PASSES, passes);
+      let target = null;
+      if (Array.isArray(passes)) {
+        target = passes.find(p => String(p.code || p.pass_code || '').toUpperCase().trim() === cleanCode);
+        if (target) {
+          target.status = 'cancelled';
+          this.savePasses(passes);
+        }
+      } else if (passes && typeof passes === 'object') {
+        const key = Object.keys(passes).find(k => k.toUpperCase().trim() === cleanCode);
+        if (key && passes[key]) {
+          passes[key].status = 'cancelled';
+          target = passes[key];
+          this.savePasses(passes);
+        }
+      }
       if (window.TourismHubSupabase && TourismHubSupabase.isReady() && typeof TourismHubSupabase.cancelPass === 'function') {
         TourismHubSupabase.cancelPass(cleanCode).catch(() => {});
       }
-      return { success: true, pass: target };
+      return { success: true, pass: target || { code: cleanCode, status: 'cancelled' } };
     },
 
     deletePass(code) {
       const cleanCode = String(code || '').toUpperCase().trim();
       if (!cleanCode) return { success: false, message: 'Invalid pass code.' };
       const passes = this.getPasses();
-      const filtered = passes.filter(p => String(p.code || '').toUpperCase().trim() !== cleanCode);
-      if (filtered.length === passes.length) return { success: false, message: 'Pass not found.' };
-      setItem(KEYS.PASSES, filtered);
+      if (Array.isArray(passes)) {
+        const filtered = passes.filter(p => String(p.code || p.pass_code || '').toUpperCase().trim() !== cleanCode);
+        if (filtered.length !== passes.length) this.savePasses(filtered);
+      } else if (passes && typeof passes === 'object') {
+        const key = Object.keys(passes).find(k => k.toUpperCase().trim() === cleanCode);
+        if (key) {
+          delete passes[key];
+          this.savePasses(passes);
+        }
+      }
       if (window.TourismHubSupabase && TourismHubSupabase.isReady() && typeof TourismHubSupabase.deletePass === 'function') {
         TourismHubSupabase.deletePass(cleanCode).catch(() => {});
       }

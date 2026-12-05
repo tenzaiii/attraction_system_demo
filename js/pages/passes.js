@@ -36,9 +36,14 @@
 
     if (countAllEl) countAllEl.textContent = String(allPasses.length);
 
+    const normalizeStatus = (raw) => {
+      const s = String(raw || 'valid').toLowerCase().trim();
+      return s.includes('used') ? 'checked_in' : s;
+    };
+
     const filtered = activeStatusFilter === 'all'
       ? allPasses
-      : allPasses.filter(p => String(p.status || 'valid').toLowerCase() === activeStatusFilter);
+      : allPasses.filter(p => normalizeStatus(p.status) === activeStatusFilter);
 
     if (!filtered.length) {
       grid.innerHTML = `
@@ -54,9 +59,15 @@
     grid.innerHTML = filtered.map(p => {
       const safeAttr = String(p.attraction || 'Event Pass').replace(/'/g, "\\'");
       const safeVisitor = String(p.visitorName || p.touristName || user.name || 'Tourist').replace(/'/g, "\\'");
-      const status = String(p.status || 'valid').toLowerCase();
-      const badgeClass = status === 'valid' ? 'green' : (status === 'checked_in' ? 'blue' : 'pink');
-      const canCancel = status !== 'cancelled' && status !== 'checked_in';
+      const status = normalizeStatus(p.status);
+      const badgeClass = status === 'valid'
+        ? 'green'
+        : (status === 'pending'
+          ? 'yellow'
+          : (status === 'cancelled'
+            ? 'red'
+            : (status === 'checked_in' ? 'blue' : 'pink')));
+      const canCancel = status !== 'cancelled' && status !== 'checked_in' && !status.includes('used');
 
       const safeDate = String(p.validDate || 'Today').replace(/'/g, "\\'");
       const safeSlot = String(p.slot || 'Standard Access').replace(/'/g, "\\'");
@@ -65,10 +76,10 @@
 
       return `
         <div class="profile-pass-item" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; min-height: 76px;">
             <div style="min-width: 0;">
-              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e);">${esc(p.passType || 'Standard Pass')}</div>
-              <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0; line-height: 1.25;">${esc(p.attraction || 'Tourism Pass')}</h4>
+              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(p.passType || 'Standard Pass')}</div>
+              <h4 style="font-size: 1.02rem; font-weight: 800; color: var(--text-main); margin: 0.25rem 0 0; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${esc(p.attraction || 'Tourism Pass')}</h4>
             </div>
             <span class="portal-pill-badge ${badgeClass}" style="flex-shrink: 0;">${esc(status.replace('_', ' ').toUpperCase())}</span>
           </div>
@@ -81,7 +92,7 @@
             <span style="font-size: 0.75rem; color: var(--text-muted);">Tap QR for full pass details</span>
           </div>
 
-          <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end;">
+          <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end; margin-top: auto;">
             <button type="button" onclick="window.downloadPassQr('${esc(p.code)}', '${safeAttr}', '${safeVisitor}', '${safeDate}', '${safeSlot}', '${safeParty}', '${safeType}', '${esc(status)}')" class="btn-primary-blue" title="Download QR Pass" aria-label="Download QR Pass" style="width: 38px; height: 38px; padding: 0; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
               <i class="bi bi-download" aria-hidden="true"></i>
             </button>
@@ -274,7 +285,8 @@
 
   window.handleDeleteOrCancelPass = async function (code, status) {
     if (!window.TourismHubStore) return;
-    const isCancelable = status !== 'cancelled' && status !== 'checked_in';
+    const normStatus = String(status || '').toLowerCase();
+    const isCancelable = normStatus !== 'cancelled' && normStatus !== 'checked_in' && !normStatus.includes('used');
     if (isCancelable) {
       if (typeof TourismHubStore.cancelPass !== 'function') return;
       const ok = window.TourismHubDialog
