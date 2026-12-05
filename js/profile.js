@@ -72,7 +72,7 @@
       if (favIds.length === 0) {
         listEl.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-lg);">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.8" style="margin: 0 auto 0.75rem;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <i class="bi bi-heart" style="font-size:48px;margin: 0 auto 0.75rem" aria-hidden="true"></i>
             <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">No Saved Favorites Yet</h3>
             <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 420px; margin: 0.5rem auto 1.25rem;">Browse our attractions catalog and tap the heart icon on any destination to save it here for quick access.</p>
             <a href="attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Explore Attractions</a>
@@ -95,7 +95,7 @@
               </div>
               <h4 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">${item.title}</h4>
               <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                <i class="bi bi-geo-alt-fill" style="font-size:14px" aria-hidden="true"></i>
                 <span>${item.location || 'Resort Grounds'}</span>
               </div>
               <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
@@ -108,7 +108,7 @@
                 Book Pass
               </a>
               <button type="button" onclick="removeProfileFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}')" style="padding: 0.55rem 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; color: #ef4444; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;" title="Remove from favorites">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                <i class="bi bi-trash3-fill" style="font-size:16px" aria-hidden="true"></i>
                 <span>Remove</span>
               </button>
             </div>
@@ -370,8 +370,8 @@
         input.type = show ? 'text' : 'password';
         if (btn) {
           btn.innerHTML = show
-            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            ? '<i class="bi bi-eye-slash" style="font-size:18px" aria-hidden="true"></i>'
+            : '<i class="bi bi-eye" style="font-size:18px" aria-hidden="true"></i>';
         }
       };
 
@@ -562,7 +562,7 @@
         if (passes.length === 0) {
           listEl.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-lg);">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto 0.75rem; color: var(--text-muted);"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+              <i class="bi bi-qr-code-scan" style="font-size:48px;margin: 0 auto 0.75rem; color: var(--text-muted)" aria-hidden="true"></i>
               <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">No Digital Passes Issued Yet</h3>
               <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 420px; margin: 0.5rem auto 1.25rem;">Explore our featured attractions and festivals to reserve your priority entry pass.</p>
               <a href="attractions.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Browse Catalog</a>

@@ -2971,3 +2971,38 @@ textarea.form-control {
   border: none !important;
   box-shadow: none !important;
 }
+
+
+/* Prevent ADMIN badge from overflowing the admin sidebar header */
+.sidebar-brand {
+  padding: 1.15rem 1rem !important;
+  gap: 0.4rem !important;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebar-brand .brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem !important;
+  min-width: 0;
+  flex: 1;
+}
+
+.sidebar-brand .brand-icon {
+  width: 26px !important;
+  height: 22px !important;
+  flex-shrink: 0;
+}
+
+.sidebar-brand .brand-title {
+  font-size: 0.98rem !important;
+  white-space: nowrap;
+}
+
+.sidebar-brand .brand-badge {
+  font-size: 0.62rem !important;
+  padding: 0.14rem 0.42rem !important;
+  flex-shrink: 0;
+  margin-left: 0.15rem;
+}

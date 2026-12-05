@@ -290,7 +290,7 @@
           <td>${pillFor(l.result)}</td>
           <td style="text-align:right;">
             <button class="action-arrow-btn" style="margin-left:auto;" data-log="${i}" aria-label="View scan details">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <i class="bi bi-chevron-right" style="font-size:18px" aria-hidden="true"></i>
             </button>
           </td>
         </tr>`).join('');

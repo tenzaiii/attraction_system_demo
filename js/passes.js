@@ -45,7 +45,7 @@
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px dashed var(--border); border-radius: 16px;">
           <h3 style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 800; color: var(--text-main);">No QR Passes Found</h3>
           <p style="margin: 0 auto 1.25rem; max-width: 420px; font-size: 0.88rem; color: var(--text-muted);">Browse upcoming events or attractions to book a digital QR pass.</p>
-          <a href="events-catalog.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none; border-radius: 999px; padding: 0.6rem 1.25rem;">Browse Upcoming Events</a>
+          <a href="attractions.html?mode=events" class="btn-primary-blue" style="display: inline-flex; text-decoration: none; border-radius: 999px; padding: 0.6rem 1.25rem;">Browse Upcoming Events</a>
         </div>
       `;
       return;

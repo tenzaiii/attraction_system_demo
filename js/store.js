@@ -1524,53 +1524,47 @@
     // =========================================================================
     // ONLINE SUPABASE SYNCHRONIZATION (Catalog & Announcements)
     // =========================================================================
-    async initOnlineSync() {
+    async initOnlineSync(force = false) {
       if (!window.TourismHubSupabase || typeof TourismHubSupabase.isReady !== 'function' || !TourismHubSupabase.isReady()) {
         console.info('ℹ️ [Store] Running in offline mode (Supabase not configured or offline).');
         return;
       }
 
+      const SYNC_TTL_MS = 60 * 1000;
+      const lastSyncTs = parseInt(sessionStorage.getItem('tourismhub_last_sync_ts') || '0', 10);
+      const cachedCatalog = getItem(KEYS.CATALOG, []);
+      const isCacheFresh = !force && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
+
       try {
-        console.log('⚡ [Store] Connecting to Supabase for live catalog and announcements synchronization...');
+        if (!isCacheFresh) {
+          console.log('⚡ [Store] Syncing Supabase data in parallel...');
+          const activeUser = this.getClientAuth() || this.getAdminAuth();
 
-        // 1. Fetch live catalog (attractions & events) from Supabase
-        const remoteCatalog = await TourismHubSupabase.fetchCatalog();
-        if (Array.isArray(remoteCatalog)) {
-          syncCatalogAndEventsFromRemote(remoteCatalog);
-          console.log(`⚡ [Store] Attractions & Events synchronized (${remoteCatalog.length} Supabase records).`);
-        }
+          const [remoteCatalog, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
+            TourismHubSupabase.fetchCatalog(),
+            TourismHubSupabase.fetchAnnouncements(),
+            TourismHubSupabase.fetchPasses(),
+            typeof TourismHubSupabase.fetchCapacitySlots === 'function' ? TourismHubSupabase.fetchCapacitySlots() : Promise.resolve(null),
+            (activeUser && activeUser.email && typeof TourismHubSupabase.getProfileByEmail === 'function')
+              ? TourismHubSupabase.getProfileByEmail(activeUser.email)
+              : Promise.resolve(null)
+          ]);
 
-        // 2. Fetch live announcements from Supabase
-        const remoteAnnouncements = await TourismHubSupabase.fetchAnnouncements();
-        if (Array.isArray(remoteAnnouncements) && remoteAnnouncements.length > 0) {
-          setItem(KEYS.ANNOUNCEMENTS, remoteAnnouncements);
-          console.log(`⚡ [Store] Announcements synchronized (${remoteAnnouncements.length} broadcasts from Supabase).`);
-        }
-
-        // 3. Fetch live passes from Supabase
-        const remotePasses = await TourismHubSupabase.fetchPasses();
-        if (remotePasses && typeof remotePasses === 'object' && Object.keys(remotePasses).length > 0) {
-          const localPasses = getItem(KEYS.PASSES, DEFAULT_PASSES);
-          const mergedPasses = { ...localPasses, ...remotePasses };
-          setItem(KEYS.PASSES, mergedPasses);
-          console.log(`⚡ [Store] Passes synchronized (${Object.keys(mergedPasses).length} passes from Supabase & local cache).`);
-        }
-
-        // 3b. Fetch live capacity slots from Supabase
-        if (typeof TourismHubSupabase.fetchCapacitySlots === 'function') {
-          const remoteSlots = await TourismHubSupabase.fetchCapacitySlots();
+          if (Array.isArray(remoteCatalog)) {
+            syncCatalogAndEventsFromRemote(remoteCatalog);
+          }
+          if (Array.isArray(remoteAnnouncements) && remoteAnnouncements.length > 0) {
+            setItem(KEYS.ANNOUNCEMENTS, remoteAnnouncements);
+          }
+          if (remotePasses && typeof remotePasses === 'object' && Object.keys(remotePasses).length > 0) {
+            const localPasses = getItem(KEYS.PASSES, DEFAULT_PASSES);
+            setItem(KEYS.PASSES, { ...localPasses, ...remotePasses });
+          }
           if (remoteSlots && typeof remoteSlots === 'object' && Object.keys(remoteSlots).length > 0) {
             const localSlots = getItem(KEYS.CAPACITY, DEFAULT_CAPACITY);
             setItem(KEYS.CAPACITY, { ...localSlots, ...remoteSlots });
-            console.log(`⚡ [Store] Capacity slots synchronized (${Object.keys(remoteSlots).length} attractions from Supabase).`);
           }
-        }
-
-        // 3c. Hydrate active user's favorites & itinerary from Supabase profiles
-        const activeUser = this.getClientAuth() || this.getAdminAuth();
-        if (activeUser && activeUser.email && typeof TourismHubSupabase.getProfileByEmail === 'function') {
-          const remoteProfile = await TourismHubSupabase.getProfileByEmail(activeUser.email);
-          if (remoteProfile) {
+          if (remoteProfile && activeUser) {
             const userKey = activeUser.email || activeUser.id;
             if (Array.isArray(remoteProfile.favorites)) {
               const allFavs = getItem(KEYS.FAVORITES) || {};
@@ -1583,12 +1577,12 @@
               allItin[userKey] = remoteProfile.itinerary;
               setItem(KEYS.ITINERARY, allItin);
             }
-            console.log('⚡ [Store] User Favorites & Itinerary synchronized from Supabase profile.');
           }
+          try { sessionStorage.setItem('tourismhub_last_sync_ts', String(Date.now())); } catch (_) {}
         }
 
-        // 3d. Fetch live tourist user profiles from Supabase
-        if (typeof TourismHubSupabase.fetchProfiles === 'function') {
+        // 3d. Fetch live tourist user profiles from Supabase (only when cache is stale)
+        if (!isCacheFresh && typeof TourismHubSupabase.fetchProfiles === 'function') {
           const remoteProfiles = await TourismHubSupabase.fetchProfiles();
           if (Array.isArray(remoteProfiles) && remoteProfiles.length > 0) {
             const mappedUsers = remoteProfiles.map(p => ({

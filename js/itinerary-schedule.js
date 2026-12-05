@@ -169,7 +169,7 @@ function renderEmbeddedEventsCalendar() {
     const thumb = (Array.isArray(ev.images) && ev.images[0]) || ev.image || 'assets/no-image.svg';
     const safeThumb = String(thumb).includes('images.unsplash.com/photo-') ? 'assets/no-image.svg' : thumb;
     return `
-          <article class="schedule-event-item" style="cursor: pointer;" onclick="if (!event.target.closest('a')) window.location.href='attraction-details.html?id=${encodeURIComponent(targetId)}'">
+          <article class="schedule-event-item" style="cursor: pointer;" onclick="if (!event.target.closest('a')) window.location.href='event-details.html?id=${encodeURIComponent(ev.id)}'">
             <img src="${escapeCalHtml(safeThumb)}" alt="${escapeCalHtml(ev.title)}" class="schedule-event-thumb" onerror="this.src='assets/no-image.svg'">
             <div class="schedule-event-main">
               <div class="schedule-event-top">
@@ -180,7 +180,7 @@ function renderEmbeddedEventsCalendar() {
               <p class="schedule-event-meta">${escapeCalHtml(ev.operatingHours || 'TBA')} · ${Number(ev.capacityPerSlot || 100)} slots</p>
             </div>
             <div class="schedule-event-actions">
-              <a href="attraction-details.html?id=${encodeURIComponent(targetId)}" class="btn-outline-sm" style="text-decoration: none;">Details</a>
+              <a href="event-details.html?id=${encodeURIComponent(ev.id)}" class="btn-outline-sm" style="text-decoration: none;">Details</a>
             </div>
           </article>
         `;

@@ -37,6 +37,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
 
@@ -70,7 +71,7 @@
         <div class="visual-features-list">
           <div class="visual-feature-item">
             <div class="visual-feature-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <i class="bi bi-calendar-event" style="font-size:20px" aria-hidden="true"></i>
             </div>
             <div>
               <div class="visual-feature-title">Live Slot Allocation</div>
@@ -80,7 +81,7 @@
 
           <div class="visual-feature-item">
             <div class="visual-feature-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+              <i class="bi bi-qr-code-scan" style="font-size:20px" aria-hidden="true"></i>
             </div>
             <div>
               <div class="visual-feature-title">Instant QR Tourist Passes</div>
@@ -90,7 +91,7 @@
 
           <div class="visual-feature-item">
             <div class="visual-feature-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <i class="bi bi-bell" style="font-size:20px" aria-hidden="true"></i>
             </div>
             <div>
               <div class="visual-feature-title">Weather & Safety Advisories</div>
@@ -117,7 +118,7 @@
         <div class="form-top-nav">
           <a href="index.html" class="back-link">
             <span>Explore as Guest</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
           </a>
         </div>
 
@@ -145,7 +146,7 @@
 
         <!-- Global Alert Message -->
         <div class="form-alert" id="formAlert">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <i class="bi bi-exclamation-circle" style="font-size:18px" aria-hidden="true"></i>
           <span id="formAlertText">Alert message</span>
         </div>
 
@@ -157,7 +158,7 @@
           <div class="input-group">
             <label class="input-label" for="signInEmail">Email Address / Operator ID</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
               <input type="email" id="signInEmail" class="text-input" placeholder="Enter your email address" required autocomplete="username">
             </div>
           </div>
@@ -165,10 +166,10 @@
           <div class="input-group">
             <label class="input-label" for="signInPassword">Password</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <i class="bi bi-lock input-icon" aria-hidden="true"></i>
               <input type="password" id="signInPassword" class="text-input" placeholder="••••••••" required autocomplete="current-password">
               <button type="button" class="password-toggle-btn" onclick="togglePassword('signInPassword', this)" aria-label="Toggle password visibility">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <i class="bi bi-eye" style="font-size:18px" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -198,7 +199,7 @@
           <div class="input-group">
             <label class="input-label" for="regName">Full Name</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <i class="bi bi-person input-icon" aria-hidden="true"></i>
               <input type="text" id="regName" class="text-input" placeholder="e.g. Juan dela Cruz" required autocomplete="name">
             </div>
           </div>
@@ -206,7 +207,7 @@
           <div class="input-group">
             <label class="input-label" for="regEmail">Email Address</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
               <input type="email" id="regEmail" class="text-input" placeholder="name@example.com" required autocomplete="email">
             </div>
           </div>
@@ -214,7 +215,7 @@
           <div class="input-group">
             <label class="input-label" for="regCity">City</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <i class="bi bi-geo-alt input-icon" aria-hidden="true"></i>
               <select id="regCity" class="text-input" required>
                 <option value="Manila">Manila</option>
                 <option value="Quezon City">Quezon City (QC)</option>
@@ -225,10 +226,10 @@
           <div class="input-group">
             <label class="input-label" for="regPassword">Create Password</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <i class="bi bi-lock input-icon" aria-hidden="true"></i>
               <input type="password" id="regPassword" class="text-input" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
               <button type="button" class="password-toggle-btn" onclick="togglePassword('regPassword', this)" aria-label="Toggle password visibility">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <i class="bi bi-eye" style="font-size:18px" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -236,10 +237,10 @@
           <div class="input-group">
             <label class="input-label" for="regPasswordConfirm">Confirm Password</label>
             <div class="input-control-box">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <i class="bi bi-lock input-icon" aria-hidden="true"></i>
               <input type="password" id="regPasswordConfirm" class="text-input" placeholder="Re-enter your password" minlength="6" required autocomplete="new-password">
               <button type="button" class="password-toggle-btn" onclick="togglePassword('regPasswordConfirm', this)" aria-label="Toggle password visibility">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <i class="bi bi-eye" style="font-size:18px" aria-hidden="true"></i>
               </button>
             </div>
           </div>

@@ -214,10 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (displayList.length === 0) {
       attractionsGrid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
-          <svg style="width: 48px; height: 48px; color: #94a3b8; margin: 0 auto 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+          <i class="bi bi-search" style="width: 48px; height: 48px; color: #94a3b8; margin: 0 auto 1rem" aria-hidden="true"></i>
           <h3 style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem;">No attractions found</h3>
           <p style="color: var(--text-muted); font-size: 0.95rem;">Try modifying your search or clearing the category filters.</p>
           <button id="resetSearchBtn" style="margin-top: 1rem; padding: 0.5rem 1.25rem; background: var(--primary); color: #fff; border-radius: var(--radius-full); font-weight: 600;">Reset Filters</button>
@@ -245,9 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="card-wishlist-btn ${savedAttractions.has(item.id) ? 'saved' : ''}" 
                   aria-label="Save ${item.title}" 
                   onclick="event.stopPropagation(); toggleWishlist('${item.id}', '${item.title}')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="${savedAttractions.has(item.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
+            <i class="bi bi-heart" style="font-size:20px" aria-hidden="true"></i>
           </button>
         </div>
         <div class="card-body">
@@ -255,9 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="card-subtitle">${item.category}</p>
           <div class="card-meta-row">
             <div class="card-rating">
-              <svg class="star-icon" viewBox="0 0 24 24">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
+              <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
               <span>${item.rating || '4.8'}</span>
               <span class="rating-count">(${item.reviews || 'New'})</span>
             </div>
@@ -402,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       const hasImage = safeImg && !String(safeImg).includes('no-image.svg');
-      const detailsHref = `attraction-details.html?id=${encodeURIComponent(targetAttractionId)}`;
+      const detailsHref = `event-details.html?id=${encodeURIComponent(ev.id)}`;
       const dateText = formatBannerEventDate(ev);
       const isActive = idx === currentEventSlideIndex;
 
@@ -414,12 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="event-banner-meta-row">
               <span class="event-banner-venue-pill">${esc(ev.attractionTitle || 'Featured Event')}${ev.location ? ' &bull; ' + esc(ev.location) : ''}</span>
               <span class="event-banner-date-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
+                <i class="bi bi-calendar-event" style="font-size:14px" aria-hidden="true"></i>
                 <span>${esc(dateText)}</span>
               </span>
             </div>
@@ -427,12 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p class="event-banner-desc">${esc(ev.description || 'Experience this special upcoming cultural and tourism event.')}</p>
             <div class="event-banner-actions">
               <button type="button" class="btn-event-banner-book" onclick="openBookingModal('${escAttr(ev.id)}')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
+                <i class="bi bi-calendar-event" style="font-size:16px" aria-hidden="true"></i>
                 <span>Book Pass</span>
               </button>
               <a href="${detailsHref}" class="btn-event-banner-details">View Details</a>
@@ -444,14 +427,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navControlsHtml = filteredEvents.length > 1 ? `
       <button type="button" class="event-banner-nav-btn prev" onclick="changeFeaturedEventSlide(-1)" aria-label="Previous Featured Event">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
+        <i class="bi bi-chevron-left" style="font-size:18px" aria-hidden="true"></i>
       </button>
       <button type="button" class="event-banner-nav-btn next" onclick="changeFeaturedEventSlide(1)" aria-label="Next Featured Event">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
+        <i class="bi bi-chevron-right" style="font-size:18px" aria-hidden="true"></i>
       </button>
       <div class="event-banner-dots" role="tablist" aria-label="Featured Event Slides">
         ${filteredEvents.map((ev, idx) => `
@@ -635,9 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
             <div style="display: flex; gap: 0.85rem; padding: 0.85rem; background: ${isUrgent ? '#fef2f2' : isWeather ? '#f0f9ff' : 'var(--bg-page)'}; border: 1px solid ${isUrgent ? '#fecaca' : isWeather ? '#bae6fd' : 'var(--border)'}; border-radius: var(--radius-sm);">
               <div style="width: 36px; height: 36px; border-radius: 99px; background: ${iconBg}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-                </svg>
+                <i class="bi bi-geo-alt-fill" style="font-size:18px" aria-hidden="true"></i>
               </div>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -654,7 +631,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="margin-top: 1.15rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
         <a href="notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
           <span>See More Notifications</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
         </a>
       </div>
     `;
@@ -1132,7 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (passes.length === 0) {
         passesList.innerHTML = `
           <div style="text-align: center; padding: 1.5rem 0.5rem; color: var(--text-muted);">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto 0.5rem; opacity: 0.6;"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+            <i class="bi bi-qr-code-scan" style="font-size:32px;margin: 0 auto 0.5rem; opacity: 0.6" aria-hidden="true"></i>
             <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-main);">No Active Passes Yet</div>
             <div style="font-size: 0.74rem; margin-top: 2px;">Reserve attraction slots below to view your QR passes here.</div>
           </div>
@@ -1158,7 +1135,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `).join('') + `
           <button type="button" class="dropdown-action-btn" onclick="openTicketsModal(); document.getElementById('userProfileDropdown')?.classList.remove('active');">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <i class="bi bi-eye" style="font-size:15px" aria-hidden="true"></i>
             <span>Open Full Pass Viewer</span>
           </button>
         `;
@@ -1188,7 +1165,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         ${adminAuth ? `
         <button type="button" class="dropdown-action-btn" style="color: #0284c7; border-color: #bae6fd; background: #f0f9ff;" onclick="location.href='admin.html'">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <i class="bi bi-qr-code" style="font-size:15px" aria-hidden="true"></i>
           <span>Open Operator Admin Dashboard</span>
         </button>` : ''}
       `;
@@ -1230,7 +1207,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Show Sign In button when not signed in
       if (authLink) {
         authLink.style.display = 'inline-flex';
-        authLink.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Sign In</span>`;
+        authLink.innerHTML = `<i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i><span>Sign In</span>`;
         authLink.href = 'login.html';
       }
       // Hide tourist name and profile icon completely when exploring as guest

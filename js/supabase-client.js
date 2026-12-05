@@ -505,12 +505,11 @@
       if (!supabaseClient) return null;
       try {
         const dbPayload = this.mapCatalogToDb(item);
-        let { data, error } = await supabaseClient
+        let { error } = await supabaseClient
           .from('catalog')
-          .upsert([dbPayload], { onConflict: 'id' })
-          .select();
+          .upsert([dbPayload], { onConflict: 'id' });
 
-        // Graceful fallback if optional columns (`images`, `map_embed`) are missing in live Supabase schema
+        // Graceful fallback if optional columns (`images`, `map_embed`, `latitude`, `longitude`) are missing in live Supabase schema
         let fallbackPayload = { ...dbPayload };
         let attempts = 0;
         while (error && error.message && attempts < 2) {
@@ -536,16 +535,13 @@
           attempts++;
           const retryRes = await supabaseClient
             .from('catalog')
-            .upsert([fallbackPayload], { onConflict: 'id' })
-            .select();
-          data = retryRes.data;
+            .upsert([fallbackPayload], { onConflict: 'id' });
           error = retryRes.error;
         }
 
         if (error) throw error;
-        const saved = (data && data[0]) ? this.mapCatalogFromDb(data[0]) : item;
-        console.log('⚡ [Supabase] Synced catalog item:', saved.title);
-        return { success: true, data: saved };
+        console.log('⚡ [Supabase] Synced catalog item:', item.title);
+        return { success: true, data: item };
       } catch (err) {
         console.warn('⚠️ [Supabase] Failed to upsert catalog item:', err.message);
         return { success: false, message: err.message };
@@ -793,7 +789,7 @@
         const { data, error } = await supabaseClient
           .from('announcements')
           .insert([dbPayload])
-          .select()
+          .select('id')
           .single();
 
         if (error) throw error;
@@ -952,28 +948,22 @@
       if (!supabaseClient || !pass) return null;
       try {
         const dbPayload = this.mapPassToDb(pass);
-        let { data, error } = await supabaseClient
+        let { error } = await supabaseClient
           .from('passes')
-          .upsert([dbPayload], { onConflict: 'pass_code' })
-          .select()
-          .single();
+          .upsert([dbPayload], { onConflict: 'pass_code' });
 
         // If attraction_id fails a foreign-key constraint (e.g. standalone event), retry with attraction_id: null
         if (error && dbPayload.attraction_id && /foreign key|violates|23503/i.test(error.message || '')) {
           const retryPayload = { ...dbPayload, attraction_id: null };
           const retryRes = await supabaseClient
             .from('passes')
-            .upsert([retryPayload], { onConflict: 'pass_code' })
-            .select()
-            .single();
-          data = retryRes.data;
+            .upsert([retryPayload], { onConflict: 'pass_code' });
           error = retryRes.error;
         }
 
         if (error) throw error;
-        const saved = this.mapPassFromDb(data);
-        console.log('⚡ [Supabase] Saved new tourist pass:', saved.code);
-        return { success: true, data: saved };
+        console.log('⚡ [Supabase] Saved new tourist pass:', dbPayload.pass_code);
+        return { success: true, data: pass };
       } catch (err) {
         console.warn('⚠️ [Supabase] Failed to insert pass:', err.message);
         return { success: false, message: err.message };
@@ -987,21 +977,18 @@
       if (!supabaseClient || !code) return null;
       try {
         const cleanCode = String(code).trim().toUpperCase();
-        const { data, error } = await supabaseClient
+        const { error } = await supabaseClient
           .from('passes')
           .update({
             status: status,
             scanned_at: new Date().toISOString(),
             scanned_by: scannedBy
           })
-          .ilike('pass_code', cleanCode)
-          .select()
-          .maybeSingle();
+          .ilike('pass_code', cleanCode);
 
         if (error) throw error;
-        const updated = data ? this.mapPassFromDb(data) : null;
         console.log(`⚡ [Supabase] Updated pass ${cleanCode} status to "${status}"`);
-        return { success: true, data: updated };
+        return { success: true };
       } catch (err) {
         console.warn('⚠️ [Supabase] Failed to update pass scan status:', err.message);
         return { success: false, message: err.message };
@@ -1053,13 +1040,11 @@
           max_capacity: Number(slot.max || 100),
           status: slot.status || (Number(slot.booked || 0) >= Number(slot.max || 100) ? 'sold-out' : 'open')
         };
-        const { data, error } = await supabaseClient
+        const { error } = await supabaseClient
           .from('capacity_slots')
-          .upsert(payload, { onConflict: 'id' })
-          .select()
-          .maybeSingle();
+          .upsert(payload, { onConflict: 'id' });
         if (error) throw error;
-        return { success: true, data };
+        return { success: true };
       } catch (err) {
         console.warn('⚠️ [Supabase] Failed to upsert capacity slot:', err.message);
         return { success: false, message: err.message };

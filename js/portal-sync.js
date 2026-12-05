@@ -116,18 +116,14 @@
                 <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
                         onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                  </svg>
+                  <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
                 </button>
                 <span class="portal-badge-tag attraction">${badgeLabel}</span>
               </div>
               <div class="portal-item-body">
                 <h3 class="portal-item-title" onclick="window.location.href='attraction-details.html?id=${item.id}'" style="cursor: pointer;" title="View details">${item.title}</h3>
                 <div class="card-rating" style="margin: 0.25rem 0 0.5rem;">
-                  <svg class="star-icon" viewBox="0 0 24 24">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                  </svg>
+                  <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
                   <span>${item.rating || '4.8'}</span>
                   <span class="rating-count">(${item.reviews || '120'})</span>
                 </div>
@@ -151,12 +147,12 @@
             const targetId = ev.parentAttractionId || ev.id;
             const parentName = ev.attractionTitle || 'Attraction Event';
             return `
-              <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href='attraction-details.html?id=${encodeURIComponent(targetId)}'" title="View ${parentName} & event details">
+              <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href='event-details.html?id=${encodeURIComponent(ev.id)}'" title="View ${parentName} & event details">
                 <img src="${(ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : 'assets/no-image.svg'}" alt="${ev.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="upcoming-event-img" onerror="this.src='assets/no-image.svg'">
                 <div class="upcoming-event-details">
                   <span class="upcoming-event-name">${ev.title}</span>
                   <span class="upcoming-event-time">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <i class="bi bi-clock" style="font-size:12px" aria-hidden="true"></i>
                     ${ev.operatingHours || 'Scheduled Event'}
                   </span>
                   <span class="upcoming-event-loc">${parentName} (${ev.location || 'Manila'})</span>
@@ -228,7 +224,7 @@
             <td>
               <div class="notif-title-cell">
                 <div class="notif-icon-circle ${iconClass}">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                  <i class="bi bi-info-circle-fill" style="font-size:22px" aria-hidden="true"></i>
                 </div>
                 <div class="notif-text-group">
                   <span class="notif-heading">${ann.title}</span>
@@ -261,7 +257,7 @@
             <td>${statusBadge}</td>
             <td style="text-align: right;">
               <button class="action-arrow-btn" style="margin-left: auto;" onclick="showScanReceipt('${(log.visitor || 'Tourist Guest').replace(/'/g, "\\'")}', '${(log.attraction || 'Attraction Entry').replace(/'/g, "\\'")}', '${log.pass || 'PASS-000'}', '${log.time || '10:00 AM'}', '${isValid ? 'Valid' : 'Invalid'}')">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <i class="bi bi-chevron-right" style="font-size:18px" aria-hidden="true"></i>
               </button>
             </td>
           </tr>
@@ -399,9 +395,7 @@
       }
       toast.className = `portal-toast ${type} active`;
       toast.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
+        <i class="bi bi-check-lg" style="font-size:20px" aria-hidden="true"></i>
         <span>${message}</span>
       `;
       clearTimeout(window._portalToastTimer);
@@ -501,9 +495,7 @@
         <div class="modal-overlay active" id="itineraryBriefModal" role="status" aria-live="polite" style="display: flex; z-index: 2500;" onclick="if (event.target === this) this.remove();">
           <div class="modal-dialog" style="max-width: 380px; width: 90%; padding: 1.4rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: 16px; text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.22);">
             <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 0.85rem; display: flex; align-items: center; justify-content: center; background: ${added ? 'rgba(16, 185, 129, 0.14)' : 'rgba(100, 116, 139, 0.14)'}; color: ${added ? '#10b981' : '#64748b'};">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                ${added ? '<polyline points="20 6 9 17 4 12"></polyline>' : '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>'}
-              </svg>
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
             </div>
             <h4 style="margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 800; color: var(--text-main, #0f172a);">${added ? 'Added to Your Itinerary!' : 'Removed from Itinerary'}</h4>
             <p style="margin: 0 0 1rem; font-size: 0.86rem; color: var(--text-muted, #64748b);">${title}</p>

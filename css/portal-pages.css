@@ -3920,3 +3920,78 @@ body:has(.itinerary-bottom-nav) .site-footer {
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+
+/* Remove grey box background & border on notification dropdown items */
+.notif-dropdown-item,
+.notif-dropdown-item.urgent,
+.notif-dropdown-item.weather,
+[data-theme="dark"] .notif-dropdown-item,
+[data-theme="dark"] .notif-dropdown-item.urgent,
+[data-theme="dark"] .notif-dropdown-item.weather {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.notif-dropdown-item:last-child {
+  border-bottom: none !important;
+}
+
+
+/* Ensure active catalog/status filter tabs always show primary blue background & white text in light & dark mode */
+.catalog-mode-tab {
+  background: transparent;
+}
+
+.catalog-mode-tab.active {
+  background: var(--primary, #0284c7) !important;
+  color: #ffffff !important;
+}
+
+
+/* Keep Total Attractions & Total Events on the right side of Attractions/Events tabs on Mobile UI */
+@media (max-width: 640px) {
+  .attractions-top-controls-row {
+    flex-wrap: nowrap !important;
+    gap: 0.45rem !important;
+  }
+
+  .attractions-top-controls-row .catalog-mode-tabs {
+    padding: 0.22rem;
+    gap: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .attractions-top-controls-row .catalog-mode-tab {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.76rem;
+  }
+
+  .attractions-top-controls-row .portal-metrics-row {
+    gap: 0.6rem !important;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .attractions-top-controls-row .portal-stat-icon {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .attractions-top-controls-row .portal-stat-icon svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .attractions-top-controls-row .portal-stat-label {
+    font-size: 0.62rem !important;
+    white-space: nowrap;
+  }
+
+  .attractions-top-controls-row .portal-stat-value {
+    font-size: 0.88rem !important;
+  }
+}

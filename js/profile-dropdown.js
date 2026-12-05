@@ -192,29 +192,29 @@
 
         <nav class="dropdown-profile-nav" aria-label="Profile Sections">
           <a href="profile.html#account" class="dropdown-profile-item ${activeTab === 'account' ? 'active' : ''}" data-profile-tab="account" onclick="return navigateProfileSection(event, 'account')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            <i class="bi bi-person" style="font-size:18px" aria-hidden="true"></i>
             <span>Account & Security</span>
           </a>
 
           <a href="profile.html#favorites" class="dropdown-profile-item ${activeTab === 'favorites' ? 'active' : ''}" data-profile-tab="favorites" onclick="return navigateProfileSection(event, 'favorites')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
             <span>Saved Favorites (${favCount})</span>
           </a>
 
           <a href="profile.html#passes" class="dropdown-profile-item ${activeTab === 'passes' ? 'active' : ''}" data-profile-tab="passes" onclick="return navigateProfileSection(event, 'passes')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+            <i class="bi bi-qr-code-scan" style="font-size:18px" aria-hidden="true"></i>
             <span>My QR Passes (${passCount})</span>
           </a>
 
           <a href="profile.html#settings" class="dropdown-profile-item ${activeTab === 'settings' ? 'active' : ''}" data-profile-tab="settings" onclick="return navigateProfileSection(event, 'settings')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <i class="bi bi-gear" style="font-size:18px" aria-hidden="true"></i>
             <span>Settings & Preferences</span>
           </a>
         </nav>
 
         <div class="dropdown-footer">
           <button type="button" class="dropdown-logout-btn" onclick="handleSignOut()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <i class="bi bi-box-arrow-right" style="font-size:16px" aria-hidden="true"></i>
             <span>Sign Out</span>
           </button>
         </div>
@@ -235,18 +235,18 @@
 
         <div style="padding: 0.85rem;">
           <a href="login.html" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <i class="bi bi-box-arrow-in-right" style="font-size:16px" aria-hidden="true"></i>
             <span>Sign In / Create Account</span>
           </a>
 
           <a href="attractions.html" class="dropdown-action-btn" style="text-decoration: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <i class="bi bi-compass" style="font-size:16px" aria-hidden="true"></i>
             <span>Browse Attractions & Events</span>
           </a>
 
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.75rem; background: var(--bg-subtle, #f8fafc); border-radius: 8px; margin-top: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 600; color: var(--text-main, #0f172a);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <i class="bi bi-moon" style="font-size:16px" aria-hidden="true"></i>
               <span>Dark Mode</span>
             </div>
             <label class="switch-ui" style="position: relative; display: inline-block; width: 40px; height: 22px;">
@@ -324,7 +324,7 @@
     const listHtml = recent.length === 0
       ? `
         <div class="notif-dropdown-empty">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto 0.4rem; opacity: 0.6;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <i class="bi bi-bell" style="font-size:26px;margin: 0 auto 0.4rem; opacity: 0.6" aria-hidden="true"></i>
           <div>No active alerts or announcements at this time.</div>
         </div>
       `
@@ -336,9 +336,7 @@
           return `
             <button type="button" class="notif-dropdown-item ${toneClass}" data-notif-index="${idx}">
               <span class="notif-dropdown-icon ${toneClass}" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-                </svg>
+                <i class="bi bi-geo-alt-fill" style="font-size:16px" aria-hidden="true"></i>
               </span>
               <span class="notif-dropdown-item-body">
                 <span class="notif-dropdown-item-top">
@@ -363,7 +361,7 @@
       <div class="notif-dropdown-footer">
         <a href="notifications.html" class="notif-dropdown-see-all">
           <span>See More Notifications</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <i class="bi bi-chevron-right" style="font-size:15px" aria-hidden="true"></i>
         </a>
       </div>
     `;

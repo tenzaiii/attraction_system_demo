@@ -393,10 +393,16 @@
     }
   }
 
-  // Fetch fresh attraction data & pictures directly from Supabase (Database & Bucket Folder)
+  // Fetch fresh attraction data & pictures directly from Supabase (skipped when cache is fresh)
   async function syncAttractionFromSupabase() {
     const reqId = getRequestedAttractionId();
     if (!reqId || !window.TourismHubSupabase || !TourismHubSupabase.isReady()) return;
+
+    const lastSyncTs = parseInt(sessionStorage.getItem('tourismhub_last_sync_ts') || '0', 10);
+    const hasPhoto = Boolean(currentAttraction && currentAttraction.image && !String(currentAttraction.image).includes('no-image.svg'));
+    if (hasPhoto && (Date.now() - lastSyncTs) < 60 * 1000) {
+      return;
+    }
 
     try {
       // 1. Fetch live row from Supabase catalog table
@@ -690,9 +696,7 @@
                 <button type="button" class="other-loc-fav-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
                         onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                  </svg>
+                  <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
                 </button>
               </div>
 
@@ -944,9 +948,7 @@
                 ${recent.map(a => `
                   <div style="display: flex; gap: 0.85rem; padding: 0.85rem; background: ${a.priority === 'urgent' ? '#fef2f2' : 'var(--bg-page)'}; border: 1px solid ${a.priority === 'urgent' ? '#fecaca' : 'var(--border)'}; border-radius: var(--radius-sm);">
                     <div style="width: 36px; height: 36px; border-radius: 99px; background: ${a.priority === 'urgent' ? '#ef4444' : '#0284c7'}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-                      </svg>
+                      <i class="bi bi-geo-alt-fill" style="font-size:18px" aria-hidden="true"></i>
                     </div>
                     <div style="flex: 1;">
                       <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -961,7 +963,7 @@
               <div style="margin-top: 1.15rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
                 <a href="notifications.html" class="btn-primary-blue" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-sm);">
                   <span>See More Notifications</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
                 </a>
               </div>
             `;

@@ -4353,3 +4353,56 @@ html[data-auth="admin"] .admin-only-feature {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   Bootstrap Icons Alignment & Sizing
+   ========================================================================== */
+.bi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+.sidebar-item-icon .bi {
+  font-size: 1.15rem;
+}
+
+.bottom-nav-item .bi {
+  font-size: 1.25rem;
+}
+
+.feature-icon-wrap .bi,
+.category-circle-icon .bi {
+  font-size: 1.35rem;
+}
+
+.portal-topbar .sidebar-toggle-btn .bi,
+.portal-topbar .portal-notif-btn .bi,
+.portal-topbar .nav-admin-dashboard-btn .bi {
+  font-size: 1.15rem;
+}
+
+.btn-favorite-inline.active .bi,
+.btn-favorite-inline.saved .bi,
+.btn-favorite-detail.saved .bi,
+.other-loc-fav-btn.saved .bi {
+  color: #ef4444;
+}
+
+.stars-row .bi {
+  font-size: 0.95rem;
+  color: #f59e0b;
+}
+
+.dropdown-profile-item .bi {
+  font-size: 1rem;
+  width: 18px;
+}
+
+.catalog-meta-item .bi,
+.portal-item-meta-row .bi {
+  font-size: 0.9rem;
+}

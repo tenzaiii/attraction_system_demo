@@ -38,7 +38,7 @@
         <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; text-align: center;">
           <h2 style="margin: 0 0 0.5rem; color: var(--text-main);">Event Not Found</h2>
           <p style="margin: 0 0 1.25rem; color: var(--text-muted);">The event you're looking for may have ended or been removed.</p>
-          <a href="events-catalog.html" class="btn-primary-blue" style="text-decoration: none;">Browse All Events</a>
+          <a href="attractions.html?mode=events" class="btn-primary-blue" style="text-decoration: none;">Browse All Events</a>
         </div>
       `;
       return;

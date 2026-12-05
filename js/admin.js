@@ -311,9 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filtered.length === 0) {
       catalogGrid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border);">
-          <svg style="width: 44px; height: 44px; color: var(--text-light); margin-bottom: 0.75rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+          <i class="bi bi-search" style="width: 44px; height: 44px; color: var(--text-light); margin-bottom: 0.75rem" aria-hidden="true"></i>
           <h4 style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.35rem;">No attraction found</h4>
           <p style="color: var(--text-muted); font-size: 0.85rem;">Try modifying search terms or resetting category and location filters.</p>
         </div>
@@ -338,19 +336,19 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="catalog-card-desc">${item.description}</p>
           <div class="catalog-meta-list">
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <i class="bi bi-clock" style="font-size:15px" aria-hidden="true"></i>
               <span>${item.operatingHours}</span>
             </div>
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <i class="bi bi-geo-alt" style="font-size:15px" aria-hidden="true"></i>
               <span>${item.location}</span>
             </div>
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <i class="bi bi-people" style="font-size:15px" aria-hidden="true"></i>
               <span>Slot Limit: <strong>${item.capacityPerSlot} visitors</strong></span>
             </div>
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <i class="bi bi-calendar-event" style="font-size:15px" aria-hidden="true"></i>
               <span>Events Hosted: <strong>${linkedEventsCount}</strong></span>
             </div>
           </div>
@@ -358,13 +356,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="catalog-price">${item.admission}</span>
             <div class="catalog-actions">
               <button type="button" class="btn-icon-action" title="Add Event for ${safeTitle}" onclick="openAddEventModal('${item.id}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+                <i class="bi bi-calendar-event" style="font-size:15px" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn-icon-action" title="Edit Attraction Profile" onclick="openEditAttractionModal('${item.id}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <i class="bi bi-pencil-square" style="font-size:15px" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn-icon-action delete" title="Archive / Delete" onclick="deleteAttraction('${item.id}', '${safeTitle}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <i class="bi bi-trash3" style="font-size:15px" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -501,6 +499,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateAdminMapEmbedPreview(showFallback = false) {
+    const admInput = document.getElementById('attrFormAdmission');
+    if (admInput) admInput.value = 'Free';
     const mapInput = document.getElementById('attrFormMapEmbed');
     const previewWrap = document.getElementById('attrMapEmbedPreviewWrap');
     const previewIframe = document.getElementById('attrMapEmbedPreviewIframe');
@@ -595,6 +595,8 @@ document.addEventListener('DOMContentLoaded', () => {
     adminSelectedPhotos = [];
     renderAdminPhotosPreview();
     document.getElementById('attractionModalId').value = '';
+    const admInput = document.getElementById('attrFormAdmission');
+    if (admInput) admInput.value = 'Free';
     const mapInput = document.getElementById('attrFormMapEmbed');
     if (mapInput) mapInput.value = '';
     const latInput = document.getElementById('attrFormLat');
@@ -604,6 +606,26 @@ document.addEventListener('DOMContentLoaded', () => {
     updateAdminMapEmbedPreview(false);
     document.getElementById('attractionModalTitle').textContent = 'Catalog New Attraction';
     attractionModal?.classList.add('active');
+  };
+
+  // Switch between Attractions and Events inside the Admin Catalog tab
+  window.switchAdminCatalogMode = function(mode) {
+    const isEvents = mode === 'events';
+    const attrView = document.getElementById('adminAttractionsView');
+    const evView = document.getElementById('adminEventsView');
+    const btnAddAttr = document.getElementById('btnAdminAddAttraction');
+    const btnAddEv = document.getElementById('btnAdminAddEvent');
+    if (attrView) attrView.style.display = isEvents ? 'none' : '';
+    if (evView) evView.style.display = isEvents ? '' : 'none';
+    if (btnAddAttr) btnAddAttr.style.display = isEvents ? 'none' : '';
+    if (btnAddEv) btnAddEv.style.display = isEvents ? '' : 'none';
+
+    document.querySelectorAll('#adminCatalogModeTabs .admin-catalog-mode-tab').forEach(btn => {
+      const active = btn.dataset.mode === (isEvents ? 'events' : 'attractions');
+      btn.classList.toggle('active', active);
+      btn.style.background = active ? 'var(--primary, #0284c7)' : 'transparent';
+      btn.style.color = active ? '#ffffff' : 'var(--text-muted)';
+    });
   };
 
   // Open modal to edit existing attraction
@@ -623,6 +645,8 @@ document.addEventListener('DOMContentLoaded', () => {
       locSelect.value = normalizeAdminLocation(item.location);
     }
     document.getElementById('attrFormHours').value = item.operatingHours;
+    const admInput = document.getElementById('attrFormAdmission');
+    if (admInput) admInput.value = item.admission || item.priceLabel || 'Free';
     document.getElementById('attrFormCapacity').value = item.capacityPerSlot;
     document.getElementById('attrFormStatus').value = item.status;
     document.getElementById('attrFormDesc').value = item.description;
@@ -691,7 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const type = mapCategoryToType(category);
     const location = document.getElementById('attrFormLocation')?.value || 'Manila';
     const hours = document.getElementById('attrFormHours')?.value.trim();
-    const priceStr = 'Free';
+    const priceStr = document.getElementById('attrFormAdmission')?.value.trim() || 'Free';
     const capacity = parseInt(document.getElementById('attrFormCapacity')?.value) || 100;
     const status = document.getElementById('attrFormStatus')?.value || 'active';
     const desc = document.getElementById('attrFormDesc')?.value.trim();
@@ -710,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const feeTiers = [];
-    const numericPrice = 0;
+    const numericPrice = parseFloat(priceStr.replace(/[^0-9.]/g, '')) || 0;
     const resolvedMapEmbed = (window.TourismHubStore && typeof TourismHubStore.normalizeMapEmbedUrl === 'function')
       ? TourismHubStore.normalizeMapEmbedUrl(rawMapEmbed, title, location)
       : `https://maps.google.com/maps?q=${encodeURIComponent(rawMapEmbed || `${title}, ${location}, Philippines`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
@@ -852,15 +876,15 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="catalog-card-desc">${ev.description || ''}</p>
           <div class="catalog-meta-list">
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <i class="bi bi-calendar-event" style="font-size:15px" aria-hidden="true"></i>
               <span>${ev.operatingHours || 'TBA'}</span>
             </div>
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <i class="bi bi-geo-alt" style="font-size:15px" aria-hidden="true"></i>
               <span>${parentName} (${evLocation})</span>
             </div>
             <div class="catalog-meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <i class="bi bi-people" style="font-size:15px" aria-hidden="true"></i>
               <span>Event Cap: <strong>${ev.capacityPerSlot || 100} attendees</strong></span>
             </div>
           </div>
@@ -868,10 +892,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="catalog-price">${ev.admission || 'Free'}</span>
             <div class="catalog-actions">
               <button type="button" class="btn-icon-action" title="Edit Event" onclick="openEditEventModal('${ev.id}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <i class="bi bi-pencil-square" style="font-size:15px" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn-icon-action delete" title="Delete Event" onclick="deleteAdminEvent('${ev.id}', '${safeTitle}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <i class="bi bi-trash3" style="font-size:15px" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -911,6 +935,8 @@ document.addEventListener('DOMContentLoaded', () => {
         : '';
       dateInput.value = /^\d{4}-\d{2}-\d{2}$/.test(preselectedDate) ? preselectedDate : (adminSelectedCalDateStr || fallbackToday);
     }
+    const statusSel = document.getElementById('eventFormStatus');
+    if (statusSel) statusSel.value = 'active';
     adminEventModal?.classList.add('active');
   };
 
@@ -958,6 +984,8 @@ document.addEventListener('DOMContentLoaded', () => {
       : [{ label: ev.admission || 'General Admission', price: Number(ev.price) || 0 }];
     if (typeof populateFeeTiers === 'function') populateFeeTiers('eventFeeTiersContainer', existingTiers);
     document.getElementById('eventFormCapacity').value = ev.capacityPerSlot || 100;
+    const statusSel = document.getElementById('eventFormStatus');
+    if (statusSel) statusSel.value = ev.status || 'active';
     document.getElementById('eventFormDesc').value = ev.description || '';
 
     adminEventSelectedPhotos = (Array.isArray(ev.images) ? [...ev.images] : (ev.image ? [ev.image] : []))
@@ -984,6 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? feeTiers.map(t => t.price > 0 ? `${t.label} ₱${t.price}` : `${t.label} (Free)`).join(' / ')
       : 'Free';
     const capacity = parseInt(document.getElementById('eventFormCapacity')?.value) || 100;
+    const status = document.getElementById('eventFormStatus')?.value || 'active';
     const desc = document.getElementById('eventFormDesc')?.value.trim();
 
     const datePrefix = formatShortEventDate(eventDate);
@@ -1017,7 +1046,7 @@ document.addEventListener('DOMContentLoaded', () => {
       admission,
       price: numericEventPrice,
       capacityPerSlot: capacity,
-      status: 'active',
+      status,
       description: desc,
       image: primaryImg,
       images: finalImages
@@ -1129,7 +1158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="slot-card ${percentage >= 100 ? 'at-capacity' : percentage >= 80 ? 'near-capacity' : ''}">
           <div class="slot-card-header">
             <span class="slot-time">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <i class="bi bi-clock" style="font-size:16px" aria-hidden="true"></i>
               ${slot.time}
             </span>
           </div>
@@ -1659,9 +1688,9 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="validation-header">
         <div class="validation-icon">
           ${data.valid ? `
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
           ` : `
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           `}
         </div>
         <div>
