@@ -406,10 +406,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="event-banner-content">
             <div class="event-banner-meta-row">
               <span class="event-banner-venue-pill">${esc(ev.attractionTitle || 'Featured Event')}${ev.location ? ' &bull; ' + esc(ev.location) : ''}</span>
-              <span class="event-banner-date-pill">
-                <i class="bi bi-calendar-event" style="font-size:14px" aria-hidden="true"></i>
-                <span>${esc(dateText)}</span>
-              </span>
             </div>
             <h3 class="event-banner-title">${esc(ev.title)}</h3>
             <p class="event-banner-desc">${esc(ev.description || 'Experience this special upcoming cultural and tourism event.')}</p>
@@ -610,9 +606,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ${recentAnnouncements.map(a => {
       const isUrgent = a.priority === 'urgent';
       const isWeather = a.type === 'weather';
-      const iconBg = isUrgent ? '#ef4444' : isWeather ? '#0284c7' : '#10b981';
+      const iconBg = isUrgent ? '#ef4444' : isWeather ? '#0f766e' : '#10b981';
       return `
-            <div style="display: flex; gap: 0.85rem; padding: 0.85rem; background: ${isUrgent ? '#fef2f2' : isWeather ? '#f0f9ff' : 'var(--bg-page)'}; border: 1px solid ${isUrgent ? '#fecaca' : isWeather ? '#bae6fd' : 'var(--border)'}; border-radius: var(--radius-sm);">
+            <div style="display: flex; gap: 0.85rem; padding: 0.85rem; background: ${isUrgent ? '#fef2f2' : isWeather ? '#e6eff6' : 'var(--bg-page)'}; border: 1px solid ${isUrgent ? '#fecaca' : isWeather ? '#c9d9e7' : 'var(--border)'}; border-radius: var(--radius-sm);">
               <div style="width: 36px; height: 36px; border-radius: 99px; background: ${iconBg}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                 <i class="bi bi-geo-alt-fill" style="font-size:18px" aria-hidden="true"></i>
               </div>
@@ -622,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <span style="font-size: 0.72rem; color: var(--text-light);">${a.timestamp || 'Recent'}</span>
                 </div>
                 <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">${a.text}</div>
-                <div style="font-size: 0.72rem; color: ${isUrgent ? '#dc2626' : '#0284c7'}; font-weight: 600; margin-top: 4px;">Destination: ${a.target}</div>
+                <div style="font-size: 0.72rem; color: ${isUrgent ? '#dc2626' : '#0f766e'}; font-weight: 600; margin-top: 4px;">Destination: ${a.target}</div>
               </div>
             </div>
           `;
@@ -719,10 +715,10 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="background: #ffffff; padding: 16px; border-radius: 14px; border: 2px solid #e2e8f0; display: inline-block; margin-bottom: 1rem;">
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=12&data=${encodeURIComponent(code)}" alt="QR ${code}" width="230" height="230" style="display: block;" />
           </div>
-          <div style="font-family: monospace; font-size: 1.05rem; font-weight: 800; color: #0284c7; margin-bottom: 0.2rem;">${code}</div>
+          <div style="font-family: monospace; font-size: 1.05rem; font-weight: 800; color: #0f766e; margin-bottom: 0.2rem;">${code}</div>
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">Pass Holder: ${visitorName || 'Tourist'}</div>
           <div style="display: flex; gap: 0.6rem;">
-            <button type="button" onclick="downloadPassQr('${code}')" style="flex: 1; padding: 0.7rem; background: #0284c7; color: #ffffff; font-weight: 700; border: none; border-radius: 8px; cursor: pointer;">Download QR PNG</button>
+            <button type="button" onclick="downloadPassQr('${code}')" style="flex: 1; padding: 0.7rem; background: #0f766e; color: #ffffff; font-weight: 700; border: none; border-radius: 8px; cursor: pointer;">Download QR PNG</button>
             <button type="button" onclick="document.getElementById('globalQrZoomModal')?.remove()" style="padding: 0.7rem 1rem; background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); font-weight: 700; border-radius: 8px; cursor: pointer;">Close</button>
           </div>
         </div>
@@ -790,7 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="ticket-info-item">
             <small>Pass Reference</small>
-            <strong style="color: #0284c7;">${pass.code}</strong>
+            <strong style="color: #0f766e;">${pass.code}</strong>
           </div>
         </div>
 
@@ -801,7 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; color: var(--text-muted);">${pass.code}</span>
           <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
             <button type="button" onclick="zoomPassQr('${pass.code}', '${safeAttr}', '${safeVisitor}')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); cursor: pointer;">Zoom QR</button>
-            <button type="button" onclick="downloadPassQr('${pass.code}')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: none; background: #0284c7; color: #fff; cursor: pointer;">Download QR</button>
+            <button type="button" onclick="downloadPassQr('${pass.code}')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: none; background: #0f766e; color: #fff; cursor: pointer;">Download QR</button>
           </div>
         </div>
       </div>
@@ -1164,7 +1160,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>` : ''}
         </div>
         ${adminAuth ? `
-        <button type="button" class="dropdown-action-btn" style="color: #0284c7; border-color: #bae6fd; background: #f0f9ff;" onclick="location.href='admin.html'">
+        <button type="button" class="dropdown-action-btn" style="color: #0f766e; border-color: #c9d9e7; background: #e6eff6;" onclick="location.href='admin.html'">
           <i class="bi bi-qr-code" style="font-size:15px" aria-hidden="true"></i>
           <span>Open Operator Admin Dashboard</span>
         </button>` : ''}

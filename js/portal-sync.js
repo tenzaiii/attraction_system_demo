@@ -163,7 +163,7 @@
           };
 
           let html = '';
-          html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0284c7); margin: 0.25rem 0 0.45rem;">Today's Events</div>`;
+          html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e); margin: 0.25rem 0 0.45rem;">Today's Events</div>`;
           if (todayEvents.length > 0) {
             html += todayEvents.map(ev => renderEventRow(ev, true)).join('');
           } else {
@@ -285,7 +285,7 @@
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 1.25rem;">
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
                   <span style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Today's Visitors</span>
-                  <div style="font-size: 1.6rem; font-weight: 800; color: #0284c7; margin-top: 0.25rem;">${totalLogs.toLocaleString()}</div>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: #0f766e; margin-top: 0.25rem;">${totalLogs.toLocaleString()}</div>
                   <span style="font-size: 0.75rem; color: #10b981; font-weight: 600;">+14% vs yesterday</span>
                 </div>
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;">
@@ -296,13 +296,13 @@
               </div>
               <h4 style="font-size: 0.9rem; font-weight: 700; color: #334155; margin-bottom: 0.75rem;">Hourly Occupancy Curve</h4>
               <div style="display: flex; align-items: flex-end; gap: 0.5rem; height: 110px; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 1.25rem;">
-                <div style="flex: 1; height: 35%; background: #93c5fd; border-radius: 4px;" title="9 AM: 35%"></div>
-                <div style="flex: 1; height: 60%; background: #60a5fa; border-radius: 4px;" title="11 AM: 60%"></div>
-                <div style="flex: 1; height: 95%; background: #0284c7; border-radius: 4px;" title="1 PM: 95% Peak"></div>
-                <div style="flex: 1; height: 80%; background: #38bdf8; border-radius: 4px;" title="3 PM: 80%"></div>
-                <div style="flex: 1; height: 45%; background: #93c5fd; border-radius: 4px;" title="5 PM: 45%"></div>
+                <div style="flex: 1; height: 35%; background: #368981; border-radius: 4px;" title="9 AM: 35%"></div>
+                <div style="flex: 1; height: 60%; background: #368981; border-radius: 4px;" title="11 AM: 60%"></div>
+                <div style="flex: 1; height: 95%; background: #0f766e; border-radius: 4px;" title="1 PM: 95% Peak"></div>
+                <div style="flex: 1; height: 80%; background: #368981; border-radius: 4px;" title="3 PM: 80%"></div>
+                <div style="flex: 1; height: 45%; background: #368981; border-radius: 4px;" title="5 PM: 45%"></div>
               </div>
-              <button onclick="document.getElementById('analyticsModal').remove()" style="width: 100%; padding: 0.75rem; background: #0284c7; color: #ffffff; font-weight: 700; border-radius: 8px; border: none; cursor: pointer;">Close Analytics</button>
+              <button onclick="document.getElementById('analyticsModal').remove()" style="width: 100%; padding: 0.75rem; background: #0f766e; color: #ffffff; font-weight: 700; border-radius: 8px; border: none; cursor: pointer;">Close Analytics</button>
             </div>
           </div>
         `;
@@ -499,7 +499,7 @@
             </div>
             <h4 style="margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 800; color: var(--text-main, #0f172a);">${added ? 'Added to Your Itinerary!' : 'Removed from Itinerary'}</h4>
             <p style="margin: 0 0 1rem; font-size: 0.86rem; color: var(--text-muted, #64748b);">${title}</p>
-            <a href="capacity.html" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--primary, #0284c7); color: #ffffff; font-size: 0.82rem; font-weight: 700; text-decoration: none;">View My Itinerary</a>
+            <a href="capacity.html" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--primary, #0f766e); color: #ffffff; font-size: 0.82rem; font-weight: 700; text-decoration: none;">View My Itinerary</a>
           </div>
         </div>
       `;

@@ -400,9 +400,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const url = photosArr[0];
     grid.innerHTML = `
-      <div style="position: relative; border-radius: 8px; overflow: hidden; height: 84px; border: 1.5px solid #0284c7; background: #0f172a;" title="Primary Cover Photo">
+      <div style="position: relative; border-radius: 8px; overflow: hidden; height: 84px; border: 1.5px solid #0f766e; background: #0f172a;" title="Primary Cover Photo">
         <img src="${url}" alt="Cover Preview" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
-        <span style="position: absolute; bottom: 2px; left: 2px; right: 2px; background: rgba(2, 132, 199, 0.95); color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px;">Cover</span>
+        <span style="position: absolute; bottom: 2px; left: 2px; right: 2px; background: rgba(15, 118, 110, 0.95); color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px;">Cover</span>
         <button type="button" onclick="${removeFnName}()" title="Remove photo" style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; border: none; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
       </div>
     `;
@@ -623,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#adminCatalogModeTabs .admin-catalog-mode-tab').forEach(btn => {
       const active = btn.dataset.mode === (isEvents ? 'events' : 'attractions');
       btn.classList.toggle('active', active);
-      btn.style.background = active ? 'var(--primary, #0284c7)' : 'transparent';
+      btn.style.background = active ? 'var(--primary, #0f766e)' : 'transparent';
       btn.style.color = active ? '#ffffff' : 'var(--text-muted)';
     });
   };
@@ -1826,8 +1826,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const categoryMap = {};
     const colorPalette = {
       'historical': { name: 'Historical Sites', color: '#6366f1' },
-      'spot': { name: 'Tourist Spots', color: '#0284c7' },
-      'beach': { name: 'Tourist Spots', color: '#0284c7' },
+      'spot': { name: 'Tourist Spots', color: '#0f766e' },
+      'beach': { name: 'Tourist Spots', color: '#0f766e' },
       'park': { name: 'Parks & Nature', color: '#10b981' },
       'museum': { name: 'Museums & Galleries', color: '#f59e0b' }
     };
@@ -1888,7 +1888,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let statusText = 'Normal';
         let statusClass = 'active';
-        let utilColor = '#0284c7';
+        let utilColor = '#0f766e';
 
         if (utilRate >= 90) {
           statusText = 'Critical';

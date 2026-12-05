@@ -120,7 +120,7 @@ function renderEmbeddedEventsCalendar() {
           return `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
-              <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0284c7); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
+              <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0f766e); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
               <img src="${img}" alt="${item.title}" onerror="this.src='assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
                 <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
@@ -187,7 +187,7 @@ function renderEmbeddedEventsCalendar() {
   };
 
   const selectedDayEvents = eventsByDate.get(pageSelectedDateKey) || [];
-  let combinedHtml = `<div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0284c7); margin-bottom: 0.4rem;">Events for ${escapeCalHtml(headingText)}</div>`;
+  let combinedHtml = `<div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e); margin-bottom: 0.4rem;">Events for ${escapeCalHtml(headingText)}</div>`;
   if (selectedDayEvents.length > 0) {
     combinedHtml += selectedDayEvents.map(renderCalEventCard).join('');
   } else {
@@ -347,10 +347,10 @@ function renderCapacityItineraryTracker() {
                ondragover="event.preventDefault();"
                ondrop="event.preventDefault(); if (draggedItineraryIdx !== null && draggedItineraryIdx !== ${idx}) { TourismHubStore.reorderItinerary(draggedItineraryIdx, ${idx}); renderCapacityItineraryTracker(); } draggedItineraryIdx = null;"
                style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem 0.9rem; border: 1px solid ${isVisited ? 'rgba(16, 185, 129, 0.4)' : 'var(--border)'}; border-radius: 10px; background: var(--bg-card); flex-wrap: wrap; cursor: grab;">
-            ${!isLast ? '<span aria-hidden="true" style="position: absolute; left: 26px; bottom: -14px; width: 2px; height: 14px; background: var(--primary, #0284c7); opacity: 0.45;"></span>' : ''}
+            ${!isLast ? '<span aria-hidden="true" style="position: absolute; left: 26px; bottom: -14px; width: 2px; height: 14px; background: var(--primary, #0f766e); opacity: 0.45;"></span>' : ''}
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
               <input type="checkbox" ${isVisited ? 'checked' : ''} onchange="TourismHubStore.toggleItineraryVisited('${item.id}'); renderCapacityItineraryTracker();" title="Mark as visited" style="width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
-              <span style="width: 26px; height: 26px; border-radius: 50%; background: ${isVisited ? '#10b981' : 'var(--primary, #0284c7)'}; color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${isVisited ? '✓' : idx + 1}</span>
+              <span style="width: 26px; height: 26px; border-radius: 50%; background: ${isVisited ? '#10b981' : 'var(--primary, #0f766e)'}; color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${isVisited ? '✓' : idx + 1}</span>
               <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
               <div>
                 <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
@@ -462,7 +462,7 @@ window.openCapacityDetails = function (name, cap, booked, avail, itemId) {
   document.getElementById('capModalPercent').textContent = `${pct}%`;
   const pBar = document.getElementById('capModalProgressBar');
   pBar.style.width = `${pct}%`;
-  pBar.style.background = pct >= 90 ? '#ef4444' : (pct >= 70 ? '#f59e0b' : '#0284c7');
+  pBar.style.background = pct >= 90 ? '#ef4444' : (pct >= 70 ? '#f59e0b' : '#0f766e');
 
   // Resolve exact target attraction ID for booking tourist pass on attraction-details.html
   let targetAttractionId = '';

@@ -7,8 +7,7 @@
   <meta name="description" content="AttractionEase My QR Passes - View, enlarge, download, and manage all your digital QR attraction and event passes.">
   <title>My QR Passes — AttractionEase Portal</title>
 
-  <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpolygon points='12,2 24,28 0,28' fill='%2310b981'/%3E%3Cpolygon points='26,8 38,28 14,28' fill='%230284c7'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo.png">
 
   <script>
     if (localStorage.getItem('tourismhub_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.style.backgroundColor = '#0b1120'; document.documentElement.style.colorScheme = 'dark'; } try { var _a = localStorage.getItem('tourismhub_temp_admin_auth'); var _c = localStorage.getItem('tourismhub_temp_client_auth'); document.documentElement.setAttribute('data-auth', (_a && _a !== 'null') ? 'admin' : (_c && _c !== 'null') ? 'client' : 'guest'); } catch(e) {}
@@ -26,12 +25,7 @@
   <aside class="side-navigation" id="sideNav" aria-label="Portal Navigation">
     <div class="sidebar-header">
       <a href="index.html" class="sidebar-logo">
-        <svg class="sidebar-logo-icon" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <polygon points="12,4 23,32 1,32" fill="#10B981" />
-          <polygon points="28,10 41,32 15,32" fill="#0284C7" />
-          <polygon points="12,4 16,13 8,13" fill="#ffffff" />
-          <polygon points="28,10 32,18 24,18" fill="#ffffff" />
-        </svg>
+        <img src="assets/logo.png" alt="AttractionEase Logo" class="sidebar-logo-icon" style="object-fit: contain; border-radius: 50%">
         <span class="sidebar-logo-text">AttractionEase</span>
       </a>
       <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse Sidebar" title="Collapse / Expand Sidebar">
@@ -62,10 +56,7 @@
         <i class="bi bi-list" style="font-size:22px" aria-hidden="true"></i>
       </button>
       <a href="index.html" class="brand-logo" aria-label="AttractionEase Home" style="text-decoration: none;">
-        <svg class="brand-icon-svg" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <polygon points="12,4 23,32 1,32" fill="#10B981" />
-          <polygon points="28,10 41,32 15,32" fill="#0284C7" />
-        </svg>
+        <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%">
         <span>AttractionEase</span>
       </a>
     </div>
@@ -88,7 +79,7 @@
             alt="Tourist Profile" class="portal-avatar-img" style="background: var(--bg-subtle);">
         </div>
       </div>
-      <a href="login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0284c7; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0284c7; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
+      <a href="login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0f766e; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0f766e; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
         <i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i>
         <span>Sign In</span>
       </a>
@@ -103,17 +94,14 @@
           <h1 class="portal-page-heading">My QR Passes</h1>
         </div>
       </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <a href="attractions.html?mode=events" class="btn-primary-blue" style="text-decoration: none; font-size: 0.84rem; padding: 0.55rem 1rem; border-radius: 999px;">+ Book Event Pass</a>
-      </div>
     </div>
 
     <!-- Status Filter Tabs -->
-    <div class="catalog-mode-tabs" id="passesStatusTabs" role="tablist" aria-label="Filter QR passes by status" style="margin-bottom: 1.25rem;">
-      <button type="button" class="catalog-mode-tab active" data-pass-status="all" style="border: none; cursor: pointer;">All (<span id="countAllPasses">0</span>)</button>
-      <button type="button" class="catalog-mode-tab" data-pass-status="valid" style="border: none; cursor: pointer;">Valid</button>
-      <button type="button" class="catalog-mode-tab" data-pass-status="checked_in" style="border: none; cursor: pointer;">Checked In</button>
-      <button type="button" class="catalog-mode-tab" data-pass-status="cancelled" style="border: none; cursor: pointer;">Cancelled</button>
+    <div class="catalog-mode-tabs" id="passesStatusTabs" role="tablist" aria-label="Filter QR passes by status" style="margin-bottom: 1.25rem; display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+      <button type="button" class="catalog-mode-tab active" data-pass-status="all" style="border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0; padding: 0.45rem 0.9rem; font-size: 0.84rem;">All (<span id="countAllPasses">0</span>)</button>
+      <button type="button" class="catalog-mode-tab" data-pass-status="valid" style="border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0; padding: 0.45rem 0.9rem; font-size: 0.84rem;">Valid</button>
+      <button type="button" class="catalog-mode-tab" data-pass-status="checked_in" style="border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0; padding: 0.45rem 0.9rem; font-size: 0.84rem;">Checked In</button>
+      <button type="button" class="catalog-mode-tab" data-pass-status="cancelled" style="border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0; padding: 0.45rem 0.9rem; font-size: 0.84rem;">Cancelled</button>
     </div>
 
     <!-- Passes Grid -->
@@ -133,7 +121,7 @@
         <div style="background: #ffffff; padding: 14px; border-radius: 12px; display: inline-block; border: 1px solid var(--border); margin-bottom: 1rem;">
           <img id="zoomModalQrImg" src="" alt="Enlarged QR Code" width="220" height="220" style="display: block;" />
         </div>
-        <div id="zoomModalCode" style="font-size: 1.15rem; font-weight: 800; color: var(--primary, #0284c7); letter-spacing: 0.05em; font-family: var(--font-mono, 'Space Mono', monospace);"></div>
+        <div id="zoomModalCode" style="font-size: 1.15rem; font-weight: 800; color: var(--primary, #0f766e); letter-spacing: 0.05em; font-family: var(--font-mono, 'Space Mono', monospace);"></div>
         <div id="zoomModalVisitor" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
         <div id="zoomModalDetails" style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; text-align: left; font-size: 0.82rem;"></div>
       </div>
@@ -146,10 +134,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a href="index.html" class="footer-logo">
-            <svg class="brand-icon-svg" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <polygon points="12,4 23,32 1,32" fill="#10B981" />
-              <polygon points="28,10 41,32 15,32" fill="#0284C7" />
-            </svg>
+            <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%">
             <span>AttractionEase</span>
           </a>
           <p class="footer-desc">Discover attractions, browse upcoming events, build your trip itinerary, and manage digital QR passes.</p>

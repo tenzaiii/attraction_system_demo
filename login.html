@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tourist Sign In & Registration — AttractionEase</title>
   <meta name="description" content="Sign in to your AttractionEase account to access digital tourist passes, check real-time attraction capacity, and enjoy express gate fast-track.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpolygon points='12,2 24,28 0,28' fill='%2310b981'/%3E%3Cpolygon points='26,8 38,28 14,28' fill='%230284c7'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/login.css">
   <script>
@@ -46,16 +46,11 @@
     <!-- ======================================================================
          Left Visual Pane (Hero Showcase)
          ====================================================================== -->
-    <div class="client-auth-visual">
+    <div class="client-auth-visual" style="justify-content: center;">
       
       <div class="visual-content-wrapper">
         <a href="index.html" class="visual-top-brand" title="Back to AttractionEase Portal">
-          <svg class="visual-brand-icon" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <polygon points="12,4 23,32 1,32" fill="#10B981" />
-            <polygon points="28,10 41,32 15,32" fill="#0284C7" />
-            <polygon points="12,4 16,13 8,13" fill="#ffffff" />
-            <polygon points="28,10 32,18 24,18" fill="#ffffff" />
-          </svg>
+          <img src="assets/logo.png" alt="AttractionEase Logo" class="visual-brand-icon" style="object-fit: contain; border-radius: 50%">
           <span>AttractionEase</span>
         </a>
 
@@ -63,47 +58,9 @@
           Experience the Philippines with <span>Instant Passes</span>.
         </h1>
 
-        <p class="visual-subtitle">
+        <p class="visual-subtitle" style="margin-bottom: 0;">
           Your unified digital gateway to historic landmarks, pristine eco-sanctuaries, cultural festivals, and seamless gate access.
         </p>
-
-        <!-- Feature Points -->
-        <div class="visual-features-list">
-          <div class="visual-feature-item">
-            <div class="visual-feature-icon">
-              <i class="bi bi-calendar-event" style="font-size:20px" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div class="visual-feature-title">Live Slot Allocation</div>
-              <div class="visual-feature-desc">Accurate real-time capacity prevents queueing and overcrowding.</div>
-            </div>
-          </div>
-
-          <div class="visual-feature-item">
-            <div class="visual-feature-icon">
-              <i class="bi bi-qr-code-scan" style="font-size:20px" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div class="visual-feature-title">Instant QR Tourist Passes</div>
-              <div class="visual-feature-desc">Scan directly at automated express gates for fast-track entry.</div>
-            </div>
-          </div>
-
-          <div class="visual-feature-item">
-            <div class="visual-feature-icon">
-              <i class="bi bi-bell" style="font-size:20px" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div class="visual-feature-title">Weather & Safety Advisories</div>
-              <div class="visual-feature-desc">Direct announcements dispatched from official park operators.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="visual-bottom-meta">
-        <span>© 2026 Department of Tourism Operations</span>
-        <span>Secure HTTPS Verification</span>
       </div>
 
     </div>
@@ -128,10 +85,7 @@
         <!-- Form Header -->
         <div class="form-header">
           <a href="index.html" class="form-mobile-logo">
-            <svg width="28" height="24" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="12,4 23,32 1,32" fill="#10B981" />
-              <polygon points="28,10 41,32 15,32" fill="#0284C7" />
-            </svg>
+            <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%; width: 28px; height: 24px">
             <span>AttractionEase</span>
           </a>
           <h2 class="form-title" id="formTitle">Sign In to AttractionEase</h2>
@@ -288,7 +242,7 @@
           <input type="password" id="forgotNewPassword" class="text-input" minlength="6" placeholder="Enter new password" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border, #cbd5e1); border-radius: 8px;">
         </div>
         <div id="forgotStatusMsg" style="font-size: 0.82rem; font-weight: 600; display: none;"></div>
-        <button type="submit" id="forgotSubmitBtn" style="width: 100%; padding: 0.75rem; border-radius: 10px; border: none; background: var(--primary, #0284c7); color: #ffffff; font-weight: 700; cursor: pointer;">Reset Password</button>
+        <button type="submit" id="forgotSubmitBtn" style="width: 100%; padding: 0.75rem; border-radius: 10px; border: none; background: var(--primary, #0f766e); color: #ffffff; font-weight: 700; cursor: pointer;">Reset Password</button>
       </form>
     </div>
   </div>

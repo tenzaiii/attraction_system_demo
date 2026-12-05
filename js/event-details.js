@@ -63,6 +63,9 @@
     const remaining = Math.max(0, cap - booked);
     const fillPct = Math.min(100, Math.round((booked / Math.max(1, cap)) * 100));
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueName + ' ' + locationStr)}`;
+    const inItin = (window.TourismHubStore && typeof TourismHubStore.getItinerary === 'function')
+      ? TourismHubStore.getItinerary().includes(ev.id)
+      : false;
 
     container.innerHTML = `
       <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;">
@@ -71,7 +74,7 @@
           <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,23,42,0.82), rgba(15,23,42,0.12));"></div>
           <div style="position: absolute; bottom: 1.5rem; left: 1.5rem; right: 1.5rem; color: #ffffff;">
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-              <span style="background: #0284c7; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px;">${esc(formatDate(ev))}</span>
+              <span style="background: #0f766e; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px;">${esc(formatDate(ev))}</span>
               <span style="background: #10b981; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px;">${esc(admission)}</span>
             </div>
             <h1 style="margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.2;">${esc(ev.title)}</h1>
@@ -92,7 +95,7 @@
                 <span>${remaining} of ${cap} slots available</span>
               </div>
               <div style="height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
-                <div style="height: 100%; width: ${fillPct}%; background: #0284c7; border-radius: 999px;"></div>
+                <div style="height: 100%; width: ${fillPct}%; background: #0f766e; border-radius: 999px;"></div>
               </div>
             </div>
           </div>
@@ -113,7 +116,7 @@
                 Book Event Pass
               </button>
               <div style="display: flex; gap: 0.6rem;">
-                <button type="button" class="btn-outline-sm" style="flex: 1; justify-content: center;" onclick="window.handleAddEventItinerary('${esc(ev.id)}', '${esc(ev.title)}')">+ Add to Itinerary</button>
+                <button type="button" id="btnEventItinerary" class="btn-outline-sm" style="flex: 1; justify-content: center; ${inItin ? 'background: #0f766e; color: #ffffff; border-color: #0f766e;' : ''}" onclick="window.handleAddEventItinerary('${esc(ev.id)}', '${esc(ev.title)}', this)">${inItin ? '✓ Added to Itinerary' : '+ Add to Itinerary'}</button>
                 <button type="button" class="btn-outline-sm" style="flex: 1; justify-content: center;" onclick="window.handleShareEvent()">Share Event</button>
               </div>
             </div>
@@ -140,11 +143,11 @@
             <img src="${img}" alt="${esc(item.title)}" class="event-catalog-banner-img" onerror="this.src='assets/no-image.svg'">
             <div class="event-catalog-banner-scrim"></div>
             <div class="event-catalog-banner-top">
-              <span style="background: rgba(2, 132, 199, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemDate)}</span>
+              <span style="background: rgba(15, 118, 110, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemDate)}</span>
               <span style="background: rgba(16, 185, 129, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemAdm)}</span>
             </div>
             <div class="event-catalog-banner-content">
-              <div style="font-size: 0.78rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.25rem;">${esc(itemVenue)} &bull; ${esc(itemTime)}</div>
+              <div style="font-size: 0.78rem; font-weight: 700; color: #368981; margin-bottom: 0.25rem;">${esc(itemVenue)} &bull; ${esc(itemTime)}</div>
               <h3 style="margin: 0 0 0.65rem; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: #ffffff;">${esc(item.title)}</h3>
               <a href="${itemUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.48rem 0.95rem; border-radius: 999px; display: inline-flex;">
                 View Details
@@ -306,12 +309,24 @@
     }
   };
 
-  window.handleAddEventItinerary = function (attractionId, title) {
-    if (window.TourismHubStore && typeof TourismHubStore.addToItinerary === 'function') {
-      TourismHubStore.addToItinerary(attractionId);
-      if (window.showPortalToast) {
-        showPortalToast(`Added "${title}" host venue to My Itinerary!`);
-      }
+  window.handleAddEventItinerary = function (eventId, title, btnEl) {
+    if (!window.TourismHubStore) return;
+    let added = true;
+    if (typeof TourismHubStore.toggleItinerary === 'function') {
+      const res = TourismHubStore.toggleItinerary(eventId);
+      added = Boolean(res && res.inItinerary);
+    } else if (typeof TourismHubStore.addToItinerary === 'function') {
+      TourismHubStore.addToItinerary(eventId);
+    }
+    const targetBtn = btnEl || document.getElementById('btnEventItinerary');
+    if (targetBtn) {
+      targetBtn.textContent = added ? '✓ Added to Itinerary' : '+ Add to Itinerary';
+      targetBtn.style.background = added ? '#0f766e' : '';
+      targetBtn.style.color = added ? '#ffffff' : '';
+      targetBtn.style.borderColor = added ? '#0f766e' : '';
+    }
+    if (window.showPortalToast) {
+      showPortalToast(added ? `Added "${title}" to My Itinerary!` : `Removed "${title}" from My Itinerary.`);
     }
   };
 

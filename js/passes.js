@@ -67,7 +67,7 @@
         <div class="profile-pass-item" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
             <div style="min-width: 0;">
-              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0284c7);">${esc(p.passType || 'Standard Pass')}</div>
+              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e);">${esc(p.passType || 'Standard Pass')}</div>
               <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0; line-height: 1.25;">${esc(p.attraction || 'Tourism Pass')}</h4>
             </div>
             <span class="portal-pill-badge ${badgeClass}" style="flex-shrink: 0;">${esc(status.replace('_', ' ').toUpperCase())}</span>
@@ -77,18 +77,17 @@
             <div style="background: #ffffff; padding: 8px; border-radius: 10px; border: 1px solid var(--border);">
               <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(p.code)}" alt="QR ${esc(p.code)}" width="120" height="120" style="display: block;" />
             </div>
-            <strong style="color: var(--primary, #0284c7); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.92rem; letter-spacing: 0.04em;">${esc(p.code)}</strong>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">Tap QR or Zoom for full pass details</span>
+            <strong style="color: var(--primary, #0f766e); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.92rem; letter-spacing: 0.04em;">${esc(p.code)}</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Tap QR for full pass details</span>
           </div>
 
-          <div style="display: flex; gap: 0.5rem; align-items: stretch;">
-            <button type="button" onclick="window.openQrZoomModal('${esc(p.code)}', '${safeAttr}', '${safeVisitor}', '${safeDate}', '${safeSlot}', '${safeParty}', '${safeType}')" style="flex: 1; min-width: 0; padding: 0.55rem 0.65rem; background: var(--bg-page); border: 1px solid var(--border); border-radius: 8px; font-weight: 700; font-size: 0.8rem; color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; white-space: nowrap;">
-              <i class="bi bi-zoom-in"></i><span>Zoom</span>
+          <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end;">
+            <button type="button" onclick="window.downloadPassQr('${esc(p.code)}', '${safeAttr}', '${safeVisitor}', '${safeDate}', '${safeSlot}', '${safeParty}', '${safeType}', '${esc(status)}')" class="btn-primary-blue" title="Download QR Pass" aria-label="Download QR Pass" style="width: 38px; height: 38px; padding: 0; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+              <i class="bi bi-download" aria-hidden="true"></i>
             </button>
-            <button type="button" onclick="window.downloadPassQr('${esc(p.code)}', '${safeAttr}')" class="btn-primary-blue" style="flex: 1; min-width: 0; padding: 0.55rem 0.65rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; white-space: nowrap;">
-              <i class="bi bi-download"></i><span>Download</span>
+            <button type="button" onclick="window.handleDeleteOrCancelPass('${esc(p.code)}', '${esc(status)}')" title="${canCancel ? 'Cancel Pass' : 'Delete Pass'}" aria-label="${canCancel ? 'Cancel Pass' : 'Delete Pass'}" style="width: 38px; height: 38px; padding: 0; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; color: #ef4444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+              <i class="bi bi-trash3" aria-hidden="true"></i>
             </button>
-            ${canCancel ? `<button type="button" onclick="window.cancelUserPass('${esc(p.code)}')" title="Cancel Pass" aria-label="Cancel Pass" style="flex: 0 0 38px; width: 38px; padding: 0; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; color: #ef4444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;"><i class="bi bi-trash3"></i></button>` : ''}
           </div>
         </div>
       `;
@@ -123,33 +122,184 @@
     }
   };
 
-  window.downloadPassQr = function (code, attraction) {
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data=${encodeURIComponent(code)}`;
-    fetch(qrUrl)
-      .then(res => res.blob())
-      .then(blob => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${code}-${String(attraction || 'pass').replace(/[^a-z0-9]+/gi, '_')}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      })
-      .catch(() => window.open(qrUrl, '_blank'));
-  };
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
 
-  window.cancelUserPass = async function (code) {
-    if (!window.TourismHubStore || typeof TourismHubStore.cancelPass !== 'function') return;
-    const ok = window.TourismHubDialog
-      ? await TourismHubDialog.confirm(`Are you sure you want to cancel pass ${code}?`, { title: 'Cancel Pass', confirmText: 'Cancel Pass', danger: true })
-      : true;
-    if (!ok) return;
-    const res = TourismHubStore.cancelPass(code);
-    if (res && res.success) {
-      if (typeof window.showPortalToast === 'function') window.showPortalToast(`Pass ${code} has been cancelled.`);
-      renderMyPasses();
+  window.downloadPassQr = async function (code, attraction, visitor = '', date = 'Today', slot = 'Standard Access', party = '1', passType = 'Standard Tourist Pass', status = 'valid') {
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(code)}`;
+    const fileName = `${code}-${String(attraction || 'pass').replace(/[^a-z0-9]+/gi, '_')}.png`;
+    try {
+      const res = await fetch(qrUrl);
+      const qrBlob = await res.blob();
+      const qrObjUrl = URL.createObjectURL(qrBlob);
+      const qrImg = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = qrObjUrl;
+      });
+
+      const W = 720;
+      const H = 920;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Outer background
+      ctx.fillStyle = '#f5f8fb';
+      ctx.fillRect(0, 0, W, H);
+
+      // Card container
+      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#c9d9e7';
+      ctx.stroke();
+
+      // Header: Pass Type
+      ctx.fillStyle = '#0f766e';
+      ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(String(passType || 'STANDARD TOURIST PASS').toUpperCase(), 64, 92);
+
+      // Header: Status Pill
+      const statusText = String(status || 'valid').replace('_', ' ').toUpperCase();
+      const isValid = status === 'valid';
+      const isChecked = status === 'checked_in';
+      const pillBg = isValid ? '#d1fae5' : (isChecked ? '#e2f2f0' : '#fee2e2');
+      const pillFg = isValid ? '#047857' : (isChecked ? '#0f766e' : '#b91c1c');
+      ctx.font = '700 18px "Plus Jakarta Sans", system-ui, sans-serif';
+      const pillW = Math.max(108, ctx.measureText(statusText).width + 36);
+      const pillX = W - 64 - pillW;
+      drawRoundedRect(ctx, pillX, 66, pillW, 42, 21);
+      ctx.fillStyle = pillBg;
+      ctx.fill();
+      ctx.fillStyle = pillFg;
+      ctx.textAlign = 'center';
+      ctx.fillText(statusText, pillX + pillW / 2, 93);
+
+      // Header: Attraction Title
+      ctx.fillStyle = '#102a43';
+      ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      const titleStr = String(attraction || 'Attraction Pass');
+      const maxTitleW = W - 128 - pillW - 16;
+      let displayTitle = titleStr;
+      while (ctx.measureText(displayTitle).width > maxTitleW && displayTitle.length > 3) {
+        displayTitle = displayTitle.slice(0, -1);
+      }
+      if (displayTitle !== titleStr) displayTitle = displayTitle.trim() + '…';
+      ctx.fillText(displayTitle, 64, 142);
+
+      // Center QR Box
+      drawRoundedRect(ctx, 64, 182, W - 128, 430, 22);
+      ctx.fillStyle = '#f5f8fb';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#c9d9e7';
+      ctx.stroke();
+
+      // White QR Frame
+      const qrBoxSize = 292;
+      const qrBoxX = (W - qrBoxSize) / 2;
+      const qrBoxY = 216;
+      drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#c9d9e7';
+      ctx.stroke();
+
+      ctx.drawImage(qrImg, qrBoxX + 16, qrBoxY + 16, qrBoxSize - 32, qrBoxSize - 32);
+      URL.revokeObjectURL(qrObjUrl);
+
+      // Pass Code
+      ctx.fillStyle = '#0f766e';
+      ctx.font = '700 30px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(code), W / 2, 566);
+
+      // Footer Details Strip (2x2 Grid)
+      drawRoundedRect(ctx, 64, 640, W - 128, 176, 18);
+      ctx.fillStyle = '#eaf1f7';
+      ctx.fill();
+
+      const details = [
+        { label: 'GUEST NAME', value: visitor || 'Registered Visitor', x: 92, y: 682 },
+        { label: 'PARTY SIZE', value: `${party || 1} Guest(s)`, x: W / 2 + 20, y: 682 },
+        { label: 'VISIT DATE', value: date || 'Today', x: 92, y: 758 },
+        { label: 'TIME SLOT', value: slot || 'Standard Access', x: W / 2 + 20, y: 758 }
+      ];
+      ctx.textAlign = 'left';
+      details.forEach(d => {
+        ctx.fillStyle = '#627d98';
+        ctx.font = '700 15px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(d.label, d.x, d.y);
+        ctx.fillStyle = '#102a43';
+        ctx.font = '700 22px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(String(d.value).slice(0, 24), d.x, d.y + 30);
+      });
+
+      // Brand Footer
+      ctx.fillStyle = '#627d98';
+      ctx.font = '600 16px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AttractionEase Digital Entry Pass • Present QR at Gate', W / 2, 858);
+
+      const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const dlUrl = URL.createObjectURL(pngBlob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+    } catch (_) {
+      window.open(qrUrl, '_blank');
     }
   };
+
+  window.handleDeleteOrCancelPass = async function (code, status) {
+    if (!window.TourismHubStore) return;
+    const isCancelable = status !== 'cancelled' && status !== 'checked_in';
+    if (isCancelable) {
+      if (typeof TourismHubStore.cancelPass !== 'function') return;
+      const ok = window.TourismHubDialog
+        ? await TourismHubDialog.confirm(`Are you sure you want to cancel pass ${code}?`, { title: 'Cancel Pass', confirmText: 'Cancel Pass', danger: true })
+        : confirm(`Are you sure you want to cancel pass ${code}?`);
+      if (!ok) return;
+      const res = TourismHubStore.cancelPass(code);
+      if (res && res.success) {
+        if (typeof window.showPortalToast === 'function') window.showPortalToast(`Pass ${code} has been cancelled.`);
+        renderMyPasses();
+      }
+    } else {
+      if (typeof TourismHubStore.deletePass !== 'function') return;
+      const ok = window.TourismHubDialog
+        ? await TourismHubDialog.confirm(`Permanently delete pass ${code} from your history? This cannot be undone.`, { title: 'Delete Pass', confirmText: 'Delete Permanently', danger: true })
+        : confirm(`Permanently delete pass ${code}?`);
+      if (!ok) return;
+      const res = TourismHubStore.deletePass(code);
+      if (res && res.success) {
+        if (typeof window.showPortalToast === 'function') window.showPortalToast(`Pass ${code} has been deleted.`);
+        renderMyPasses();
+      }
+    }
+  };
+  window.cancelUserPass = (code) => window.handleDeleteOrCancelPass(code, 'valid');
 
   function init() {
     document.querySelectorAll('#passesStatusTabs .catalog-mode-tab').forEach(btn => {

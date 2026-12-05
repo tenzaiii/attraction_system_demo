@@ -169,6 +169,22 @@
       }
     },
 
+    async deletePass(code) {
+      if (!supabaseClient || !code) return { success: false };
+      try {
+        const cleanCode = String(code).toUpperCase().trim();
+        const { error } = await supabaseClient
+          .from('passes')
+          .delete()
+          .ilike('pass_code', cleanCode);
+        if (error) console.warn('⚠️ [Supabase] deletePass error:', error.message);
+        return { success: !error, message: error ? error.message : 'Pass deleted.' };
+      } catch (e) {
+        console.warn('⚠️ [Supabase] deletePass exception:', e.message);
+        return { success: false, message: e.message };
+      }
+    },
+
     async updateUserLists(userIdentifier, lists) {
       if (!supabaseClient || !userIdentifier || !lists) return { success: false };
       try {
@@ -245,8 +261,40 @@
           };
         }
 
-        // 2. Insert new profile into public.profiles
+        // 2. Create auth.users record first so profiles.id satisfies profiles_id_fkey
+        let profileId = null;
+        let authRateLimited = false;
+        if (supabaseClient.auth && typeof supabaseClient.auth.signUp === 'function') {
+          const { data: authData, error: authErr } = await supabaseClient.auth.signUp({
+            email: cleanEmail,
+            password: password,
+            options: { data: { name: cleanName, city: city || 'Manila', role: 'tourist' } }
+          });
+          if (authErr) {
+            const msg = String(authErr.message || '').toLowerCase();
+            if (msg.includes('rate limit')) {
+              authRateLimited = true;
+              console.warn('[Supabase] Auth email rate limit hit; attempting direct profiles insert...');
+            } else {
+              console.error('[Supabase] Auth signUp error:', authErr);
+              throw authErr;
+            }
+          } else {
+            profileId = authData?.user?.id || null;
+          }
+        }
+        if (!profileId) {
+          profileId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+            ? crypto.randomUUID()
+            : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = (Math.random() * 16) | 0;
+                return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+              });
+        }
+
+        // 3. Upsert profile into public.profiles (handles any auth trigger that auto-creates the row)
         const newProfile = {
+          id: profileId,
           name: cleanName,
           email: cleanEmail,
           password_hash: password,
@@ -257,11 +305,14 @@
 
         const { data, error } = await supabaseClient
           .from('profiles')
-          .insert([newProfile])
+          .upsert([newProfile], { onConflict: 'id' })
           .select()
           .single();
 
         if (error) {
+          if (authRateLimited) {
+            throw new Error('Supabase email rate limit reached. Turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email, or drop profiles_id_fkey.');
+          }
           console.error('[Supabase] Registration insert error:', error);
           throw error;
         }

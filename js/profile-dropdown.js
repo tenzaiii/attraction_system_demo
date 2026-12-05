@@ -234,7 +234,7 @@
         </div>
 
         <div style="padding: 0.85rem;">
-          <a href="login.html" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
+          <a href="login.html" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0f766e 0%, #183b56 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
             <i class="bi bi-box-arrow-in-right" style="font-size:16px" aria-hidden="true"></i>
             <span>Sign In / Create Account</span>
           </a>
@@ -251,7 +251,7 @@
             </div>
             <label class="switch-ui" style="position: relative; display: inline-block; width: 40px; height: 22px;">
               <input type="checkbox" ${isDarkMode ? 'checked' : ''} onchange="toggleThemeFromDropdown(this.checked)" style="opacity: 0; width: 0; height: 0;">
-              <span class="switch-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${isDarkMode ? '#0284c7' : '#cbd5e1'}; transition: 0.3s; border-radius: 34px;"></span>
+              <span class="switch-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: ${isDarkMode ? '#0f766e' : '#cbd5e1'}; transition: 0.3s; border-radius: 34px;"></span>
             </label>
           </div>
         </div>

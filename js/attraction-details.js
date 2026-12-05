@@ -315,16 +315,12 @@
               <article class="event-catalog-banner" onclick="window.location.href='${eventUrl}'" style="cursor: pointer;">
                 <img src="${esc(img)}" alt="${esc(ev.title)}" class="event-catalog-banner-img" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
                 <div class="event-catalog-banner-scrim"></div>
-                <div class="event-catalog-banner-top">
-                  <span style="background: rgba(2, 132, 199, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(schedule)}</span>
-                  <span style="background: rgba(16, 185, 129, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(ev.admission || 'Free Entry')}</span>
-                </div>
                 <div class="event-catalog-banner-content">
-                  <div style="font-size: 0.78rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.25rem;">${esc(ev.location || 'Featured Venue')} &bull; ${esc(time)}</div>
-                  <h3 style="margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: #ffffff;">${esc(ev.title)}</h3>
-                  <p style="margin: 0 0 0.8rem; font-size: 0.82rem; color: rgba(255, 255, 255, 0.86); line-height: 1.45;">${esc((ev.description || 'Special scheduled event at this attraction.').slice(0, 100))}${(ev.description || '').length > 100 ? '...' : ''}</p>
+                  <div style="font-size: 0.84rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(ev.location || 'Featured Venue')} &bull; ${esc(schedule)} &bull; ${esc(time)}</div>
+                  <h3 style="margin: 0 0 0.4rem; font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">${esc(ev.title)}</h3>
+                  <p style="margin: 0 0 0.9rem; font-size: 0.88rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 680px;">${esc((ev.description || 'Special scheduled event at this attraction.').slice(0, 140))}${(ev.description || '').length > 140 ? '...' : ''}</p>
                   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <a href="${eventUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.48rem 0.95rem; border-radius: 999px;">View Event Details</a>
+                    <a href="${eventUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.84rem; padding: 0.52rem 1.1rem; border-radius: 999px;">View Event Details</a>
                   </div>
                 </div>
               </article>
@@ -342,7 +338,7 @@
     if (itinTxtEl && window.TourismHubStore && typeof TourismHubStore.isInItinerary === 'function') {
       const inItin = TourismHubStore.isInItinerary(currentAttraction.id);
       itinTxtEl.textContent = inItin ? 'In My Itinerary ✓' : 'Add to Itinerary';
-      if (itinBtnEl) itinBtnEl.style.background = inItin ? '#10b981' : 'var(--primary, #0284c7)';
+      if (itinBtnEl) itinBtnEl.style.background = inItin ? '#10b981' : 'var(--primary, #0f766e)';
     }
 
     // 10. Fetch latest pictures & details directly from Supabase Storage bucket & catalog
@@ -733,7 +729,7 @@
       txtEl.textContent = res.inItinerary ? 'In My Itinerary ✓' : 'Add to Itinerary';
     }
     if (btnEl) {
-      btnEl.style.background = res.inItinerary ? '#10b981' : 'var(--primary, #0284c7)';
+      btnEl.style.background = res.inItinerary ? '#10b981' : 'var(--primary, #0f766e)';
     }
     if (typeof window.showItineraryBriefModal === 'function') {
       window.showItineraryBriefModal(currentAttraction.title, res.inItinerary);
@@ -947,7 +943,7 @@
               <div style="display: flex; flex-direction: column; gap: 0.85rem;">
                 ${recent.map(a => `
                   <div style="display: flex; gap: 0.85rem; padding: 0.85rem; background: ${a.priority === 'urgent' ? '#fef2f2' : 'var(--bg-page)'}; border: 1px solid ${a.priority === 'urgent' ? '#fecaca' : 'var(--border)'}; border-radius: var(--radius-sm);">
-                    <div style="width: 36px; height: 36px; border-radius: 99px; background: ${a.priority === 'urgent' ? '#ef4444' : '#0284c7'}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <div style="width: 36px; height: 36px; border-radius: 99px; background: ${a.priority === 'urgent' ? '#ef4444' : '#0f766e'}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                       <i class="bi bi-geo-alt-fill" style="font-size:18px" aria-hidden="true"></i>
                     </div>
                     <div style="flex: 1;">

@@ -42,7 +42,7 @@
         return `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
-              <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0284c7); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
+              <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0f766e); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
               <img src="${img}" alt="${item.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'" style="width: 54px; height: 42px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
                 <a href="attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
@@ -576,7 +576,7 @@
             <div class="profile-pass-item" style="border-radius: 8px; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
                 <div style="min-width: 0;">
-                  <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0284c7);">${p.passType || 'Standard Pass'}</div>
+                  <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e);">${p.passType || 'Standard Pass'}</div>
                   <h4 style="font-size: 1.02rem; font-weight: 700; color: var(--text-main); margin: 0.2rem 0 0; line-height: 1.25;">${p.attraction || 'Attraction Pass'}</h4>
                 </div>
                 <span class="portal-pill-badge ${p.status === 'valid' ? 'green' : 'pink'}" style="border-radius: 4px; font-size: 0.7rem; padding: 0.2rem 0.55rem; flex-shrink: 0;">${(p.status || 'valid').toUpperCase()}</span>
@@ -589,7 +589,7 @@
                 <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.65rem; font-size: 0.78rem;">
                   <div style="grid-column: 1 / -1;">
                     <span style="color: var(--text-muted); font-size: 0.7rem; display: block;">Pass Code</span>
-                    <strong style="color: var(--primary, #0284c7); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.84rem; letter-spacing: 0.03em;">${p.code}</strong>
+                    <strong style="color: var(--primary, #0f766e); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.84rem; letter-spacing: 0.03em;">${p.code}</strong>
                   </div>
                   <div>
                     <span style="color: var(--text-muted); font-size: 0.7rem; display: block;"><i class="bi bi-calendar3"></i> Date</span>

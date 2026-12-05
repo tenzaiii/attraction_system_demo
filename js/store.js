@@ -1199,7 +1199,7 @@
         '"': '&quot;',
         "'": '&apos;'
       })[char]);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#grad)"/><text x="64" y="73" font-family="sans-serif" font-size="44" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${safeInitials}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#183b56"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#grad)"/><text x="64" y="73" font-family="sans-serif" font-size="44" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${safeInitials}</text></svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     },
     async changePassword(currentPassword, newPassword) {
@@ -1360,6 +1360,19 @@
         TourismHubSupabase.cancelPass(cleanCode).catch(() => {});
       }
       return { success: true, pass: target };
+    },
+
+    deletePass(code) {
+      const cleanCode = String(code || '').toUpperCase().trim();
+      if (!cleanCode) return { success: false, message: 'Invalid pass code.' };
+      const passes = this.getPasses();
+      const filtered = passes.filter(p => String(p.code || '').toUpperCase().trim() !== cleanCode);
+      if (filtered.length === passes.length) return { success: false, message: 'Pass not found.' };
+      setItem(KEYS.PASSES, filtered);
+      if (window.TourismHubSupabase && TourismHubSupabase.isReady() && typeof TourismHubSupabase.deletePass === 'function') {
+        TourismHubSupabase.deletePass(cleanCode).catch(() => {});
+      }
+      return { success: true };
     },
 
     removeFromItinerary(attractionId) {
@@ -1907,7 +1920,7 @@
         </div>
         <div style="padding:0.85rem 1.35rem 1.15rem;display:flex;justify-content:flex-end;gap:0.6rem;">
           <button type="button" id="thDialogCancelBtn" style="padding:0.55rem 1.05rem;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--bg-page,#f8fafc);color:var(--text-main,#0f172a);font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">Cancel</button>
-          <button type="button" id="thDialogConfirmBtn" style="padding:0.55rem 1.15rem;border-radius:10px;border:none;background:#0284c7;color:#ffffff;font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">OK</button>
+          <button type="button" id="thDialogConfirmBtn" style="padding:0.55rem 1.15rem;border-radius:10px;border:none;background:#0f766e;color:#ffffff;font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">OK</button>
         </div>
       </div>
     `;
@@ -1942,7 +1955,7 @@
       cancelBtn.style.display = mode === 'alert' ? 'none' : 'inline-flex';
       cancelBtn.textContent = options.cancelText || 'Cancel';
       confirmBtn.textContent = options.confirmText || (mode === 'alert' ? (options.okText || 'OK') : 'Confirm');
-      confirmBtn.style.background = options.danger ? '#ef4444' : '#0284c7';
+      confirmBtn.style.background = options.danger ? '#ef4444' : '#0f766e';
 
       let settled = false;
       function cleanup(val) {

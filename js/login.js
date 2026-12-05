@@ -155,8 +155,6 @@ async function submitClientRegister(name, email, password, passwordConfirm, city
   const cleanEmail = (email || '').toLowerCase().trim();
   const cleanPassword = (password || '').trim();
   const cleanConfirm = (passwordConfirm || '').trim();
-  const cleanCountry = (country || '').trim();
-  const cleanPhone = (phone || '').trim();
 
   // Field Validations
   if (!cleanName) {
@@ -253,16 +251,16 @@ document.addEventListener('DOMContentLoaded', () => {
         ? TourismHubStore.getUserAvatar(adminAuth)
         : (adminAuth.avatar || '');
       activeBar.innerHTML = `
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: #e6eff6; border: 1.5px solid #368981; border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
           <div style="display: flex; align-items: center; gap: 0.6rem;">
-            <img src="${adminAvatar}" alt="${adminAuth.name}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7;">
-            <div style="font-size: 0.82rem; color: #0369a1; line-height: 1.3;">
-              <strong>${adminAuth.name}</strong> <span style="font-size: 0.7rem; background: #0284c7; color: #fff; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; margin-left: 0.3rem;">ADMIN CLEARANCE</span><br>
-              <span style="font-size: 0.74rem; color: #0284c7;">${adminAuth.role || 'Operator'} • ${adminAuth.email}</span>
+            <img src="${adminAvatar}" alt="${adminAuth.name}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #0f766e;">
+            <div style="font-size: 0.82rem; color: #183b56; line-height: 1.3;">
+              <strong>${adminAuth.name}</strong> <span style="font-size: 0.7rem; background: #0f766e; color: #fff; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; margin-left: 0.3rem;">ADMIN CLEARANCE</span><br>
+              <span style="font-size: 0.74rem; color: #0f766e;">${adminAuth.role || 'Operator'} • ${adminAuth.email}</span>
             </div>
           </div>
           <div style="display: flex; gap: 0.4rem;">
-            <a href="admin.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #0284c7; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Admin Portal</a>
+            <a href="admin.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Admin Portal</a>
             <button type="button" onclick="TourismHubStore.adminLogout(); location.reload();" style="font-size: 0.74rem; padding: 0.4rem 0.65rem; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; font-weight: 600;">Sign Out</button>
           </div>
         </div>
