@@ -4667,3 +4667,45 @@ html[data-auth="admin"] .admin-only-feature {
   background: #0f766e;
   border-radius: 999px;
 }
+
+/* Lock Hero Location Caption & Carousel Dots Position on Mobile UI */
+@media (max-width: 768px) {
+  .hero-location-meta-bar {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 1.15rem !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem !important;
+    padding: 0 1rem !important;
+    margin: 0 !important;
+  }
+
+  .hero-location-caption-pill {
+    max-width: 100% !important;
+    height: 26px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #heroLocationCaptionText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hero-location-controls {
+    height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
