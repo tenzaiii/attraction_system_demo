@@ -191,7 +191,15 @@
     const catEl = document.getElementById('detailsCategory');
     const badgeEl = document.getElementById('detailsBadge');
     if (catEl) catEl.textContent = attr.category || 'Tourist Spot';
-    if (badgeEl) badgeEl.textContent = attr.badge || 'Featured Destination';
+    if (badgeEl) {
+      const isFeatured = Boolean(attr.featured) || String(attr.badge || '').toLowerCase() === 'featured';
+      if (isFeatured) {
+        badgeEl.textContent = 'Featured';
+        badgeEl.style.display = '';
+      } else {
+        badgeEl.style.display = 'none';
+      }
+    }
 
     const ratingEl = document.getElementById('detailsRating');
     const reviewsEl = document.getElementById('detailsReviews');

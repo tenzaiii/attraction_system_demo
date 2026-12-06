@@ -328,8 +328,6 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="catalog-item-card" data-id="${item.id}">
         <div class="catalog-media-header">
           <img src="${itemImg}" alt="${item.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
-          <span class="catalog-status-badge ${item.status}">${item.status}</span>
-          <span class="catalog-category-tag">${item.category}</span>
         </div>
         <div class="catalog-card-body">
           <h3 class="catalog-card-title">${item.title}</h3>
@@ -352,9 +350,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <span>Events Hosted: <strong>${linkedEventsCount}</strong></span>
             </div>
           </div>
-          <div class="catalog-card-footer">
-            <span class="catalog-price">${item.admission}</span>
-            <div class="catalog-actions">
+          <div class="catalog-card-footer" style="justify-content: flex-end;">
+            <div class="catalog-actions" style="margin-left: auto;">
               <button type="button" class="btn-icon-action" title="Add Event for ${safeTitle}" onclick="openAddEventModal('${item.id}')">
                 <i class="bi bi-calendar-event" style="font-size:15px" aria-hidden="true"></i>
               </button>
@@ -373,7 +370,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update attraction options in other modules
     updateAttractionDropdowns();
+    renderFeaturedSlidesManager();
   }
+
+  function renderFeaturedSlidesManager() {
+    const listEl = document.getElementById('overviewFeaturedSlidesList');
+    const selectEl = document.getElementById('overviewAddFeaturedSelect');
+    if (!listEl || !selectEl) return;
+
+    const isItemFeatured = (a) => Boolean(a.featured) || String(a.badge || '').toLowerCase() === 'featured';
+    const featured = catalogData.filter(isItemFeatured);
+    const nonFeatured = catalogData.filter(a => !isItemFeatured(a));
+
+    selectEl.innerHTML = '<option value="">Select attraction...</option>' + nonFeatured
+      .slice()
+      .sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')))
+      .map(a => `<option value="${a.id}">${a.title} (${a.location || 'Metro Manila'})</option>`)
+      .join('');
+
+    if (featured.length === 0) {
+      listEl.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 1.5rem; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 12px;">No attractions are currently featured. Select one above to add it to the Featured Attractions Slide.</div>';
+      return;
+    }
+
+    listEl.innerHTML = featured.map(item => {
+      const img = (item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : '../../assets/no-image.svg';
+      const safeTitle = String(item.title || '').replace(/'/g, "\\'");
+      return `
+        <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-subtle, var(--bg-card));">
+          <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'" style="width: 52px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0;">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.location || 'Metro Manila'}</div>
+          </div>
+          <button type="button" class="btn-icon-action delete" title="Remove ${safeTitle} from Featured" onclick="window.removeAttractionFromFeaturedSlide('${item.id}')" style="flex-shrink: 0;">
+            <i class="bi bi-x-lg" style="font-size:14px" aria-hidden="true"></i>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.addAttractionToFeaturedSlide = function () {
+    const selectEl = document.getElementById('overviewAddFeaturedSelect');
+    const id = selectEl?.value;
+    if (!id) {
+      showToast('Please select an attraction to add to the Featured Slide.');
+      return;
+    }
+    if (window.TourismHubStore && typeof TourismHubStore.updateAttraction === 'function') {
+      TourismHubStore.updateAttraction(id, { featured: true, badge: 'Featured' });
+      catalogData = TourismHubStore.getCatalog();
+    } else {
+      const item = catalogData.find(a => a.id === id);
+      if (item) { item.featured = true; item.badge = 'Featured'; }
+    }
+    renderCatalog();
+    showToast('Added attraction to Featured Attractions Slide!');
+  };
+
+  window.removeAttractionFromFeaturedSlide = function (id) {
+    if (!id) return;
+    if (window.TourismHubStore && typeof TourismHubStore.updateAttraction === 'function') {
+      TourismHubStore.updateAttraction(id, { featured: false, badge: '' });
+      catalogData = TourismHubStore.getCatalog();
+    } else {
+      const item = catalogData.find(a => a.id === id);
+      if (item) { item.featured = false; item.badge = ''; }
+    }
+    renderCatalog();
+    showToast('Removed attraction from Featured Attractions Slide.');
+  };
 
   // Filter listeners
   catalogSearchInput?.addEventListener('input', renderCatalog);
@@ -499,8 +566,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateAdminMapEmbedPreview(showFallback = false) {
-    const admInput = document.getElementById('attrFormAdmission');
-    if (admInput) admInput.value = 'Free';
+    const featuredSel = document.getElementById('attrFormFeatured');
+    if (featuredSel) featuredSel.value = 'false';
     const mapInput = document.getElementById('attrFormMapEmbed');
     const previewWrap = document.getElementById('attrMapEmbedPreviewWrap');
     const previewIframe = document.getElementById('attrMapEmbedPreviewIframe');
@@ -595,8 +662,8 @@ document.addEventListener('DOMContentLoaded', () => {
     adminSelectedPhotos = [];
     renderAdminPhotosPreview();
     document.getElementById('attractionModalId').value = '';
-    const admInput = document.getElementById('attrFormAdmission');
-    if (admInput) admInput.value = 'Free';
+    const featuredSel = document.getElementById('attrFormFeatured');
+    if (featuredSel) featuredSel.value = 'false';
     const mapInput = document.getElementById('attrFormMapEmbed');
     if (mapInput) mapInput.value = '';
     const latInput = document.getElementById('attrFormLat');
@@ -645,8 +712,11 @@ document.addEventListener('DOMContentLoaded', () => {
       locSelect.value = normalizeAdminLocation(item.location);
     }
     document.getElementById('attrFormHours').value = item.operatingHours;
-    const admInput = document.getElementById('attrFormAdmission');
-    if (admInput) admInput.value = item.admission || item.priceLabel || 'Free';
+    const featuredSel = document.getElementById('attrFormFeatured');
+    if (featuredSel) {
+      const isFeat = Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured';
+      featuredSel.value = isFeat ? 'true' : 'false';
+    }
     document.getElementById('attrFormCapacity').value = item.capacityPerSlot;
     document.getElementById('attrFormStatus').value = item.status;
     document.getElementById('attrFormDesc').value = item.description;
@@ -715,7 +785,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const type = mapCategoryToType(category);
     const location = document.getElementById('attrFormLocation')?.value || 'Manila';
     const hours = document.getElementById('attrFormHours')?.value.trim();
-    const priceStr = document.getElementById('attrFormAdmission')?.value.trim() || 'Free';
+    const isFeatured = document.getElementById('attrFormFeatured')?.value === 'true';
+    const priceStr = 'Free';
     const capacity = parseInt(document.getElementById('attrFormCapacity')?.value) || 100;
     const status = document.getElementById('attrFormStatus')?.value || 'active';
     const desc = document.getElementById('attrFormDesc')?.value.trim();
@@ -754,6 +825,8 @@ document.addEventListener('DOMContentLoaded', () => {
         operatingHours: hours,
         admission: priceStr,
         priceLabel: priceStr,
+        featured: isFeatured,
+        badge: isFeatured ? 'Featured' : '',
         feeTiers,
         price: numericPrice,
         capacityPerSlot: capacity,
@@ -785,6 +858,8 @@ document.addEventListener('DOMContentLoaded', () => {
         operatingHours: hours,
         admission: priceStr,
         priceLabel: priceStr,
+        featured: isFeatured,
+        badge: isFeatured ? 'Featured' : '',
         feeTiers,
         price: numericPrice,
         capacityPerSlot: capacity,

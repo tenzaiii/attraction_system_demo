@@ -1078,6 +1078,23 @@ window.appUrl = function (target) {
     },
     setAdminAuth(user) {
       setItem(KEYS.ADMIN_AUTH, user);
+      try {
+        sessionStorage.removeItem('tourismhub_last_sync_ts');
+        sessionStorage.removeItem('tourismhub_last_sync_user');
+      } catch (_) {}
+      if (user) {
+        const userKey = user.email || user.id;
+        if (Array.isArray(user.favorites)) {
+          const allFavs = getItem(KEYS.FAVORITES) || {};
+          allFavs[userKey] = user.favorites;
+          setItem(KEYS.FAVORITES, allFavs);
+        }
+        if (Array.isArray(user.itinerary)) {
+          const allItin = getItem(KEYS.ITINERARY) || {};
+          allItin[userKey] = user.itinerary;
+          setItem(KEYS.ITINERARY, allItin);
+        }
+      }
     },
     getUserAvatar(user) {
       if (user && !isMockAvatarUrl(user.avatar)) {
@@ -1134,6 +1151,23 @@ window.appUrl = function (target) {
     },
     setClientAuth(user) {
       setItem(KEYS.CLIENT_AUTH, user);
+      try {
+        sessionStorage.removeItem('tourismhub_last_sync_ts');
+        sessionStorage.removeItem('tourismhub_last_sync_user');
+      } catch (_) {}
+      if (user) {
+        const userKey = user.email || user.id;
+        if (Array.isArray(user.favorites)) {
+          const allFavs = getItem(KEYS.FAVORITES) || {};
+          allFavs[userKey] = user.favorites;
+          setItem(KEYS.FAVORITES, allFavs);
+        }
+        if (Array.isArray(user.itinerary)) {
+          const allItin = getItem(KEYS.ITINERARY) || {};
+          allItin[userKey] = user.itinerary;
+          setItem(KEYS.ITINERARY, allItin);
+        }
+      }
     },
     async clientLogin(email, password) {
       // 1. Try online Supabase profiles database first if connected
@@ -1432,6 +1466,9 @@ window.appUrl = function (target) {
         userItin.splice(idx, 1);
         allItin[userKey] = userItin;
         setItem(KEYS.ITINERARY, allItin);
+        if (activeUser && (activeUser.id || activeUser.email) && window.TourismHubSupabase && typeof TourismHubSupabase.updateUserLists === 'function' && TourismHubSupabase.isReady()) {
+          TourismHubSupabase.updateUserLists({ id: activeUser.id, email: activeUser.email }, { itinerary: userItin }).catch(() => {});
+        }
       }
       return userItin;
     },
@@ -1450,6 +1487,9 @@ window.appUrl = function (target) {
       userItin[targetIdx] = temp;
       allItin[userKey] = userItin;
       setItem(KEYS.ITINERARY, allItin);
+      if (activeUser && (activeUser.id || activeUser.email) && window.TourismHubSupabase && typeof TourismHubSupabase.updateUserLists === 'function' && TourismHubSupabase.isReady()) {
+        TourismHubSupabase.updateUserLists({ id: activeUser.id, email: activeUser.email }, { itinerary: userItin }).catch(() => {});
+      }
       return userItin;
     },
 
@@ -1591,14 +1631,17 @@ window.appUrl = function (target) {
       }
 
       const SYNC_TTL_MS = 60 * 1000;
+      const activeUser = this.getClientAuth() || this.getAdminAuth();
+      const currentSyncUser = activeUser ? String(activeUser.email || activeUser.id || '').toLowerCase() : 'guest';
       const lastSyncTs = parseInt(sessionStorage.getItem('tourismhub_last_sync_ts') || '0', 10);
+      const lastSyncUser = sessionStorage.getItem('tourismhub_last_sync_user') || '';
       const cachedCatalog = getItem(KEYS.CATALOG, []);
-      const isCacheFresh = !force && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
+      const isSameUser = lastSyncUser === currentSyncUser;
+      const isCacheFresh = !force && isSameUser && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
 
       try {
         if (!isCacheFresh) {
           console.log('⚡ [Store] Syncing Supabase data in parallel...');
-          const activeUser = this.getClientAuth() || this.getAdminAuth();
 
           const [remoteCatalog, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
             TourismHubSupabase.fetchCatalog(),
@@ -1638,7 +1681,10 @@ window.appUrl = function (target) {
               setItem(KEYS.ITINERARY, allItin);
             }
           }
-          try { sessionStorage.setItem('tourismhub_last_sync_ts', String(Date.now())); } catch (_) {}
+          try {
+            sessionStorage.setItem('tourismhub_last_sync_ts', String(Date.now()));
+            sessionStorage.setItem('tourismhub_last_sync_user', currentSyncUser);
+          } catch (_) {}
         }
 
         // 3d. Fetch live tourist user profiles from Supabase (only when cache is stale)

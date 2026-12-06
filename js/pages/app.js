@@ -188,6 +188,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let filtered = attractionsData.filter(item => {
+      // Only include attractions explicitly tagged as Featured in Admin
+      const isFeatured = Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured';
+      if (!isFeatured) {
+        return false;
+      }
       // Tab filter
       if (!matchesFilterValue(item, currentFilter)) {
         return false;

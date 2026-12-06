@@ -475,7 +475,12 @@
         image: rawImage,
         images: parsedImages,
         location: row.location || 'Manila',
-        badge: row.badge || 'Featured',
+        featured: (row.is_featured !== undefined && row.is_featured !== null)
+          ? Boolean(row.is_featured)
+          : (String(row.badge || '').toLowerCase() === 'featured'),
+        badge: isEvent
+          ? (row.badge || '')
+          : (((row.is_featured !== undefined && row.is_featured !== null) ? Boolean(row.is_featured) : (String(row.badge || '').toLowerCase() === 'featured')) ? 'Featured' : ''),
         description: row.description || '',
                 ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
         latitude: row.latitude != null ? Number(row.latitude) : undefined,
@@ -521,7 +526,8 @@
         image: primaryImg,
         images: cleanImages,
         location: item.location || 'Manila',
-        badge: isEvent ? (item.parentAttractionId || item.badge || '') : (item.badge || 'Featured'),
+        is_featured: isEvent ? false : (Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured'),
+        badge: isEvent ? (item.parentAttractionId || item.badge || '') : ((Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured') ? 'Featured' : ''),
         map_embed: item.rawMapEmbed || item.mapEmbed || '',
         latitude: (item.latitude !== undefined && item.latitude !== null && item.latitude !== '' && !isNaN(Number(item.latitude))) ? Number(item.latitude) : null,
         longitude: (item.longitude !== undefined && item.longitude !== null && item.longitude !== '' && !isNaN(Number(item.longitude))) ? Number(item.longitude) : null,
@@ -563,8 +569,15 @@
         // Graceful fallback if optional columns (`images`, `map_embed`, `latitude`, `longitude`) are missing in live Supabase schema
         let fallbackPayload = { ...dbPayload };
         let attempts = 0;
-        while (error && error.message && attempts < 2) {
+        while (error && error.message && attempts < 3) {
           const msg = error.message.toLowerCase();
+          if (msg.includes('is_featured')) {
+            delete fallbackPayload.is_featured;
+            const retry = await supabaseClient.from('catalog').upsert([fallbackPayload], { onConflict: 'id' });
+            error = retry.error;
+            attempts++;
+            continue;
+          }
           let stripped = false;
           if (msg.includes('images') && Object.prototype.hasOwnProperty.call(fallbackPayload, 'images')) {
             console.warn('⚠️ [Supabase] Retrying catalog upsert without `images` column...');
