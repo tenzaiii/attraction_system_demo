@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tourist Sign In & Registration — AttractionEase</title>
   <meta name="description" content="Sign in to your AttractionEase account to access digital tourist passes, check real-time attraction capacity, and enjoy express gate fast-track.">
-  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="icon" type="image/png" href="../../assets/logo.png">
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="../css/login.css">
+  <link rel="stylesheet" href="../../css/login.css">
   <script>
     if (localStorage.getItem('tourismhub_theme') === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
   </script>
-  <link rel="stylesheet" href="../css/dark-overrides.css">
+  <link rel="stylesheet" href="../../css/dark-overrides.css">
   <style>
     @media (max-width: 640px) {
       body {
@@ -49,8 +49,8 @@
     <div class="client-auth-visual" style="justify-content: center;">
       
       <div class="visual-content-wrapper">
-        <a href="../index.html" class="visual-top-brand" title="Back to AttractionEase Portal">
-          <img src="../assets/logo.png" alt="AttractionEase Logo" class="visual-brand-icon" style="object-fit: contain; border-radius: 50%">
+        <a href="../../index.html" class="visual-top-brand" title="Back to AttractionEase Portal">
+          <img src="../../assets/logo.png" alt="AttractionEase Logo" class="visual-brand-icon" style="object-fit: contain; border-radius: 50%">
           <span>AttractionEase</span>
         </a>
 
@@ -73,7 +73,7 @@
 
         <!-- Top Navigation -->
         <div class="form-top-nav">
-          <a href="../index.html" class="back-link">
+          <a href="../../index.html" class="back-link">
             <span>Explore as Guest</span>
             <i class="bi bi-chevron-right" style="font-size:16px" aria-hidden="true"></i>
           </a>
@@ -84,8 +84,8 @@
 
         <!-- Form Header -->
         <div class="form-header">
-          <a href="../index.html" class="form-mobile-logo">
-            <img src="../assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%; width: 28px; height: 24px">
+          <a href="../../index.html" class="form-mobile-logo">
+            <img src="../../assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%; width: 28px; height: 24px">
             <span>AttractionEase</span>
           </a>
           <h2 class="form-title" id="formTitle">Sign In to AttractionEase</h2>
@@ -212,12 +212,12 @@
 
   <!-- Supabase CDN Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/core/supabase-config.js"></script>
-  <script src="../js/core/supabase-client.js"></script>
+  <script src="../../js/core/supabase-config.js"></script>
+  <script src="../../js/core/supabase-client.js"></script>
 
   <!-- Shared State Store & Authentication Script -->
-  <script src="../js/core/store.js"></script>
-  <script src="../js/pages/login.js"></script>
+  <script src="../../js/core/store.js"></script>
+  <script src="../../js/pages/login.js"></script>
   <!-- Forgot Password Modal -->
   <div id="forgotPasswordModal" style="display: none; position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 1rem;" onclick="if (event.target === this) this.style.display='none';">
     <div style="width: 100%; max-width: 420px; background: var(--bg-card, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 1.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.25);">

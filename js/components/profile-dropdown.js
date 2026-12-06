@@ -73,7 +73,7 @@
       showToast('Signed out successfully. Returning to sign-in portal...');
     }
     setTimeout(() => {
-      window.location.href = (window.appUrl ? window.appUrl('login.html') : 'account/login.html');
+      window.location.href = (window.appUrl ? window.appUrl('login.html') : 'pages/auth/login.html');
     }, 350);
   };
 
@@ -234,7 +234,7 @@
         </div>
 
         <div style="padding: 0.85rem;">
-          <a href="${window.appUrl ? window.appUrl('login.html') : 'account/login.html'}" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0f766e 0%, #183b56 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
+          <a href="${window.appUrl ? window.appUrl('login.html') : 'pages/auth/login.html'}" class="dropdown-action-btn" style="background: linear-gradient(135deg, #0f766e 0%, #183b56 100%); color: #ffffff; border: none; font-weight: 800; margin-bottom: 0.5rem; text-decoration: none;">
             <i class="bi bi-box-arrow-in-right" style="font-size:16px" aria-hidden="true"></i>
             <span>Sign In / Create Account</span>
           </a>
@@ -269,7 +269,7 @@
     if (auth.user) {
       window.location.href = (window.appUrl ? window.appUrl('profile.html') : 'pages/profile.html');
     } else {
-      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'account/login.html?redirect=profile.html');
+      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'pages/auth/login.html?redirect=profile.html');
     }
   };
 
@@ -281,7 +281,7 @@
     }
     const auth = getActiveUser();
     if (!auth.user) {
-      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'account/login.html?redirect=profile.html');
+      window.location.href = (window.appUrl ? window.appUrl('login.html?redirect=profile.html') : 'pages/auth/login.html?redirect=profile.html');
       return false;
     }
 

@@ -119,7 +119,7 @@
 
         <!-- 10. Admin Dashboard (Admin Only) -->
         <li class="sidebar-menu-item admin-only-feature" style="display: none;">
-          <a href="../admin/admin.html" class="sidebar-menu-link" data-nav="admin-dashboard" title="Admin Operator Dashboard">
+          <a href="admin/admin.html" class="sidebar-menu-link" data-nav="admin-dashboard" title="Admin Operator Dashboard">
             <span class="sidebar-item-icon">
               <i class="bi bi-shield-shaded" aria-hidden="true"></i>
             </span>
@@ -148,7 +148,7 @@
 
     <div class="portal-topbar-right">
       <!-- Admin Dashboard Quick Button (Admin Only) -->
-      <a href="../admin/admin.html" class="nav-admin-dashboard-btn admin-only-feature" style="display: none;" title="Admin Operator Dashboard">
+      <a href="admin/admin.html" class="nav-admin-dashboard-btn admin-only-feature" style="display: none;" title="Admin Operator Dashboard">
         <i class="bi bi-grid-1x2" style="font-size:15px" aria-hidden="true"></i>
       </a>
 
@@ -171,7 +171,7 @@
       </div>
 
       <!-- Tourist Login Link (Shown when exploring as guest) -->
-      <a href="../account/login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0f766e; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0f766e; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
+      <a href="auth/login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0f766e; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0f766e; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
         <i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i>
         <span>Sign In</span>
       </a>
@@ -203,30 +203,24 @@
 
     <!-- Itinerary Tracker Section (Top) -->
     <section class="schedule-calendar-section" id="capacityItineraryTrackerSection" aria-label="My Itinerary Tracker" style="margin-bottom: 1.5rem;">
-      <div class="schedule-calendar-section-head" style="margin-bottom: 0.85rem;">
-        <div>
-          <h2 class="schedule-section-heading">My Itinerary Tracker</h2>
-          <p class="schedule-section-sub">Track, reorder, check off visited stops, or launch your full route in Google Maps.</p>
-        </div>
-      </div>
-      <div id="itineraryProgressWrap" style="display: none; margin-bottom: 1rem;">
-        <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">
-          <span>Trip Progress</span>
-          <span id="itineraryProgressLabel">0 of 0 stops visited</span>
-        </div>
-        <div style="width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
-          <div id="itineraryProgressFill" style="height: 100%; width: 0%; background: #10b981; border-radius: 999px; transition: width 0.3s ease;"></div>
-        </div>
-      </div>
       <div class="itinerary-tracker-split">
         <div id="itineraryRouteMapWrap" style="display: none; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-card);">
-          <div style="padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; color: var(--text-main);">
+          <div style="padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 700; color: var(--text-main);">
             <span>Route Map Preview</span>
-            <button type="button" onclick="openItineraryGoogleMaps()" style="background: none; border: none; color: var(--primary, #0f766e); font-weight: 700; font-size: 0.78rem; cursor: pointer;">Open Full Map &nearr;</button>
+            <button type="button" onclick="openItineraryGoogleMaps()" style="background: none; border: none; color: var(--primary, #0f766e); font-weight: 700; font-size: 0.8rem; cursor: pointer;">Open Full Map &nearr;</button>
           </div>
-          <div id="itineraryLeafletMap" style="width: 100%; height: 420px; display: block; z-index: 1;"></div>
+          <div id="itineraryLeafletMap" style="width: 100%; height: 540px; display: block; z-index: 1;"></div>
         </div>
-        <div id="capacityItineraryList" style="display: flex; flex-direction: column; gap: 0.65rem; position: relative;"></div>
+        <div id="itineraryProgressWrap" style="display: none; margin: 0.25rem 0 0.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">
+            <span>Trip Progress</span>
+            <span id="itineraryProgressLabel">0 of 0 stops visited</span>
+          </div>
+          <div style="width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
+            <div id="itineraryProgressFill" style="height: 100%; width: 0%; background: #10b981; border-radius: 999px; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+        <div id="capacityItineraryList" style="display: flex; flex-direction: column; gap: 0.7rem; position: relative;"></div>
       </div>
       <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
         <button type="button" id="btnClearItinerary" class="btn-outline-sm" onclick="confirmClearItinerary()" style="display: none; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Clear All</button>

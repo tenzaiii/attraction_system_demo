@@ -767,7 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ticketsBody.innerHTML = `
         <div style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
           <p style="margin-bottom: 1rem;">Please sign in to view QR codes for passes you have booked.</p>
-          <a href="account/login.html?redirect=index.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Sign In to View Passes</a>
+          <a href="pages/auth/login.html?redirect=index.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none;">Sign In to View Passes</a>
         </div>
       `;
       return;
@@ -861,7 +861,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!clientAuth && !adminAuth) {
       // Redirect to login page with return parameter to resume booking
-      window.location.href = `account/login.html?redirect=index.html%23featuredAttractions`;
+      window.location.href = `pages/auth/login.html?redirect=index.html%23featuredAttractions`;
       return;
     }
 
@@ -1090,7 +1090,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     showToast('Signed out successfully. Returning to sign in gateway...');
     setTimeout(() => {
-      window.location.href = 'account/login.html';
+      window.location.href = 'pages/auth/login.html';
     }, 450);
   };
 
@@ -1190,7 +1190,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>` : ''}
         </div>
         ${adminAuth ? `
-        <button type="button" class="dropdown-action-btn" style="color: #0f766e; border-color: #c9d9e7; background: #e6eff6;" onclick="location.href='admin/admin.html'">
+        <button type="button" class="dropdown-action-btn" style="color: #0f766e; border-color: #c9d9e7; background: #e6eff6;" onclick="location.href='pages/admin/admin.html'">
           <i class="bi bi-qr-code" style="font-size:15px" aria-hidden="true"></i>
           <span>Open Operator Admin Dashboard</span>
         </button>` : ''}
@@ -1234,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (authLink) {
         authLink.style.display = 'inline-flex';
         authLink.innerHTML = `<i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i><span>Sign In</span>`;
-        authLink.href = 'account/login.html';
+        authLink.href = 'pages/auth/login.html';
       }
       // Hide tourist name and profile icon completely when exploring as guest
       if (profileBtn) {

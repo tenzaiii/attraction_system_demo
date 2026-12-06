@@ -765,7 +765,7 @@
     // Unauthenticated visitor check
     if (!clientAuth && !adminAuth) {
       const returnUrl = encodeURIComponent(`attraction-details.html?id=${currentAttraction ? currentAttraction.id : ''}`);
-      window.location.href = `../account/login.html?redirect=${returnUrl}`;
+      window.location.href = `auth/login.html?redirect=${returnUrl}`;
       return;
     }
 

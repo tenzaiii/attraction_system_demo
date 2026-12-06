@@ -222,7 +222,7 @@
     const user = getActiveUser();
     if (!user) {
       const returnUrl = encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search);
-      window.location.href = `../account/login.html?redirect=${returnUrl}`;
+      window.location.href = `auth/login.html?redirect=${returnUrl}`;
       return;
     }
 

@@ -334,7 +334,7 @@
       const user = admin || client;
 
       if (!user) {
-        window.location.href = '../account/login.html';
+        window.location.href = 'auth/login.html';
         return;
       }
 

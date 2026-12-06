@@ -80,7 +80,7 @@ function setLoading(btn, isLoading) {
 
 function getReturnUrl() {
   const params = new URLSearchParams(window.location.search);
-  return params.get('redirect') || '../index.html';
+  return params.get('redirect') || '../../index.html';
 }
 
 async function submitUnifiedLogin(email, password) {
@@ -114,7 +114,7 @@ async function submitUnifiedLogin(email, password) {
       if (res && res.success) {
         showNotice(`Operator clearance verified! Welcome, ${res.user.name}. Entering Admin Portal...`, 'success');
         setTimeout(() => {
-          window.location.href = '../admin/admin.html';
+          window.location.href = '../../pages/admin/admin.html';
         }, 500);
       } else {
         showNotice(res ? res.message : 'Operator authentication failed.', 'error');
@@ -130,7 +130,7 @@ async function submitUnifiedLogin(email, password) {
         TourismHubStore.setAdminAuth(res.user);
         showNotice(`Operator clearance verified! Welcome, ${res.user.name}. Entering Admin Portal...`, 'success');
         setTimeout(() => {
-          window.location.href = '../admin/admin.html';
+          window.location.href = '../../pages/admin/admin.html';
         }, 500);
         return;
       }
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div style="display: flex; gap: 0.4rem;">
-            <a href="../admin/admin.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Admin Portal</a>
+            <a href="../../pages/admin/admin.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Admin Portal</a>
             <button type="button" onclick="TourismHubStore.adminLogout(); location.reload();" style="font-size: 0.74rem; padding: 0.4rem 0.65rem; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; font-weight: 600;">Sign Out</button>
           </div>
         </div>
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div style="display: flex; gap: 0.4rem;">
-            <a href="../index.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #10b981; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Tourist Portal</a>
+            <a href="../../index.html" style="font-size: 0.74rem; padding: 0.4rem 0.75rem; background: #10b981; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700;">Tourist Portal</a>
             <button type="button" onclick="TourismHubStore.clientLogout(); location.reload();" style="font-size: 0.74rem; padding: 0.4rem 0.65rem; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; font-weight: 600;">Sign Out</button>
           </div>
         </div>

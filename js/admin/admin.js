@@ -321,13 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     catalogGrid.innerHTML = filtered.map(item => {
-      const itemImg = (item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : '../assets/no-image.svg';
+      const itemImg = (item.image && !String(item.image).includes('images.unsplash.com/photo-')) ? item.image : '../../assets/no-image.svg';
       const linkedEventsCount = eventsData.filter(ev => ev.parentAttractionId === item.id).length;
       const safeTitle = String(item.title || '').replace(/'/g, "\\'");
       return `
       <article class="catalog-item-card" data-id="${item.id}">
         <div class="catalog-media-header">
-          <img src="${itemImg}" alt="${item.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
+          <img src="${itemImg}" alt="${item.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
           <span class="catalog-status-badge ${item.status}">${item.status}</span>
           <span class="catalog-category-tag">${item.category}</span>
         </div>
@@ -401,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = photosArr[0];
     grid.innerHTML = `
       <div style="position: relative; border-radius: 8px; overflow: hidden; height: 84px; border: 1.5px solid #0f766e; background: #0f172a;" title="Primary Cover Photo">
-        <img src="${url}" alt="Cover Preview" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
+        <img src="${url}" alt="Cover Preview" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
         <span style="position: absolute; bottom: 2px; left: 2px; right: 2px; background: rgba(15, 118, 110, 0.95); color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px;">Cover</span>
         <button type="button" onclick="${removeFnName}()" title="Remove photo" style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; border: none; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
       </div>
@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function resolveAndUploadSinglePhoto(folderId, selectedArr) {
     if (!Array.isArray(selectedArr) || selectedArr.length === 0) {
-      return '../assets/no-image.svg';
+      return '../../assets/no-image.svg';
     }
     const photo = selectedArr[0];
     if (typeof photo === 'string' && photo.startsWith('data:') && window.TourismHubSupabase && TourismHubSupabase.isReady()) {
@@ -495,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.warn('[Admin] Bucket upload error:', uploadErr);
       }
     }
-    return photo || '../assets/no-image.svg';
+    return photo || '../../assets/no-image.svg';
   }
 
   function updateAdminMapEmbedPreview(showFallback = false) {
@@ -858,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     adminEventsGrid.innerHTML = eventsData.map(ev => {
-      const evImg = (ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : '../assets/no-image.svg';
+      const evImg = (ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : '../../assets/no-image.svg';
       const parentAttr = catalogData.find(a => a.id === ev.parentAttractionId);
       const parentName = parentAttr ? parentAttr.title : (ev.attractionTitle || 'Attraction Event');
       const evLocation = parentAttr ? parentAttr.location : (ev.location || 'Manila');
@@ -867,7 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
       <article class="catalog-item-card" data-id="${ev.id}">
         <div class="catalog-media-header">
-          <img src="${evImg}" alt="${ev.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
+          <img src="${evImg}" alt="${ev.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
           <span class="catalog-status-badge active">event</span>
           <span class="catalog-category-tag">${parentName}</span>
         </div>

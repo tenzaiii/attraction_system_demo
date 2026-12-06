@@ -4127,3 +4127,31 @@ body:has(.itinerary-bottom-nav) .site-footer {
   background: rgba(245, 158, 11, 0.22) !important;
   color: #fbbf24 !important;
 }
+
+/* Full-Bleed Edge-to-Edge Itinerary Route Map Preview */
+#capacityItineraryTrackerSection {
+  padding-top: 0 !important;
+  overflow: hidden;
+}
+
+#capacityItineraryTrackerSection #itineraryRouteMapWrap {
+  margin: 0 -1.5rem 1.25rem -1.5rem !important;
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+}
+
+#capacityItineraryTrackerSection #itineraryLeafletMap {
+  height: 620px !important;
+}
+
+@media (max-width: 768px) {
+  #capacityItineraryTrackerSection #itineraryRouteMapWrap {
+    margin: 0 -1rem 1rem -1rem !important;
+  }
+
+  #capacityItineraryTrackerSection #itineraryLeafletMap {
+    height: 420px !important;
+  }
+}

@@ -24,7 +24,7 @@
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px dashed var(--border); border-radius: 16px;">
           <h3 style="margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Sign In to View Your QR Passes</h3>
           <p style="margin: 0 auto 1.25rem; max-width: 420px; font-size: 0.88rem; color: var(--text-muted);">Log in to your AttractionEase account to access, enlarge, download, or manage your digital QR passes.</p>
-          <a href="../account/login.html?redirect=passes.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none; border-radius: 999px; padding: 0.65rem 1.4rem;">Sign In</a>
+          <a href="auth/login.html?redirect=passes.html" class="btn-primary-blue" style="display: inline-flex; text-decoration: none; border-radius: 999px; padding: 0.65rem 1.4rem;">Sign In</a>
         </div>
       `;
       return;

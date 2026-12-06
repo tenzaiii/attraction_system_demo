@@ -13,10 +13,10 @@ window.appUrl = function (target) {
     'passes.html': 'pages/passes.html',
     'profile.html': 'pages/profile.html',
     'about.html': 'pages/about.html',
-    'login.html': 'account/login.html',
-    'admin-login.html': 'account/login.html',
-    'admin.html': 'admin/admin.html',
-    'scanner.html': 'admin/scanner.html'
+    'login.html': 'pages/auth/login.html',
+    'admin-login.html': 'pages/auth/login.html',
+    'admin.html': 'pages/admin/admin.html',
+    'scanner.html': 'pages/admin/scanner.html'
   };
   const match = String(target).match(/^([^?#]+)([?#].*)?$/);
   if (!match) return target;

@@ -321,7 +321,7 @@ function renderCapacityItineraryTracker() {
   if (mapWrap && leafletEl && resolvedStops.length > 0 && typeof window.L !== 'undefined') {
     mapWrap.style.display = 'block';
     if (!window._itineraryLeafletMap) {
-      window._itineraryLeafletMap = window.L.map(leafletEl, { scrollWheelZoom: false }).setView([14.62, 121.02], 12);
+      window._itineraryLeafletMap = window.L.map(leafletEl, { scrollWheelZoom: true }).setView([14.62, 121.02], 12);
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
@@ -470,13 +470,15 @@ function renderCapacityItineraryTracker() {
     const isLast = idx === itinIds.length - 1;
     return `
           <div class="itinerary-stop-row" draggable="true" data-idx="${idx}"
-               ondragstart="draggedItineraryIdx=${idx}; this.style.opacity='0.5';"
-               ondragend="this.style.opacity='1';"
-               ondragover="event.preventDefault();"
-               ondrop="event.preventDefault(); if (draggedItineraryIdx !== null && draggedItineraryIdx !== ${idx}) { TourismHubStore.reorderItinerary(draggedItineraryIdx, ${idx}); renderCapacityItineraryTracker(); } draggedItineraryIdx = null;"
-               style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.75rem 0.9rem; border: 1px solid ${isVisited ? 'rgba(16, 185, 129, 0.4)' : 'var(--border)'}; border-radius: 10px; background: var(--bg-card); flex-wrap: wrap; cursor: grab;">
+               ondragstart="draggedItineraryIdx=${idx}; this.style.opacity='0.55'; this.style.cursor='grabbing';"
+               ondragend="this.style.opacity='1'; this.style.cursor='grab'; document.querySelectorAll('.itinerary-stop-row').forEach(r => r.style.boxShadow='');"
+               ondragover="event.preventDefault(); this.style.boxShadow='0 0 0 2px #0f766e';"
+               ondragleave="this.style.boxShadow='';"
+               ondrop="event.preventDefault(); this.style.boxShadow=''; if (draggedItineraryIdx !== null && draggedItineraryIdx !== ${idx}) { TourismHubStore.reorderItinerary(draggedItineraryIdx, ${idx}); renderCapacityItineraryTracker(); } draggedItineraryIdx = null;"
+               style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.85rem 1rem; border: 1.5px solid ${isVisited ? 'rgba(16, 185, 129, 0.45)' : 'var(--border)'}; border-radius: 12px; background: var(--bg-card); flex-wrap: wrap; cursor: grab; transition: box-shadow 0.15s ease, transform 0.15s ease;">
             ${!isLast ? '<span aria-hidden="true" style="position: absolute; left: 26px; bottom: -14px; width: 2px; height: 14px; background: var(--primary, #0f766e); opacity: 0.45;"></span>' : ''}
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
+              <i class="bi bi-grip-vertical" title="Drag to reorder" style="color: var(--text-muted); font-size: 1.1rem; flex-shrink: 0; cursor: grab;" aria-hidden="true"></i>
               <input type="checkbox" ${isVisited ? 'checked' : ''} onchange="TourismHubStore.toggleItineraryVisited('${item.id}'); renderCapacityItineraryTracker();" title="Mark as visited" style="width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
               <span style="width: 26px; height: 26px; border-radius: 50%; background: ${isVisited ? '#10b981' : 'var(--primary, #0f766e)'}; color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${isVisited ? '✓' : idx + 1}</span>
               <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
