@@ -102,7 +102,6 @@
               <a href="${evUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.5rem 1rem; border-radius: 999px;">
                 View Details
               </a>
-              <button type="button" data-itin-ev-id="${esc(ev.id)}" onclick="event.stopPropagation(); window.addEventVenueToItinerary('${esc(ev.id)}', '${esc(ev.title)}', this)" style="padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid ${inItin ? '#0f766e' : 'rgba(255,255,255,0.35)'}; background: ${inItin ? '#0f766e' : 'rgba(15,23,42,0.55)'}; color: #ffffff; font-size: 0.8rem; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px);">${inItin ? '✓ Added to Itinerary' : '+ Itinerary'}</button>
             </div>
           </div>
         </article>

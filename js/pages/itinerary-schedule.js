@@ -407,13 +407,7 @@ function renderCapacityItineraryTracker() {
       if (coords.length >= 1) {
         const routePoints = window._userGpsCoords ? [window._userGpsCoords, ...coords] : [...coords];
         if (window._userGpsCoords) {
-          const gpsIcon = window.L.divIcon({
-            className: 'itinerary-gps-pin',
-            html: '<div style="width:16px;height:16px;border-radius:50%;background:#0ea5e9;border:3px solid #ffffff;box-shadow:0 0 0 4px rgba(14,165,233,0.35);"></div>',
-            iconSize: [16, 16],
-            iconAnchor: [8, 8]
-          });
-          window.L.marker(window._userGpsCoords, { icon: gpsIcon }).bindPopup('<strong>Your Current Location</strong>').addTo(layer);
+          window.L.marker(window._userGpsCoords).bindPopup('<strong>Your Current Location</strong>').addTo(layer);
         } else if (navigator.geolocation && !window._userGpsRequested) {
           window._userGpsRequested = true;
           navigator.geolocation.getCurrentPosition(
