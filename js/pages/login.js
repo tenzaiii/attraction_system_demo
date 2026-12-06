@@ -1,5 +1,5 @@
 // Global Helpers (available immediately)
-window.switchTab = function(mode) {
+window.switchTab = function (mode) {
   const tabSignIn = document.getElementById('tabSignIn');
   const tabRegister = document.getElementById('tabRegister');
   const formSignIn = document.getElementById('formSignIn');
@@ -26,7 +26,7 @@ window.switchTab = function(mode) {
   }
 };
 
-window.togglePassword = function(inputId, btn) {
+window.togglePassword = function (inputId, btn) {
   const input = document.getElementById(inputId);
   if (!input) return;
   const isPwd = input.type === 'password';
@@ -39,7 +39,7 @@ window.togglePassword = function(inputId, btn) {
   }
 };
 
-window.quickFillUnified = function(email, pwd) {
+window.quickFillUnified = function (email, pwd) {
   const emailInput = document.getElementById('signInEmail');
   const pwdInput = document.getElementById('signInPassword');
   if (emailInput) emailInput.value = email;
@@ -80,7 +80,12 @@ function setLoading(btn, isLoading) {
 
 function getReturnUrl() {
   const params = new URLSearchParams(window.location.search);
-  return params.get('redirect') || '../../index.html';
+  const raw = (params.get('redirect') || '').trim();
+  if (!raw) return '../../index.html';
+  if (/^(https?:|\/|\.\.\/)/i.test(raw)) return raw;
+  if (raw.startsWith('pages/')) return '../../' + raw;
+  if (raw === 'index.html') return '../../index.html';
+  return '../' + raw;
 }
 
 async function submitUnifiedLogin(email, password) {
@@ -202,6 +207,11 @@ async function submitClientRegister(name, email, password, passwordConfirm, city
 window.openForgotPasswordModal = function () {
   const modal = document.getElementById('forgotPasswordModal');
   const msg = document.getElementById('forgotStatusMsg');
+  const signInEmail = document.getElementById('signInEmail')?.value.trim();
+  const forgotEmail = document.getElementById('forgotEmail');
+  if (forgotEmail && signInEmail && !forgotEmail.value.trim()) {
+    forgotEmail.value = signInEmail;
+  }
   if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
   if (modal) modal.style.display = 'flex';
 };
@@ -211,27 +221,55 @@ window.submitForgotPassword = async function (e) {
   const email = document.getElementById('forgotEmail')?.value.trim();
   const city = document.getElementById('forgotCity')?.value;
   const newPwd = document.getElementById('forgotNewPassword')?.value;
+  const confirmPwd = document.getElementById('forgotConfirmPassword')?.value;
   const msgEl = document.getElementById('forgotStatusMsg');
   const btn = document.getElementById('forgotSubmitBtn');
-  if (!email || !newPwd || newPwd.length < 6) return;
+
+  const showForgotMsg = (text, ok) => {
+    if (msgEl) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = ok ? '#10b981' : '#ef4444';
+      msgEl.textContent = text;
+    }
+  };
+
+  if (!email || !email.includes('@')) {
+    showForgotMsg('Please enter a valid registered email address.', false);
+    return;
+  }
+  if (!newPwd || newPwd.length < 6) {
+    showForgotMsg('New password must be at least 6 characters.', false);
+    return;
+  }
+  if (confirmPwd !== undefined && newPwd !== confirmPwd) {
+    showForgotMsg('Passwords do not match. Please re-enter your confirmation.', false);
+    return;
+  }
 
   if (btn) { btn.disabled = true; btn.textContent = 'Resetting...'; }
   let res = { success: false, message: 'Password reset service unavailable.' };
-  if (window.TourismHubSupabase && typeof TourismHubSupabase.resetPasswordByEmail === 'function') {
-    res = await TourismHubSupabase.resetPasswordByEmail(email, city, newPwd);
+  try {
+    if (window.TourismHubStore && typeof TourismHubStore.resetPasswordByEmail === 'function') {
+      res = await TourismHubStore.resetPasswordByEmail(email, city, newPwd);
+    } else if (window.TourismHubSupabase && typeof TourismHubSupabase.resetPasswordByEmail === 'function') {
+      res = await TourismHubSupabase.resetPasswordByEmail(email, city, newPwd);
+    }
+  } catch (err) {
+    res = { success: false, message: err.message || 'Password reset failed.' };
   }
   if (btn) { btn.disabled = false; btn.textContent = 'Reset Password'; }
-  if (msgEl) {
-    msgEl.style.display = 'block';
-    msgEl.style.color = res.success ? '#10b981' : '#ef4444';
-    msgEl.textContent = res.message || (res.success ? 'Password updated!' : 'Reset failed.');
-  }
+  showForgotMsg(res.message || (res.success ? 'Password updated!' : 'Reset failed.'), !!res.success);
+
   if (res.success) {
+    const signInEmail = document.getElementById('signInEmail');
+    if (signInEmail) signInEmail.value = res.email || email;
     setTimeout(() => {
       const modal = document.getElementById('forgotPasswordModal');
+      const form = document.getElementById('forgotPasswordForm');
+      if (form) form.reset();
       if (modal) modal.style.display = 'none';
       if (typeof showNotice === 'function') showNotice(res.message, 'success');
-    }, 1200);
+    }, 1000);
   }
 };
 

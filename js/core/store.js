@@ -1187,6 +1187,11 @@ window.appUrl = function (target) {
             if (isMockAvatarUrl(onlineRes.user?.avatar)) {
               onlineRes.user.avatar = '';
             }
+            const cachedUsers = this.getClientUsers();
+            if (!cachedUsers.some(u => (u.email || '').toLowerCase() === (onlineRes.user.email || '').toLowerCase())) {
+              cachedUsers.push({ ...onlineRes.user, password });
+              setItem(KEYS.CLIENT_USERS, cachedUsers);
+            }
             this.setClientAuth(onlineRes.user);
             return onlineRes;
           } else if (onlineRes && !onlineRes.success) {
@@ -1220,6 +1225,11 @@ window.appUrl = function (target) {
           if (onlineRes && onlineRes.success) {
             if (isMockAvatarUrl(onlineRes.user?.avatar)) {
               onlineRes.user.avatar = '';
+            }
+            const cachedUsers = this.getClientUsers();
+            if (!cachedUsers.some(u => (u.email || '').toLowerCase() === (onlineRes.user.email || '').toLowerCase())) {
+              cachedUsers.push({ ...onlineRes.user, password });
+              setItem(KEYS.CLIENT_USERS, cachedUsers);
             }
             this.setClientAuth(onlineRes.user);
             return onlineRes;
@@ -1258,6 +1268,39 @@ window.appUrl = function (target) {
     clientLogout() {
       setItem(KEYS.CLIENT_AUTH, null);
       return { success: true };
+    },
+    async resetPasswordByEmail(email, city, newPassword) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanCity = String(city || '').trim().toLowerCase();
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        return { success: false, message: 'Please enter a valid registered email address.' };
+      }
+      if (!newPassword || String(newPassword).length < 6) {
+        return { success: false, message: 'New password must be at least 6 characters.' };
+      }
+
+      let remoteRes = null;
+      if (window.TourismHubSupabase && TourismHubSupabase.isReady() && typeof TourismHubSupabase.resetPasswordByEmail === 'function') {
+        remoteRes = await TourismHubSupabase.resetPasswordByEmail(cleanEmail, city, newPassword);
+        if (!remoteRes || !remoteRes.success) {
+          return remoteRes || { success: false, message: 'Password reset failed.' };
+        }
+      }
+
+      // Sync updated password into local CLIENT_USERS cache
+      const users = this.getClientUsers();
+      const idx = users.findIndex(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
+      if (idx >= 0) {
+        if (!remoteRes && users[idx].city && cleanCity && String(users[idx].city).trim().toLowerCase() !== cleanCity) {
+          return { success: false, message: 'City does not match our records for this account.' };
+        }
+        users[idx].password = newPassword;
+        setItem(KEYS.CLIENT_USERS, users);
+      } else if (!remoteRes) {
+        return { success: false, message: 'No account found with that email address.' };
+      }
+
+      return remoteRes || { success: true, email: cleanEmail, message: 'Password reset successfully! You can now sign in.' };
     },
     generateInitialsAvatar(name) {
       const parts = String(name || 'User').trim().split(/\s+/).filter(Boolean);

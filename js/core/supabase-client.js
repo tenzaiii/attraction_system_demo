@@ -116,16 +116,16 @@
         const profile = await this.getProfileByEmail(cleanEmail);
 
         if (!profile) {
-          return { 
-            success: false, 
-            message: 'No registered user profile found with this email in the database.' 
+          return {
+            success: false,
+            message: 'No registered user profile found with this email in the database.'
           };
         }
 
         if (profile.password_hash !== password) {
-          return { 
-            success: false, 
-            message: 'Incorrect password. Please verify your credentials and try again.' 
+          return {
+            success: false,
+            message: 'Incorrect password. Please verify your credentials and try again.'
           };
         }
 
@@ -147,9 +147,9 @@
 
         return { success: true, user: sessionUser };
       } catch (err) {
-        return { 
-          success: false, 
-          message: 'Database authentication error: ' + (err.message || 'Network failure') 
+        return {
+          success: false,
+          message: 'Database authentication error: ' + (err.message || 'Network failure')
         };
       }
     },
@@ -261,11 +261,88 @@
       }
     },
 
+    async sendPasswordResetEmail(email, redirectTo) {
+      if (!supabaseClient) return { success: false, message: 'Offline mode: cannot send verification email.' };
+      try {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          return { success: false, message: 'Please enter a valid registered email address.' };
+        }
+        const profile = await this.getProfileByEmail(cleanEmail);
+        if (!profile) {
+          return { success: false, message: 'No account found with that email address.' };
+        }
+        const targetUrl = redirectTo || (window.location.origin + window.location.pathname);
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo: targetUrl
+        });
+        if (error) {
+          const msg = String(error.message || '');
+          if (msg.toLowerCase().includes('rate limit')) {
+            return { success: false, message: 'Email rate limit reached. Please wait a bit before requesting another reset link.' };
+          }
+          return { success: false, message: msg || 'Failed to send password reset email.' };
+        }
+        return {
+          success: true,
+          email: cleanEmail,
+          message: `Verification link sent to ${cleanEmail}. Check your inbox (and spam folder) and click the link to set a new password.`
+        };
+      } catch (e) {
+        return { success: false, message: e.message || 'Failed to send password reset email.' };
+      }
+    },
+
+    async completePasswordRecovery(newPassword) {
+      if (!supabaseClient) return { success: false, message: 'Offline mode: cannot update password.' };
+      try {
+        if (!newPassword || String(newPassword).length < 6) {
+          return { success: false, message: 'New password must be at least 6 characters.' };
+        }
+        const { data: userData, error: userErr } = await supabaseClient.auth.getUser();
+        const authUser = userData?.user;
+        if (userErr || !authUser) {
+          return { success: false, message: 'Recovery session expired or invalid. Please request a new reset link.' };
+        }
+        const { error: updAuthErr } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (updAuthErr) {
+          return { success: false, message: updAuthErr.message || 'Failed to update auth password.' };
+        }
+        const cleanEmail = String(authUser.email || '').trim().toLowerCase();
+        const { error: profErr } = await supabaseClient
+          .from('profiles')
+          .update({ password_hash: newPassword, updated_at: new Date().toISOString() })
+          .ilike('email', cleanEmail);
+        if (profErr) {
+          return { success: false, message: profErr.message || 'Auth password updated, but profile sync failed.' };
+        }
+        try { await supabaseClient.auth.signOut(); } catch (_) { }
+        return { success: true, email: cleanEmail, message: 'Email verified and password updated! You can now sign in.' };
+      } catch (e) {
+        return { success: false, message: e.message || 'Password recovery failed.' };
+      }
+    },
+
+    onPasswordRecovery(callback) {
+      if (!supabaseClient || !supabaseClient.auth || typeof supabaseClient.auth.onAuthStateChange !== 'function') return;
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          callback(session.user);
+        }
+      });
+    },
+
     async resetPasswordByEmail(email, city, newPassword) {
       if (!supabaseClient) return { success: false, message: 'Offline mode: cannot verify cloud account.' };
       try {
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanCity = String(city || '').trim().toLowerCase();
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          return { success: false, message: 'Please enter a valid registered email address.' };
+        }
+        if (!newPassword || String(newPassword).length < 6) {
+          return { success: false, message: 'New password must be at least 6 characters.' };
+        }
         const profile = await this.getProfileByEmail(cleanEmail);
         if (!profile) return { success: false, message: 'No account found with that email address.' };
         if (profile.city && cleanCity && String(profile.city).trim().toLowerCase() !== cleanCity) {
@@ -273,10 +350,10 @@
         }
         const { error } = await supabaseClient
           .from('profiles')
-          .update({ password_hash: newPassword })
+          .update({ password_hash: newPassword, updated_at: new Date().toISOString() })
           .eq('id', profile.id);
         if (error) return { success: false, message: error.message };
-        return { success: true, message: 'Password reset successfully! You can now sign in.' };
+        return { success: true, email: profile.email || cleanEmail, message: 'Password reset successfully! You can now sign in.' };
       } catch (e) {
         return { success: false, message: e.message || 'Password reset failed.' };
       }
@@ -297,9 +374,9 @@
         // 1. Check if profile already exists
         const existing = await this.getProfileByEmail(cleanEmail);
         if (existing) {
-          return { 
-            success: false, 
-            message: 'An account with this email address already exists. Please sign in instead.' 
+          return {
+            success: false,
+            message: 'An account with this email address already exists. Please sign in instead.'
           };
         }
 
@@ -314,12 +391,16 @@
           });
           if (authErr) {
             const msg = String(authErr.message || '').toLowerCase();
-            if (msg.includes('rate limit')) {
+            if (msg.includes('already registered') && typeof supabaseClient.auth.signInWithPassword === 'function') {
+              const { data: signInData } = await supabaseClient.auth.signInWithPassword({
+                email: cleanEmail,
+                password: password
+              });
+              profileId = signInData?.user?.id || null;
+            }
+            if (!profileId) {
               authRateLimited = true;
-              console.warn('[Supabase] Auth email rate limit hit; attempting direct profiles insert...');
-            } else {
-              console.error('[Supabase] Auth signUp error:', authErr);
-              throw authErr;
+              console.warn('[Supabase] Auth signUp fallback to direct profiles insert:', authErr.message);
             }
           } else {
             profileId = authData?.user?.id || null;
@@ -329,9 +410,9 @@
           profileId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
             ? crypto.randomUUID()
             : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-                const r = (Math.random() * 16) | 0;
-                return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-              });
+              const r = (Math.random() * 16) | 0;
+              return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+            });
         }
 
         // 3. Upsert profile into public.profiles (handles any auth trigger that auto-creates the row)
@@ -341,6 +422,8 @@
           email: cleanEmail,
           password_hash: password,
           role: 'tourist',
+          role_key: 'tourist',
+          badge: 'Verified Tourist',
           city: city || 'Manila',
           avatar: ''
         };
@@ -364,17 +447,22 @@
           name: data.name,
           email: data.email,
           role: data.role || 'tourist',
-          roleKey: data.role || 'tourist',
+          roleKey: data.role_key || data.role || 'tourist',
+          badge: data.badge || 'Verified Tourist',
           city: data.city || city || 'Manila',
-          avatar: data.avatar,
+          travelStyle: data.travel_style || 'balanced',
+          digitalId: data.digital_id || '',
+          favorites: Array.isArray(data.favorites) ? data.favorites : [],
+          itinerary: Array.isArray(data.itinerary) ? data.itinerary : [],
+          avatar: data.avatar || '',
           authenticatedAt: new Date().toISOString()
         };
 
         return { success: true, user: sessionUser };
       } catch (err) {
-        return { 
-          success: false, 
-          message: 'Registration failed: ' + (err.message || 'Database error occurred') 
+        return {
+          success: false,
+          message: 'Registration failed: ' + (err.message || 'Database error occurred')
         };
       }
     },
@@ -525,7 +613,7 @@
           : (((row.is_featured !== undefined && row.is_featured !== null) ? Boolean(row.is_featured) : (String(row.badge || '').toLowerCase() === 'featured')) ? 'Featured' : ''),
         ...(Array.isArray(row.fee_tiers) && row.fee_tiers.length > 0 ? { feeTiers: row.fee_tiers } : {}),
         description: row.description || '',
-                ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
+        ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
         latitude: row.latitude != null ? Number(row.latitude) : undefined,
         longitude: row.longitude != null ? Number(row.longitude) : undefined,
         created_at: row.created_at,
