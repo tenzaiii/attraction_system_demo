@@ -79,7 +79,7 @@ window.appUrl = function (target) {
 
   function normalizeMapEmbedUrl(rawInput, title = '', location = 'Manila') {
     const fallbackQuery = `${title || 'Metro Manila Attraction'}, ${location || 'Manila'}, Philippines`;
-    const buildSearchEmbed = (q) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    const buildSearchEmbed = (q) => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
 
     if (!rawInput || typeof rawInput !== 'string') {
       return buildSearchEmbed(fallbackQuery);

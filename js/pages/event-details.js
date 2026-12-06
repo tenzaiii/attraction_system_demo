@@ -62,7 +62,7 @@
     const booked = Number(ev.bookedCount) || 0;
     const remaining = Math.max(0, cap - booked);
     const fillPct = Math.min(100, Math.round((booked / Math.max(1, cap)) * 100));
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueName + ' ' + locationStr)}`;
+    const mapsUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(venueName + ' ' + locationStr)}`;
     const inItin = (window.TourismHubStore && typeof TourismHubStore.getItinerary === 'function')
       ? TourismHubStore.getItinerary().includes(ev.id)
       : false;

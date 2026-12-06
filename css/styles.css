@@ -4844,3 +4844,8 @@ html[data-auth="admin"] .admin-only-feature {
     display: none !important;
   }
 }
+
+/* Hide Leaflet +/- Zoom Buttons Globally (Use Cursor Scroll / Pinch Zoom) */
+.leaflet-control-zoom {
+  display: none !important;
+}

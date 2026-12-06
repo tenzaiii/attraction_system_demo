@@ -101,7 +101,7 @@
 
     el.style.display = 'block';
     if (!leafletMap) {
-      leafletMap = L.map(el);
+      leafletMap = L.map(el, { zoomControl: false, scrollWheelZoom: true });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors', maxZoom: 19
       }).addTo(leafletMap);
@@ -230,7 +230,7 @@
       if (el && window.L) {
         el.style.display = 'block';
         if (!leafletMap) {
-          leafletMap = L.map(el);
+          leafletMap = L.map(el, { zoomControl: false, scrollWheelZoom: true });
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors', maxZoom: 19
           }).addTo(leafletMap);

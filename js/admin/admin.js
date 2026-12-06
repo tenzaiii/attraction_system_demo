@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const locVal = document.getElementById('attrFormLocation')?.value || 'Manila';
     const resolvedUrl = (window.TourismHubStore && typeof TourismHubStore.normalizeMapEmbedUrl === 'function')
       ? TourismHubStore.normalizeMapEmbedUrl(rawVal, titleVal, locVal)
-      : `https://maps.google.com/maps?q=${encodeURIComponent(rawVal || `${titleVal}, ${locVal}, Philippines`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      : `https://www.openstreetmap.org/search?query=${encodeURIComponent(rawVal || `${titleVal}, ${locVal}, Philippines`)}`;
 
     previewIframe.src = resolvedUrl;
     previewWrap.style.display = 'block';
@@ -808,7 +808,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const numericPrice = parseFloat(priceStr.replace(/[^0-9.]/g, '')) || 0;
     const resolvedMapEmbed = (window.TourismHubStore && typeof TourismHubStore.normalizeMapEmbedUrl === 'function')
       ? TourismHubStore.normalizeMapEmbedUrl(rawMapEmbed, title, location)
-      : `https://maps.google.com/maps?q=${encodeURIComponent(rawMapEmbed || `${title}, ${location}, Philippines`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      : `https://www.openstreetmap.org/search?query=${encodeURIComponent(rawMapEmbed || `${title}, ${location}, Philippines`)}`;
 
     const targetFolderId = id || title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     showToast('Saving attraction & uploading photo to Supabase...');

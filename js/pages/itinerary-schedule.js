@@ -269,7 +269,7 @@ window.openItineraryGoogleMaps = function () {
   const stops = itinIds.map(id => resolveItineraryStop(id, catalog, events)).filter(Boolean);
   if (stops.length === 0) return;
   const waypoints = stops.map(s => encodeURIComponent(`${s.mapTarget}, ${s.mapLocation || s.location || 'Manila'}, Philippines`));
-  const url = `https://www.google.com/maps/dir/${waypoints.join('/')}`;
+  const url = `https://www.openstreetmap.org/search?query=${waypoints[0] || encodeURIComponent('Manila, Philippines')}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 };
 
@@ -321,7 +321,7 @@ function renderCapacityItineraryTracker() {
   if (mapWrap && leafletEl && resolvedStops.length > 0 && typeof window.L !== 'undefined') {
     mapWrap.style.display = 'block';
     if (!window._itineraryLeafletMap) {
-      window._itineraryLeafletMap = window.L.map(leafletEl, { scrollWheelZoom: true }).setView([14.62, 121.02], 12);
+      window._itineraryLeafletMap = window.L.map(leafletEl, { zoomControl: false, scrollWheelZoom: true }).setView([14.62, 121.02], 12);
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
