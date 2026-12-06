@@ -702,3 +702,93 @@ body {
 [data-theme="dark"] .back-link:hover {
   color: #368981 !important;
 }
+
+/* ==========================================================================
+   Full-Viewport Gradient Backdrop + Floating Right Login Card
+   ========================================================================== */
+body.client-auth-body,
+body {
+  min-height: 100vh;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2rem 4.5rem !important;
+  background: linear-gradient(135deg, #102a43 0%, #183b56 50%, #0f766e 100%) !important;
+}
+
+.client-auth-container {
+  width: 100% !important;
+  max-width: 980px !important;
+  min-height: auto !important;
+  height: auto !important;
+  display: grid !important;
+  grid-template-columns: 1fr 440px !important;
+  align-items: center !important;
+  gap: 3.5rem !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  margin: auto !important;
+}
+
+.client-auth-visual {
+  padding: 1rem 0 !important;
+  min-height: auto !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+.client-auth-visual::before,
+.client-auth-visual::after {
+  display: none !important;
+}
+
+.client-auth-form-pane {
+  width: 100% !important;
+  max-width: 440px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 1.75rem 2.25rem !important;
+  border-radius: 22px !important;
+  background: var(--bg-card, #ffffff) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  justify-self: end !important;
+}
+
+.client-auth-form-pane .form-wrapper {
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 900px) {
+  body.client-auth-body,
+  body {
+    padding: 1.25rem !important;
+  }
+
+  .client-auth-container {
+    grid-template-columns: 1fr !important;
+    max-width: 440px !important;
+    gap: 1.5rem !important;
+  }
+
+  .client-auth-visual {
+    display: none !important;
+  }
+
+  .client-auth-form-pane {
+    justify-self: center !important;
+    padding: 2rem 1.5rem !important;
+    border-radius: 20px !important;
+  }
+}

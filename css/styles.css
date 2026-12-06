@@ -4732,3 +4732,115 @@ html[data-auth="admin"] .admin-only-feature {
     padding-bottom: 2.5rem !important;
   }
 }
+
+/* Unified 5-Tab Mobile Bottom Navigation Bar Across All Visitor Pages */
+@media (min-width: 769px) {
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 64px;
+    background: var(--bg-card) !important;
+    border-top: 1px solid var(--border) !important;
+    box-shadow: 0 -4px 20px rgba(16, 42, 67, 0.14);
+    z-index: 2200;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  .mobile-bottom-nav .bottom-nav-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-decoration: none;
+    height: 100%;
+    position: relative;
+  }
+
+  .mobile-bottom-nav .bottom-nav-item.active {
+    color: var(--primary, #0f766e) !important;
+  }
+
+  .mobile-bottom-nav .bottom-nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 34px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--primary, #0f766e);
+  }
+
+  .site-footer {
+    padding-bottom: 5.5rem !important;
+  }
+}
+
+/* Center Notifications Dropdown Horizontally on Mobile UI */
+@media (max-width: 768px) {
+  .notif-dropdown-menu {
+    position: fixed !important;
+    top: 70px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 1.5rem) !important;
+    max-width: 400px !important;
+  }
+}
+
+/* Floating Bottom-Right Admin Dashboard Button on Mobile UI */
+@media (max-width: 768px) {
+  .site-header .nav-admin-dashboard-btn,
+  .portal-topbar .nav-admin-dashboard-btn {
+    display: none !important;
+  }
+
+  .mobile-admin-fab {
+    position: fixed !important;
+    bottom: 78px !important;
+    right: 16px !important;
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 50% !important;
+    background: #0f766e !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.48) !important;
+    z-index: 2250 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .mobile-admin-fab .bi {
+    font-size: 1.45rem !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-admin-fab {
+    display: none !important;
+  }
+}

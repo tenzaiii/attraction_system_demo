@@ -132,6 +132,55 @@
       const modal = document.getElementById(modalId);
       if (modal) modal.classList.remove('active');
     };
+
+    // Unified Mobile Bottom Navigation Bar (All Visitor Pages — Excludes Notifications & Admin)
+    if (!/\/pages\/(admin|auth)\//i.test(currentPath)) {
+      const resolve = (p) => (typeof window.appUrl === 'function' ? window.appUrl(p) : p);
+      const navItems = [
+        { key: 'home', label: 'Home', href: resolve('index.html'), icon: 'bi-house-fill', match: ['index.html', ''] },
+        { key: 'explore', label: 'Explore', href: resolve('attractions.html'), icon: 'bi-compass-fill', match: ['attractions.html', 'attraction-details.html', 'event-details.html'] },
+        { key: 'itinerary', label: 'Itinerary', href: resolve('capacity.html'), icon: 'bi-calendar-event-fill', match: ['capacity.html'] },
+        { key: 'passes', label: 'Passes', href: resolve('passes.html'), icon: 'bi-qr-code', match: ['passes.html'] },
+        { key: 'profile', label: 'Profile', href: resolve('profile.html'), icon: 'bi-person-fill', match: ['profile.html'] }
+      ];
+
+      let bottomNav = document.querySelector('nav.mobile-bottom-nav');
+      if (!bottomNav) {
+        bottomNav = document.createElement('nav');
+        bottomNav.className = 'mobile-bottom-nav visible';
+        bottomNav.setAttribute('aria-label', 'Mobile Navigation Bar');
+        document.body.appendChild(bottomNav);
+      } else {
+        bottomNav.classList.add('visible');
+      }
+
+      bottomNav.innerHTML = navItems.map(item => {
+        const isActive = item.match.includes(currentPageFile);
+        return `
+          <a href="${item.href}" class="bottom-nav-item ${isActive ? 'active' : ''}" data-mobile-nav="${item.key}">
+            <i class="bi ${item.icon}" aria-hidden="true"></i>
+            <span>${item.label}</span>
+          </a>
+        `;
+      }).join('');
+
+      // Floating Bottom-Right Admin Dashboard FAB on Mobile UI (Admin Only — attached to body so backdrop-filter headers never trap it)
+      const isAdmin = window.TourismHubStore && typeof TourismHubStore.getAdminAuth === 'function' && Boolean(TourismHubStore.getAdminAuth());
+      let adminFab = document.querySelector('a.mobile-admin-fab');
+      if (isAdmin) {
+        if (!adminFab) {
+          adminFab = document.createElement('a');
+          adminFab.className = 'mobile-admin-fab admin-only-feature';
+          adminFab.href = resolve('admin.html');
+          adminFab.title = 'Admin Operator Dashboard';
+          adminFab.setAttribute('aria-label', 'Admin Operator Dashboard');
+          adminFab.innerHTML = '<i class="bi bi-grid-1x2" aria-hidden="true"></i>';
+          document.body.appendChild(adminFab);
+        }
+      } else if (adminFab) {
+        adminFab.remove();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

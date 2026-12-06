@@ -191,14 +191,6 @@
           <h1 class="portal-page-heading">Itinerary & Schedule Management</h1>
         </div>
       </div>
-
-      <!-- Right Controls: Add Event Button -->
-      <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-        <button class="btn-primary-blue admin-only-feature" id="addScheduleBtn" onclick="openAddEventModalFromCapacity()" style="display: none;">
-          <i class="bi bi-plus-lg" style="font-size:16px" aria-hidden="true"></i>
-          <span>Add Event</span>
-        </button>
-      </div>
     </div>
 
     <!-- Itinerary Tracker Section (Top) -->
@@ -326,65 +318,7 @@
   </footer>
 
   <!-- Add New Event Modal -->
-  <div class="modal-overlay" id="addScheduleModal" role="dialog" aria-modal="true">
-    <div class="modal-dialog" style="max-width: 500px;">
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title">Add New Event</h3>
-          <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-muted);">Schedule a new event, workshop, or festival and sync it with the Events Calendar.</p>
-        </div>
-        <button class="modal-close" onclick="closePortalModal('addScheduleModal')">&times;</button>
-      </div>
-      <form id="newScheduleForm" style="padding: 1.5rem;" onsubmit="handleScheduleSubmit(event)">
-        <div style="margin-bottom: 1rem;">
-          <label for="schedTitle" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Event Title *</label>
-          <input type="text" id="schedTitle" required placeholder="e.g. Intramuros Night Heritage Tour"
-            style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-        </div>
-
-        <div style="margin-bottom: 1rem;">
-          <label for="schedAttractionId" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Parent Attraction / Venue *</label>
-          <select class="portal-select" id="schedAttractionId" required
-            style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-          </select>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-          <div>
-            <label for="schedDate" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Event Date *</label>
-            <input type="date" id="schedDate" required
-              style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-          </div>
-          <div>
-            <label for="schedTime" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Time / Schedule Window *</label>
-            <input type="text" id="schedTime" required placeholder="09:00 AM - 04:00 PM" value="09:00 AM - 04:00 PM"
-              style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-          <div>
-            <label for="schedCapacity" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Capacity Cap *</label>
-            <input type="number" id="schedCapacity" min="10" max="5000" required value="150"
-              style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-          </div>
-          <div>
-            <label for="schedAdmission" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Admission Rate</label>
-            <input type="text" id="schedAdmission" placeholder="Free Entry or ₱100" value="Free Entry"
-              style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main);">
-          </div>
-        </div>
-
-        <div style="margin-bottom: 1.25rem;">
-          <label for="schedDesc" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem;">Event Description</label>
-          <textarea id="schedDesc" rows="2" placeholder="Highlight key activities and schedule notes..."
-            style="width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; background: var(--bg-page); color: var(--text-main); resize: vertical;"></textarea>
-        </div>
-
-        <button type="submit" class="btn-primary-blue" style="width: 100%; justify-content: center;">Add Event</button>
-      </form>
-    </div>
-  </div>
+  
 
   <!-- Capacity Details & Quick Pass Booking Modal -->
   <div class="modal-overlay" id="capacityDetailsModal" role="dialog" aria-modal="true">

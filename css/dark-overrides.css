@@ -615,3 +615,13 @@
   color: #ffffff !important;
   border-color: #368981 !important;
 }
+
+/* Hide navbar Admin Dashboard button on Mobile UI (replaced by .mobile-admin-fab) */
+@media (max-width: 768px) {
+  header .nav-admin-dashboard-btn,
+  .site-header .nav-admin-dashboard-btn,
+  .portal-topbar .nav-admin-dashboard-btn,
+  a.nav-admin-dashboard-btn.admin-only-feature {
+    display: none !important;
+  }
+}
