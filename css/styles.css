@@ -4849,3 +4849,28 @@ html[data-auth="admin"] .admin-only-feature {
 .leaflet-control-zoom {
   display: none !important;
 }
+
+/* Filled Red Heart Icon Whenever Any Favorite/Wishlist Button Is Saved */
+.saved .bi-heart::before,
+.active .bi-heart::before,
+.is-favorited .bi-heart::before {
+  content: "\F415" !important;
+}
+
+.saved .bi-heart,
+.saved .bi-heart-fill,
+.card-wishlist-btn.saved .bi,
+.portal-card-wishlist-btn.saved .bi,
+.other-loc-fav-btn.saved .bi,
+.btn-favorite-detail.saved .bi {
+  color: #ef4444 !important;
+}
+
+/* Bottom Clearance Above Mobile Navigation Bar on All Subpages */
+@media (max-width: 768px) {
+  main.portal-main-wrapper,
+  .portal-main-wrapper,
+  .details-page-content {
+    padding-bottom: 6.25rem !important;
+  }
+}

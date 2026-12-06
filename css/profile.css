@@ -431,3 +431,50 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+/* Clean Centered Mobile Layout for Profile Hero Card */
+@media (max-width: 640px) {
+  .profile-hero-card {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 1.5rem 1.25rem !important;
+    gap: 1rem !important;
+  }
+
+  .profile-hero-left {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 0.75rem !important;
+    width: 100%;
+  }
+
+  .profile-hero-info,
+  .profile-identity-meta,
+  .profile-meta-row,
+  .profile-hero-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 0.4rem !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .profile-hero-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 0.65rem !important;
+  }
+
+  .profile-hero-actions > a,
+  .profile-hero-actions > button {
+    flex: 1 1 130px;
+    justify-content: center !important;
+  }
+}

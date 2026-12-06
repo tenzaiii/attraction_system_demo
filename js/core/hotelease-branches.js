@@ -14,7 +14,9 @@
   }
 
   window.HotelEaseBranches = {
-    logo: 'assets/applogo.png',
+    get logo() {
+      return typeof window.appUrl === 'function' ? window.appUrl('assets/applogo.png') : '../assets/applogo.png';
+    },
 
     async getBranches() {
       if (cache) return cache;
