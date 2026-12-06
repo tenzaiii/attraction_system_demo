@@ -1654,11 +1654,13 @@ window.appUrl = function (target) {
       try {
         if (!isCacheFresh) {
           console.log('⚡ [Store] Syncing Supabase data in parallel...');
+          const isAdminPage = /\/pages\/admin\//i.test(window.location.pathname || '');
+          const shouldFetchPasses = Boolean(activeUser) || isAdminPage;
 
           const [remoteCatalog, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
             TourismHubSupabase.fetchCatalog(),
             TourismHubSupabase.fetchAnnouncements(),
-            TourismHubSupabase.fetchPasses(),
+            shouldFetchPasses ? TourismHubSupabase.fetchPasses() : Promise.resolve(null),
             typeof TourismHubSupabase.fetchCapacitySlots === 'function' ? TourismHubSupabase.fetchCapacitySlots() : Promise.resolve(null),
             (activeUser && activeUser.email && typeof TourismHubSupabase.getProfileByEmail === 'function')
               ? TourismHubSupabase.getProfileByEmail(activeUser.email)
@@ -1701,7 +1703,7 @@ window.appUrl = function (target) {
               window.dispatchEvent(new CustomEvent('itineraryUpdated'));
             }
           }
-          if (typeof TourismHubSupabase.fetchScanLogs === 'function') {
+          if (isAdminPage && typeof TourismHubSupabase.fetchScanLogs === 'function') {
             TourismHubSupabase.fetchScanLogs().then(remoteLogs => {
               if (Array.isArray(remoteLogs) && remoteLogs.length > 0) {
                 setItem(KEYS.LOGS, remoteLogs.map(r => ({
@@ -1721,8 +1723,8 @@ window.appUrl = function (target) {
           } catch (_) {}
         }
 
-        // 3d. Fetch live tourist user profiles from Supabase (only when cache is stale)
-        if (!isCacheFresh && typeof TourismHubSupabase.fetchProfiles === 'function') {
+        // 3d. Fetch live tourist user profiles from Supabase (Admin pages only)
+        if (!isCacheFresh && /\/pages\/admin\//i.test(window.location.pathname || '') && typeof TourismHubSupabase.fetchProfiles === 'function') {
           const remoteProfiles = await TourismHubSupabase.fetchProfiles();
           if (Array.isArray(remoteProfiles) && remoteProfiles.length > 0) {
             const mappedUsers = remoteProfiles.map(p => ({

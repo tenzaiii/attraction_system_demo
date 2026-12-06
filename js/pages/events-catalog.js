@@ -90,7 +90,7 @@
         : false;
       return `
         <article class="event-catalog-banner" onclick="window.location.href='${evUrl}'" style="cursor: pointer;">
-          <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" onerror="this.src='../assets/no-image.svg'">
+          <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" loading="lazy" decoding="async" onerror="this.src='../assets/no-image.svg'">
           <div class="event-catalog-banner-scrim"></div>
           <div class="event-catalog-banner-content">
             <div style="font-size: 0.84rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(venue)} &bull; ${esc(dateStr)} &bull; ${esc(timeStr)}</div>
