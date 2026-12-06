@@ -735,3 +735,15 @@ function handleScheduleSubmit(e) {
     showPortalToast(`Event "${title}" added for ${attractionTitle}!`);
   }
 }
+
+// Re-render itinerary tracker whenever Supabase finishes hydrating remote itinerary
+window.addEventListener('itineraryUpdated', () => {
+  if (typeof renderCapacityItineraryTracker === 'function') {
+    renderCapacityItineraryTracker();
+  }
+});
+window.addEventListener('supabaseSyncComplete', () => {
+  if (typeof renderCapacityItineraryTracker === 'function') {
+    renderCapacityItineraryTracker();
+  }
+});

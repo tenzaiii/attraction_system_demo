@@ -459,6 +459,7 @@
       renderProfileFavorites();
       renderProfileItinerary();
       window.addEventListener('favoritesUpdated', renderProfileFavorites);
+      window.addEventListener('supabaseSyncComplete', renderProfileFavorites);
 
       // Handle URL hash tab routing (Account & Security is default front tab)
       const hash = window.location.hash.replace('#', '');
@@ -622,6 +623,7 @@
       }
       renderProfilePasses();
       window.addEventListener('supabaseSyncComplete', renderProfilePasses);
+      window.addEventListener('passesUpdated', renderProfilePasses);
       if (TourismHubStore.onSync) {
         TourismHubStore.onSync(() => renderProfilePasses());
       }

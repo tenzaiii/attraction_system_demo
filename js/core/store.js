@@ -1662,6 +1662,7 @@ window.appUrl = function (target) {
           if (remotePasses && typeof remotePasses === 'object' && Object.keys(remotePasses).length > 0) {
             const localPasses = getItem(KEYS.PASSES, DEFAULT_PASSES);
             setItem(KEYS.PASSES, { ...localPasses, ...remotePasses });
+            window.dispatchEvent(new CustomEvent('passesUpdated'));
           }
           if (remoteSlots && typeof remoteSlots === 'object' && Object.keys(remoteSlots).length > 0) {
             const localSlots = getItem(KEYS.CAPACITY, DEFAULT_CAPACITY);
@@ -1679,6 +1680,7 @@ window.appUrl = function (target) {
               const allItin = getItem(KEYS.ITINERARY) || {};
               allItin[userKey] = remoteProfile.itinerary;
               setItem(KEYS.ITINERARY, allItin);
+              window.dispatchEvent(new CustomEvent('itineraryUpdated'));
             }
           }
           try {

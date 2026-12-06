@@ -332,6 +332,7 @@
 
     renderMyPasses();
     window.addEventListener('supabaseSyncComplete', renderMyPasses);
+    window.addEventListener('passesUpdated', renderMyPasses);
     if (window.TourismHubStore && typeof TourismHubStore.onSync === 'function') {
       TourismHubStore.onSync(renderMyPasses);
     }
