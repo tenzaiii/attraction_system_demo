@@ -1046,6 +1046,15 @@ window.appUrl = function (target) {
       logs.unshift(log);
       if (logs.length > 50) logs.pop();
       this.saveLogs(logs);
+      if (window.TourismHubSupabase && TourismHubSupabase.isReady() && typeof TourismHubSupabase.insertScanLog === 'function') {
+        TourismHubSupabase.insertScanLog({
+          code: log.pass || log.code || '',
+          visitor: log.visitor || 'Visitor',
+          attraction: log.attraction || 'Attraction',
+          status: log.result || log.status || 'Approved',
+          time: log.time || ''
+        }).catch(() => {});
+      }
       return logs;
     },
 
@@ -1559,6 +1568,9 @@ window.appUrl = function (target) {
       else list.push(attractionId);
       allVisited[userKey] = list;
       setItem('tourismhub_temp_itinerary_visited_v1', allVisited);
+      if (activeUser && (activeUser.id || activeUser.email) && window.TourismHubSupabase && typeof TourismHubSupabase.updateUserLists === 'function' && TourismHubSupabase.isReady()) {
+        TourismHubSupabase.updateUserLists({ id: activeUser.id, email: activeUser.email }, { itineraryVisited: list }).catch(() => {});
+      }
       return list;
     },
 
@@ -1682,6 +1694,26 @@ window.appUrl = function (target) {
               setItem(KEYS.ITINERARY, allItin);
               window.dispatchEvent(new CustomEvent('itineraryUpdated'));
             }
+            if (Array.isArray(remoteProfile.itinerary_visited)) {
+              const allVisited = getItem('tourismhub_temp_itinerary_visited_v1') || {};
+              allVisited[userKey] = remoteProfile.itinerary_visited;
+              setItem('tourismhub_temp_itinerary_visited_v1', allVisited);
+              window.dispatchEvent(new CustomEvent('itineraryUpdated'));
+            }
+          }
+          if (typeof TourismHubSupabase.fetchScanLogs === 'function') {
+            TourismHubSupabase.fetchScanLogs().then(remoteLogs => {
+              if (Array.isArray(remoteLogs) && remoteLogs.length > 0) {
+                setItem(KEYS.LOGS, remoteLogs.map(r => ({
+                  time: r.time,
+                  pass: r.code,
+                  visitor: r.visitor,
+                  attraction: r.attraction,
+                  party: '1 pax',
+                  result: r.status
+                })));
+              }
+            }).catch(() => {});
           }
           try {
             sessionStorage.setItem('tourismhub_last_sync_ts', String(Date.now()));

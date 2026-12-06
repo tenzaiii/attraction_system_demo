@@ -140,6 +140,7 @@
           city: profile.city || 'Manila',
           favorites: Array.isArray(profile.favorites) ? profile.favorites : undefined,
           itinerary: Array.isArray(profile.itinerary) ? profile.itinerary : undefined,
+          itineraryVisited: Array.isArray(profile.itinerary_visited) ? profile.itinerary_visited : undefined,
           avatar: rawAvatar,
           authenticatedAt: new Date().toISOString()
         };
@@ -185,12 +186,53 @@
       }
     },
 
+    async fetchScanLogs() {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from('scan_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (error) return null;
+        return Array.isArray(data) ? data.map(r => ({
+          id: r.id,
+          code: r.pass_code || r.code || '',
+          visitor: r.visitor_name || r.visitor || 'Visitor',
+          attraction: r.attraction_title || r.attraction || 'Attraction',
+          status: r.status || 'Valid',
+          time: r.scanned_time || new Date(r.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        })) : [];
+      } catch (_) {
+        return null;
+      }
+    },
+
+    async insertScanLog(logEntry) {
+      if (!supabaseClient || !logEntry) return { success: false };
+      try {
+        const { error } = await supabaseClient
+          .from('scan_logs')
+          .insert([{
+            pass_code: logEntry.code || '',
+            visitor_name: logEntry.visitor || 'Visitor',
+            attraction_title: logEntry.attraction || 'Attraction',
+            status: logEntry.status || 'Valid',
+            scanned_time: logEntry.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }]);
+        return { success: !error };
+      } catch (_) {
+        return { success: false };
+      }
+    },
+
     async updateUserLists(userIdentifier, lists) {
       if (!supabaseClient || !userIdentifier || !lists) return { success: false };
       try {
         const payload = {};
         if (Array.isArray(lists.favorites)) payload.favorites = lists.favorites;
         if (Array.isArray(lists.itinerary)) payload.itinerary = lists.itinerary;
+        if (Array.isArray(lists.itineraryVisited)) payload.itinerary_visited = lists.itineraryVisited;
         if (Object.keys(payload).length === 0) return { success: true };
 
         const isObj = typeof userIdentifier === 'object' && userIdentifier !== null;
@@ -481,6 +523,7 @@
         badge: isEvent
           ? (row.badge || '')
           : (((row.is_featured !== undefined && row.is_featured !== null) ? Boolean(row.is_featured) : (String(row.badge || '').toLowerCase() === 'featured')) ? 'Featured' : ''),
+        ...(Array.isArray(row.fee_tiers) && row.fee_tiers.length > 0 ? { feeTiers: row.fee_tiers } : {}),
         description: row.description || '',
                 ...(row.map_embed ? { mapEmbed: row.map_embed, rawMapEmbed: row.map_embed } : {}),
         latitude: row.latitude != null ? Number(row.latitude) : undefined,
@@ -528,6 +571,7 @@
         location: item.location || 'Manila',
         is_featured: isEvent ? false : (Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured'),
         badge: isEvent ? (item.parentAttractionId || item.badge || '') : ((Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured') ? 'Featured' : ''),
+        fee_tiers: Array.isArray(item.feeTiers) ? item.feeTiers : [],
         map_embed: item.rawMapEmbed || item.mapEmbed || '',
         latitude: (item.latitude !== undefined && item.latitude !== null && item.latitude !== '' && !isNaN(Number(item.latitude))) ? Number(item.latitude) : null,
         longitude: (item.longitude !== undefined && item.longitude !== null && item.longitude !== '' && !isNaN(Number(item.longitude))) ? Number(item.longitude) : null,
@@ -571,8 +615,9 @@
         let attempts = 0;
         while (error && error.message && attempts < 3) {
           const msg = error.message.toLowerCase();
-          if (msg.includes('is_featured')) {
-            delete fallbackPayload.is_featured;
+          if (msg.includes('is_featured') || msg.includes('fee_tiers')) {
+            if (msg.includes('is_featured')) delete fallbackPayload.is_featured;
+            if (msg.includes('fee_tiers')) delete fallbackPayload.fee_tiers;
             const retry = await supabaseClient.from('catalog').upsert([fallbackPayload], { onConflict: 'id' });
             error = retry.error;
             attempts++;
