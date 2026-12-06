@@ -393,30 +393,88 @@ function renderCapacityItineraryTracker() {
       layer.clearLayers();
       resolvedStops.forEach((stop, idx) => {
         const [lat, lng] = coords[idx];
-        const icon = window.L.divIcon({
-          className: 'itinerary-leaflet-pin',
-          html: `<div style="width:28px;height:28px;border-radius:50%;background:#0f766e;color:#ffffff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">${idx + 1}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+        const stopImg = (stop.image && !String(stop.image).includes('images.unsplash.com/photo-'))
+          ? stop.image
+          : '../assets/no-image.svg';
+        const photoPinIcon = window.L.divIcon({
+          className: 'itinerary-photo-pin',
+          html: `<div style="position:relative;width:44px;height:52px;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:42px;height:42px;border-radius:50%;border:3px solid #0f766e;background:#ffffff;overflow:hidden;box-shadow:0 4px 12px rgba(16,42,67,0.38);">
+              <img src="${stopImg}" alt="${stop.title || 'Stop'}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width:100%;height:100%;object-fit:cover;display:block;">
+            </div>
+            <div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #0f766e;margin-top:-2px;"></div>
+          </div>`,
+          iconSize: [44, 52],
+          iconAnchor: [22, 52],
+          popupAnchor: [0, -50]
         });
-        window.L.marker([lat, lng], { icon })
-          .bindPopup(`<strong>${idx + 1}. ${stop.title || 'Stop'}</strong><br><span style="font-size:12px;color:#475569;">${stop.location || 'Metro Manila'}</span>`)
+        window.L.marker([lat, lng], { icon: photoPinIcon })
+          .bindPopup(`<div style="display:flex;align-items:center;gap:8px;min-width:160px;">
+            <img src="${stopImg}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width:44px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;">
+            <div><strong>${idx + 1}. ${stop.title || 'Stop'}</strong><br><span style="font-size:12px;color:#475569;">${stop.location || 'Metro Manila'}</span></div>
+          </div>`)
           .addTo(layer);
       });
 
       if (coords.length >= 1) {
         const routePoints = window._userGpsCoords ? [window._userGpsCoords, ...coords] : [...coords];
         if (window._userGpsCoords) {
-          window.L.marker(window._userGpsCoords).bindPopup('<strong>Your Current Location</strong>').addTo(layer);
+          // Compute default bearing toward Stop 1 if compass heading isn't available yet
+          let headingDeg = typeof window._userHeadingDeg === 'number' ? window._userHeadingDeg : 0;
+          if (typeof window._userHeadingDeg !== 'number' && coords[0]) {
+            const [lat1, lng1] = window._userGpsCoords;
+            const [lat2, lng2] = coords[0];
+            const rad = Math.PI / 180;
+            const y = Math.sin((lng2 - lng1) * rad) * Math.cos(lat2 * rad);
+            const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lng2 - lng1) * rad);
+            headingDeg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+          }
+          const userHeadingIcon = window.L.divIcon({
+            className: 'itinerary-user-heading-pin',
+            html: `<div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
+              <div class="itinerary-user-cone" style="position:absolute;inset:0;transform:rotate(${Math.round(headingDeg)}deg);transition:transform 0.2s linear;pointer-events:none;">
+                <svg viewBox="0 0 44 44" width="44" height="44" style="display:block;">
+                  <defs>
+                    <radialGradient id="gpsConeGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <path d="M22 22 L10 3 A22 22 0 0 1 34 3 Z" fill="url(#gpsConeGrad)"/>
+                </svg>
+              </div>
+              <div style="width:15px;height:15px;border-radius:50%;background:#2563eb;border:3px solid #ffffff;box-shadow:0 2px 6px rgba(37,99,235,0.55);position:relative;z-index:2;"></div>
+            </div>`,
+            iconSize: [44, 44],
+            iconAnchor: [22, 22]
+          });
+          window.L.marker(window._userGpsCoords, { icon: userHeadingIcon }).bindPopup('<strong>Your Current Location</strong>').addTo(layer);
+
+          if (!window._userCompassBound && typeof window.addEventListener === 'function') {
+            window._userCompassBound = true;
+            window.addEventListener('deviceorientation', (ev) => {
+              const deg = typeof ev.webkitCompassHeading === 'number'
+                ? ev.webkitCompassHeading
+                : (typeof ev.alpha === 'number' ? (360 - ev.alpha) % 360 : null);
+              if (deg !== null && Number.isFinite(deg)) {
+                window._userHeadingDeg = deg;
+                const cone = document.querySelector('.itinerary-user-cone');
+                if (cone) cone.style.transform = `rotate(${Math.round(deg)}deg)`;
+              }
+            });
+          }
         } else if (navigator.geolocation && !window._userGpsRequested) {
           window._userGpsRequested = true;
           navigator.geolocation.getCurrentPosition(
             pos => {
               window._userGpsCoords = [pos.coords.latitude, pos.coords.longitude];
+              if (typeof pos.coords.heading === 'number' && !isNaN(pos.coords.heading)) {
+                window._userHeadingDeg = pos.coords.heading;
+              }
               renderCapacityItineraryTracker();
             },
             () => {},
-            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 300000 }
           );
         }
 
