@@ -124,7 +124,7 @@ function renderEmbeddedEventsCalendar() {
               <img src="${img}" alt="${item.title}" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
                 <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'} &bull; ${item.operatingHours || 'Open Daily'}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'}</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -136,7 +136,17 @@ function renderEmbeddedEventsCalendar() {
         `;
         }).join('');
       }
-      window.renderCapacityItineraryTracker = renderCapacityItineraryTracker;
+      window.resetItineraryMapView = function () {
+  const map = window._itineraryLeafletMap;
+  if (!map) return;
+  if (window._itineraryDefaultBounds && typeof window._itineraryDefaultBounds.isValid === 'function' && window._itineraryDefaultBounds.isValid()) {
+    map.fitBounds(window._itineraryDefaultBounds, { padding: [36, 36], animate: true });
+  } else if (Array.isArray(window._itineraryDefaultCenter)) {
+    map.setView(window._itineraryDefaultCenter, 15, { animate: true });
+  }
+};
+
+window.renderCapacityItineraryTracker = renderCapacityItineraryTracker;
       renderCapacityItineraryTracker();
       renderEmbeddedEventsCalendar();
     });
@@ -391,27 +401,40 @@ function renderCapacityItineraryTracker() {
     Promise.all(resolvedStops.map((stop, idx) => resolveStopCoord(stop, idx))).then(coords => {
       if (window._itineraryMapRenderId !== renderId) return;
       layer.clearLayers();
+      // Active next destination = first unvisited stop (defaults to 0 if none visited)
+      const firstUnvisitedIdx = resolvedStops.findIndex(s => !visitedIds.includes(s.id));
+      const activeStopIdx = firstUnvisitedIdx;
+
       resolvedStops.forEach((stop, idx) => {
         const [lat, lng] = coords[idx];
         const stopImg = (stop.image && !String(stop.image).includes('images.unsplash.com/photo-'))
           ? stop.image
           : '../assets/no-image.svg';
+        const isVisited = visitedIds.includes(stop.id);
+        const isPrimaryFocus = idx === (activeStopIdx >= 0 ? activeStopIdx : 0);
+        const circleSize = isPrimaryFocus ? 54 : 38;
+        const totalW = circleSize + 4;
+        const totalH = circleSize + 12;
+        const borderColor = isVisited ? '#10b981' : (isPrimaryFocus ? '#0f766e' : '#64748b');
+        const shadow = isPrimaryFocus
+          ? '0 6px 18px rgba(15,118,110,0.5)'
+          : '0 3px 9px rgba(16,42,67,0.3)';
         const photoPinIcon = window.L.divIcon({
           className: 'itinerary-photo-pin',
-          html: `<div style="position:relative;width:44px;height:52px;display:flex;flex-direction:column;align-items:center;">
-            <div style="width:42px;height:42px;border-radius:50%;border:3px solid #0f766e;background:#ffffff;overflow:hidden;box-shadow:0 4px 12px rgba(16,42,67,0.38);">
-              <img src="${stopImg}" alt="${stop.title || 'Stop'}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width:100%;height:100%;object-fit:cover;display:block;">
+          html: `<div style="position:relative;width:${totalW}px;height:${totalH}px;display:flex;flex-direction:column;align-items:center;">
+            <div style="width:${circleSize}px;height:${circleSize}px;border-radius:50%;border:3px solid ${borderColor};background:#ffffff;overflow:hidden;box-shadow:${shadow};">
+              <img src="${stopImg}" alt="${stop.title || 'Stop'}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width:100%;height:100%;object-fit:cover;display:block;opacity:${isVisited ? '0.75' : '1'};">
             </div>
-            <div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #0f766e;margin-top:-2px;"></div>
+            <div style="width:0;height:0;border-left:${isPrimaryFocus ? 8 : 6}px solid transparent;border-right:${isPrimaryFocus ? 8 : 6}px solid transparent;border-top:${isPrimaryFocus ? 11 : 9}px solid ${borderColor};margin-top:-2px;"></div>
           </div>`,
-          iconSize: [44, 52],
-          iconAnchor: [22, 52],
-          popupAnchor: [0, -50]
+          iconSize: [totalW, totalH],
+          iconAnchor: [totalW / 2, totalH],
+          popupAnchor: [0, -(totalH - 2)]
         });
-        window.L.marker([lat, lng], { icon: photoPinIcon })
+        window.L.marker([lat, lng], { icon: photoPinIcon, zIndexOffset: isPrimaryFocus ? 500 : 100 })
           .bindPopup(`<div style="display:flex;align-items:center;gap:8px;min-width:160px;">
             <img src="${stopImg}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width:44px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;">
-            <div><strong>${idx + 1}. ${stop.title || 'Stop'}</strong><br><span style="font-size:12px;color:#475569;">${stop.location || 'Metro Manila'}</span></div>
+            <div><strong>${stop.title || 'Stop'}</strong><br><span style="font-size:12px;color:#475569;">${stop.location || 'Metro Manila'}</span></div>
           </div>`)
           .addTo(layer);
       });
@@ -480,34 +503,59 @@ function renderCapacityItineraryTracker() {
 
         const mapHeaderLabel = mapWrap.querySelector('span');
         if (routePoints.length > 1) {
-          const osrmCoordStr = routePoints.map(([lat, lng]) => `${lng},${lat}`).join(';');
-          const drawFallback = () => {
-            window.L.polyline(routePoints, { color: '#0f766e', weight: 4, opacity: 0.85, dashArray: '8, 8' }).addTo(layer);
-            map.fitBounds(window.L.latLngBounds(routePoints), { padding: [36, 36] });
-          };
+          const hasGpsOrigin = Boolean(window._userGpsCoords);
+          const legs = [];
+          for (let i = 0; i < routePoints.length - 1; i++) {
+            const destStopIdx = hasGpsOrigin ? i : (i + 1);
+            const isActiveLeg = activeStopIdx >= 0 && destStopIdx === activeStopIdx;
+            const isCompletedLeg = destStopIdx >= 0 && destStopIdx < resolvedStops.length && visitedIds.includes(resolvedStops[destStopIdx].id);
+            legs.push({ from: routePoints[i], to: routePoints[i + 1], isActiveLeg, isCompletedLeg });
+          }
 
-          fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoordStr}?overview=full&geometries=geojson`)
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-              if (window._itineraryMapRenderId !== renderId) return;
-              if (!data || !data.routes || !data.routes[0] || !data.routes[0].geometry) {
-                drawFallback();
-                return;
+          Promise.all(legs.map(leg => {
+            const osrmPair = `${leg.from[1]},${leg.from[0]};${leg.to[1]},${leg.to[0]}`;
+            return fetch(`https://router.project-osrm.org/route/v1/driving/${osrmPair}?overview=full&geometries=geojson`)
+              .then(r => r.ok ? r.json() : null)
+              .then(data => ({ leg, route: data && data.routes && data.routes[0] ? data.routes[0] : null }))
+              .catch(() => ({ leg, route: null }));
+          })).then(results => {
+            if (window._itineraryMapRenderId !== renderId) return;
+            let totalDist = 0;
+            let totalDur = 0;
+            const allBounds = window.L.latLngBounds(routePoints);
+
+            // Draw grey/completed legs first, then active colored leg on top
+            const ordered = [...results.filter(r => !r.leg.isActiveLeg), ...results.filter(r => r.leg.isActiveLeg)];
+            ordered.forEach(({ leg, route }) => {
+              const style = leg.isActiveLeg
+                ? { color: '#0f766e', weight: 5.5, opacity: 0.95 }
+                : (leg.isCompletedLeg
+                  ? { color: '#10b981', weight: 4, opacity: 0.6 }
+                  : { color: '#94a3b8', weight: 4, opacity: 0.72, dashArray: '7, 7' });
+
+              if (route && route.geometry) {
+                totalDist += route.distance || 0;
+                totalDur += route.duration || 0;
+                const rl = window.L.geoJSON(route.geometry, { style }).addTo(layer);
+                allBounds.extend(rl.getBounds());
+              } else {
+                window.L.polyline([leg.from, leg.to], style).addTo(layer);
               }
-              const route = data.routes[0];
-              const routeLayer = window.L.geoJSON(route.geometry, {
-                style: { color: '#0f766e', weight: 5, opacity: 0.9 }
-              }).addTo(layer);
-              const km = (route.distance / 1000).toFixed(1);
-              const mins = Math.max(1, Math.round(route.duration / 60));
-              if (mapHeaderLabel) {
-                mapHeaderLabel.textContent = `Route Map Preview • ${km} km (~${mins} min drive)`;
-              }
-              map.fitBounds(routeLayer.getBounds(), { padding: [36, 36] });
-            })
-            .catch(() => drawFallback());
+            });
+
+            if (mapHeaderLabel && totalDist > 0) {
+              const km = (totalDist / 1000).toFixed(1);
+              const mins = Math.max(1, Math.round(totalDur / 60));
+              mapHeaderLabel.textContent = `Route Map Preview • ${km} km (~${mins} min drive)`;
+            }
+            window._itineraryDefaultBounds = allBounds;
+            window._itineraryDefaultCenter = null;
+            map.fitBounds(allBounds, { padding: [36, 36] });
+          });
         } else {
           if (mapHeaderLabel) mapHeaderLabel.textContent = 'Route Map Preview';
+          window._itineraryDefaultBounds = null;
+          window._itineraryDefaultCenter = coords[0];
           map.setView(coords[0], 15);
         }
       }
@@ -532,11 +580,10 @@ function renderCapacityItineraryTracker() {
             <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 200px;">
               <i class="bi bi-grip-vertical" title="Drag to reorder" style="color: var(--text-muted); font-size: 1.1rem; flex-shrink: 0; cursor: grab;" aria-hidden="true"></i>
               <input type="checkbox" ${isVisited ? 'checked' : ''} onchange="TourismHubStore.toggleItineraryVisited('${item.id}'); renderCapacityItineraryTracker();" title="Mark as visited" style="width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
-              <span style="width: 26px; height: 26px; border-radius: 50%; background: ${isVisited ? '#10b981' : 'var(--primary, #0f766e)'}; color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${isVisited ? '✓' : idx + 1}</span>
               <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
               <div>
                 <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'} &bull; ${item.operatingHours || 'Open Daily'}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'}</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.35rem;">
@@ -548,6 +595,16 @@ function renderCapacityItineraryTracker() {
         `;
   }).join('');
 }
+window.resetItineraryMapView = function () {
+  const map = window._itineraryLeafletMap;
+  if (!map) return;
+  if (window._itineraryDefaultBounds && typeof window._itineraryDefaultBounds.isValid === 'function' && window._itineraryDefaultBounds.isValid()) {
+    map.fitBounds(window._itineraryDefaultBounds, { padding: [36, 36], animate: true });
+  } else if (Array.isArray(window._itineraryDefaultCenter)) {
+    map.setView(window._itineraryDefaultCenter, 15, { animate: true });
+  }
+};
+
 window.renderCapacityItineraryTracker = renderCapacityItineraryTracker;
 
 window.addEventListener('supabaseSyncComplete', () => {

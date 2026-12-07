@@ -4155,3 +4155,15 @@ body:has(.itinerary-bottom-nav) .site-footer {
     height: 420px !important;
   }
 }
+
+/* Hide Top Page Title Headings Across All Portal Pages */
+.portal-page-heading,
+.portal-title-group {
+  display: none !important;
+}
+
+.portal-section-header {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
