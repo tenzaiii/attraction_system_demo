@@ -1738,6 +1738,11 @@ window.appUrl = function (target) {
           }
           if (remoteProfile && activeUser) {
             const userKey = activeUser.email || activeUser.id;
+            if (remoteProfile.digital_id && activeUser.digitalId !== remoteProfile.digital_id) {
+              activeUser.digitalId = remoteProfile.digital_id;
+              if (this.getAdminAuth()) setItem(KEYS.ADMIN_AUTH, activeUser);
+              else if (this.getClientAuth()) setItem(KEYS.CLIENT_AUTH, activeUser);
+            }
             if (Array.isArray(remoteProfile.favorites)) {
               const allFavs = getItem(KEYS.FAVORITES) || {};
               allFavs[userKey] = remoteProfile.favorites;

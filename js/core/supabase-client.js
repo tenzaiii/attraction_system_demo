@@ -141,6 +141,7 @@
           favorites: Array.isArray(profile.favorites) ? profile.favorites : undefined,
           itinerary: Array.isArray(profile.itinerary) ? profile.itinerary : undefined,
           itineraryVisited: Array.isArray(profile.itinerary_visited) ? profile.itinerary_visited : undefined,
+          digitalId: profile.digital_id || '',
           avatar: rawAvatar,
           authenticatedAt: new Date().toISOString()
         };
@@ -233,6 +234,7 @@
         if (Array.isArray(lists.favorites)) payload.favorites = lists.favorites;
         if (Array.isArray(lists.itinerary)) payload.itinerary = lists.itinerary;
         if (Array.isArray(lists.itineraryVisited)) payload.itinerary_visited = lists.itineraryVisited;
+        if (typeof lists.digitalId === 'string' && lists.digitalId.trim()) payload.digital_id = lists.digitalId.trim();
         if (Object.keys(payload).length === 0) return { success: true };
 
         const isObj = typeof userIdentifier === 'object' && userIdentifier !== null;

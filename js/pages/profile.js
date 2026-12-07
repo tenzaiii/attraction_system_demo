@@ -431,8 +431,20 @@
 
       const digitalIdEl = document.getElementById('accDigitalId');
       if (digitalIdEl) {
-        const rawId = String(user.id || user.email || 'TOURIST').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-        digitalIdEl.textContent = `TH-${rawId.slice(0, 8).padEnd(8, '0')}`;
+        digitalIdEl.textContent = user.digitalId || user.digital_id || '—';
+        if (user.email && window.TourismHubSupabase && typeof TourismHubSupabase.getProfileByEmail === 'function' && TourismHubSupabase.isReady()) {
+          TourismHubSupabase.getProfileByEmail(user.email).then(remote => {
+            if (remote && remote.digital_id) {
+              digitalIdEl.textContent = remote.digital_id;
+              user.digitalId = remote.digital_id;
+              user.digital_id = remote.digital_id;
+              if (window.TourismHubStore) {
+                if (TourismHubStore.getAdminAuth()) TourismHubStore.setAdminAuth(user);
+                else if (TourismHubStore.getClientAuth()) TourismHubStore.setClientAuth(user);
+              }
+            }
+          }).catch(() => {});
+        }
       }
 
       const travelStyleEl = document.getElementById('accTravelStyle');

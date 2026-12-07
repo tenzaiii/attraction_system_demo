@@ -4871,3 +4871,31 @@ html[data-auth="admin"] .admin-only-feature {
     padding-bottom: 6.25rem !important;
   }
 }
+
+/* Pre-Paint Signed-In State: Show Profile Circle Immediately, Never Flash "Sign In" or Disappear */
+html[data-signed-in="true"] #navSignInLink {
+  display: none !important;
+}
+
+html[data-signed-in="true"] #userProfileBtn,
+html[data-signed-in="true"] .portal-user-profile,
+html[data-signed-in="true"] #profileDropdownWrapper {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 38px;
+  min-height: 38px;
+}
+
+html[data-signed-in="true"] #userNavAvatar,
+html[data-signed-in="true"] .portal-user-profile .portal-avatar-img {
+  display: block !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  background-color: #0f766e !important;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
