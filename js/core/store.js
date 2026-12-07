@@ -319,6 +319,17 @@ window.appUrl = function (target) {
   // Default Seed Admin & Operator Accounts
   const DEFAULT_ADMIN_USERS = [
     {
+      id: 'admin-dev-001',
+      name: 'Dev Admin',
+      email: 'devadmin@testmail.com',
+      password: 'admin123',
+      role: 'System Administrator',
+      roleKey: 'admin',
+      department: 'AttractionEase Operations',
+      badge: 'Admin',
+      avatar: ''
+    },
+    {
       id: 'admin-001',
       name: 'Juan Miguel Repas',
       email: 'admin@tourismhub.gov.ph',
