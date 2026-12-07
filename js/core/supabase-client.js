@@ -767,6 +767,112 @@
       }
     },
 
+    // =========================================================================
+    // DEDICATED EVENTS TABLE (public.events)
+    // =========================================================================
+    mapEventFromDb(row) {
+      if (!row) return null;
+      const images = Array.isArray(row.images) && row.images.length > 0
+        ? row.images
+        : (row.image ? [row.image] : []);
+      return {
+        id: row.id,
+        title: row.title || 'Untitled Event',
+        type: 'event',
+        parentAttractionId: row.parent_attraction_id || '',
+        attractionTitle: row.attraction_title || row.category || 'Featured Venue',
+        category: row.category || row.attraction_title || 'Event',
+        badge: row.parent_attraction_id || '',
+        location: row.location || 'Manila',
+        eventDate: row.event_date || '',
+        priceLabel: row.event_date || '',
+        operatingHours: row.operating_hours || 'TBA',
+        admission: row.admission || 'Free',
+        price: Number(row.price) || 0,
+        feeTiers: Array.isArray(row.fee_tiers) ? row.fee_tiers : [],
+        capacityPerSlot: Number(row.capacity_per_slot) || 100,
+        status: row.status || 'active',
+        description: row.description || '',
+        image: row.image || images[0] || '',
+        images,
+        created_at: row.created_at,
+        updated_at: row.updated_at
+      };
+    },
+
+    mapEventToDb(ev) {
+      const images = Array.isArray(ev.images) && ev.images.length > 0
+        ? ev.images
+        : (ev.image ? [ev.image] : []);
+      return {
+        id: ev.id,
+        title: ev.title || 'Untitled Event',
+        parent_attraction_id: ev.parentAttractionId || ev.badge || '',
+        attraction_title: ev.attractionTitle || ev.category || '',
+        category: ev.category || ev.attractionTitle || 'Event',
+        location: ev.location || 'Manila',
+        event_date: ev.eventDate || ev.priceLabel || '',
+        operating_hours: ev.operatingHours || 'TBA',
+        admission: ev.admission || 'Free',
+        price: Number(ev.price) || 0,
+        fee_tiers: Array.isArray(ev.feeTiers) ? ev.feeTiers : [],
+        capacity_per_slot: Number(ev.capacityPerSlot) || 100,
+        status: ev.status || 'active',
+        description: ev.description || '',
+        image: ev.image || images[0] || '',
+        images,
+        updated_at: new Date().toISOString()
+      };
+    },
+
+    async fetchEvents() {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from('events')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) return null;
+        return Array.isArray(data) ? data.map(r => this.mapEventFromDb(r)) : [];
+      } catch (_) {
+        return null;
+      }
+    },
+
+    async upsertEvent(ev) {
+      if (!supabaseClient || !ev) return null;
+      try {
+        const payload = this.mapEventToDb(ev);
+        const { error } = await supabaseClient
+          .from('events')
+          .upsert([payload], { onConflict: 'id' });
+        if (error) {
+          const msg = String(error.message || '').toLowerCase();
+          if (msg.includes('relation') || msg.includes('events')) {
+            return this.upsertCatalogItem(ev);
+          }
+          throw error;
+        }
+        return { success: true };
+      } catch (err) {
+        console.warn('⚠️ [Supabase] upsertEvent failed:', err.message);
+        return null;
+      }
+    },
+
+    async deleteEvent(id) {
+      if (!supabaseClient || !id) return { success: false };
+      try {
+        const { error } = await supabaseClient.from('events').delete().eq('id', id);
+        if (error) {
+          return this.deleteCatalogItem(id);
+        }
+        return { success: true };
+      } catch (_) {
+        return { success: false };
+      }
+    },
+
     /**
      * Fetch a single attraction item from Supabase `catalog`
      */

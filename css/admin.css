@@ -3173,3 +3173,26 @@ textarea.form-control {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* High-visibility native calendar icon for date inputs */
+input[type="date"].form-control::-webkit-calendar-picker-indicator {
+  opacity: 0.92;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+  filter: invert(22%) sepia(38%) saturate(900%) hue-rotate(138deg) brightness(88%) contrast(95%);
+}
+
+input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background: rgba(15, 118, 110, 0.12);
+}
+
+[data-theme="dark"] input[type="date"].form-control::-webkit-calendar-picker-indicator {
+  filter: invert(82%) sepia(24%) saturate(520%) hue-rotate(128deg) brightness(102%) contrast(95%);
+}
+
+input[type="date"].form-control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

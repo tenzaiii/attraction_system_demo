@@ -148,70 +148,49 @@
   <!-- ==========================================================================
        Site Header & Modern Navigation
        ========================================================================== -->
-  <header class="site-header" id="siteHeader">
-    <div class="container nav-container">
+  <header class="portal-topbar" id="siteHeader">
+    <div class="portal-topbar-left">
+      <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Open Sidebar Navigation" title="Open Navigation Menu">
+        <i class="bi bi-list" style="font-size:22px" aria-hidden="true"></i>
+      </button>
 
-      <div style="display: flex; align-items: center;">
-        <!-- Collapsible Sidebar Hamburger Toggle Button -->
-        <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Open Sidebar Navigation"
-          title="Open Navigation Menu">
-          <i class="bi bi-list" style="font-size:22px" aria-hidden="true"></i>
-        </button>
+      <a href="index.html" class="brand-logo" aria-label="AttractionEase Home" style="text-decoration: none;">
+        <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%">
+        <span>AttractionEase</span>
+      </a>
+    </div>
 
-        <!-- Brand Logo (Matching Screenshot) -->
-        <a href="index.html" class="brand-logo" aria-label="AttractionEase Home">
-          <img src="assets/logo.png" alt="AttractionEase Logo" class="brand-icon-svg" style="object-fit: contain; border-radius: 50%">
-          <span>AttractionEase</span>
-        </a>
-      </div>
+    <div class="portal-topbar-right">
+      <!-- Admin Dashboard Quick Button (Admin Only) -->
+      <a href="pages/admin/admin.html" class="nav-admin-dashboard-btn admin-only-feature" style="display: none;" title="Admin Operator Dashboard">
+        <i class="bi bi-grid-1x2" style="font-size:15px" aria-hidden="true"></i>
+      </a>
 
-      <!-- Desktop Navigation Links -->
-      <nav aria-label="Primary Navigation">
-        <ul class="nav-menu">
-          <li><a href="#hero" class="nav-link active">Home</a></li>
-          <li><a href="#featuredEvents" class="nav-link">Events</a></li>
-          <li><a href="#featuredAttractions" class="nav-link">Attractions</a></li>
-          <li><a href="#features" class="nav-link">Services</a></li>
-          <li><a href="#faq" class="nav-link">FAQ</a></li>
-        </ul>
-      </nav>
+      <!-- Dark / Light Mode Toggle Button -->
+      <button class="portal-notif-btn topbar-theme-toggle-btn" id="globalDarkModeBtn" onclick="toggleGlobalTheme()" aria-label="Toggle Theme" title="Toggle Theme">
+        <i class="bi bi-sun theme-btn-sun" style="font-size:18px;display:none" aria-hidden="true"></i>
+        <i class="bi bi-moon theme-btn-moon" style="font-size:18px" aria-hidden="true"></i>
+      </button>
 
-      <!-- Nav Action Buttons & Profile (Matching Screenshot) -->
-      <div class="nav-actions">
+      <!-- Notification Bell with Badge -->
+      <a href="pages/notifications.html" class="portal-notif-btn" aria-label="Notifications" title="Notifications">
+        <i class="bi bi-bell" style="font-size:18px" aria-hidden="true"></i>
+        <span class="sidebar-item-badge-dot" style="position: absolute; top: 8px; right: 8px;"></span>
+      </a>
 
-        <!-- Admin Dashboard Quick Button (Admin Only) -->
-        <a href="pages/admin/admin.html" class="nav-admin-dashboard-btn admin-only-feature" style="display: none;" title="Admin Operator Dashboard">
-          <i class="bi bi-grid-1x2" style="font-size:15px" aria-hidden="true"></i>
-        </a>
-
-        <!-- Dark / Light Mode Toggle Button -->
-        <button class="nav-icon-btn topbar-theme-toggle-btn" id="globalDarkModeBtn" onclick="toggleGlobalTheme()" aria-label="Toggle Theme" title="Toggle Theme">
-          <i class="bi bi-sun theme-btn-sun" style="font-size:20px;display:none" aria-hidden="true"></i>
-          <i class="bi bi-moon theme-btn-moon" style="font-size:20px" aria-hidden="true"></i>
-        </button>
-
-        <!-- Notification Bell with Badge -->
-        <button type="button" class="nav-icon-btn" aria-label="Notifications" title="Notifications">
-          <i class="bi bi-bell" style="font-size:20px" aria-hidden="true"></i>
-          <span class="badge-count">0</span>
-        </button>
-
-        <div class="user-profile-wrapper">
-          <div class="portal-user-profile" id="userProfileBtn" title="Account & Profile Menu" style="display: none; cursor: pointer;">
-            <img id="userNavAvatar"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%230f766e'/%3E%3C/svg%3E"
-              alt="Tourist Profile" class="portal-avatar-img">
-          </div>
+      <div class="user-profile-wrapper">
+        <div class="portal-user-profile" id="userProfileBtn" title="Account & Profile Menu" style="display: none; cursor: pointer;">
+          <img id="userNavAvatar"
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%230f766e'/%3E%3C/svg%3E"
+            alt="Tourist Profile" class="portal-avatar-img" style="background: var(--bg-subtle);">
         </div>
-
-        <!-- Tourist Login Link (Hidden when signed in) -->
-        <a href="pages/auth/login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0f766e; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0f766e; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
-          <i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i>
-          <span>Sign In</span>
-        </a>
-
       </div>
 
+      <!-- Tourist Login Link (Hidden when signed in) -->
+      <a href="pages/auth/login.html" class="auth-signin-link" id="navSignInLink" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; color: #0f766e; text-decoration: none; padding: 0.42rem 0.85rem; border: 1.5px solid #0f766e; border-radius: 9999px; transition: all 0.2s;" title="Tourist Portal Sign In & Registration">
+        <i class="bi bi-box-arrow-in-right" style="font-size:15px" aria-hidden="true"></i>
+        <span>Sign In</span>
+      </a>
     </div>
   </header>
 
@@ -261,13 +240,7 @@
           <i class="bi bi-chevron-right" style="font-size:14px" aria-hidden="true"></i>
         </a>
         <div class="hero-location-controls">
-          <button type="button" class="hero-loc-arrow-btn" onclick="changeHeroLocationSlide(-1)" aria-label="Previous Featured Location">
-            <i class="bi bi-chevron-left" style="font-size:14px" aria-hidden="true"></i>
-          </button>
           <div class="hero-location-dots" id="heroLocationDots" role="tablist" aria-label="Featured Locations Slides"></div>
-          <button type="button" class="hero-loc-arrow-btn" onclick="changeHeroLocationSlide(1)" aria-label="Next Featured Location">
-            <i class="bi bi-chevron-right" style="font-size:14px" aria-hidden="true"></i>
-          </button>
         </div>
       </div>
     </section>

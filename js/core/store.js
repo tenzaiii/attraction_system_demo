@@ -778,7 +778,9 @@ window.appUrl = function (target) {
       events.unshift(normalized);
       this.saveEvents(events);
 
-      if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertCatalogItem === 'function' && TourismHubSupabase.isReady()) {
+      if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertEvent === 'function' && TourismHubSupabase.isReady()) {
+        TourismHubSupabase.upsertEvent(normalized).catch(err => console.warn('[Store] Supabase addEvent sync error:', err));
+      } else if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertCatalogItem === 'function' && TourismHubSupabase.isReady()) {
         TourismHubSupabase.upsertCatalogItem(normalized).catch(err => console.warn('[Store] Supabase addEvent sync error:', err));
       }
       return events;
@@ -791,7 +793,9 @@ window.appUrl = function (target) {
         events[idx] = merged;
         this.saveEvents(events);
 
-        if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertCatalogItem === 'function' && TourismHubSupabase.isReady()) {
+        if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertEvent === 'function' && TourismHubSupabase.isReady()) {
+          TourismHubSupabase.upsertEvent(merged).catch(err => console.warn('[Store] Supabase updateEvent sync error:', err));
+        } else if (window.TourismHubSupabase && typeof TourismHubSupabase.upsertCatalogItem === 'function' && TourismHubSupabase.isReady()) {
           TourismHubSupabase.upsertCatalogItem(merged).catch(err => console.warn('[Store] Supabase updateEvent sync error:', err));
         }
       }
@@ -802,7 +806,9 @@ window.appUrl = function (target) {
       events = events.filter(e => e.id !== id);
       this.saveEvents(events);
 
-      if (window.TourismHubSupabase && typeof TourismHubSupabase.deleteCatalogItem === 'function' && TourismHubSupabase.isReady()) {
+      if (window.TourismHubSupabase && typeof TourismHubSupabase.deleteEvent === 'function' && TourismHubSupabase.isReady()) {
+        TourismHubSupabase.deleteEvent(id).catch(err => console.warn('[Store] Supabase deleteEvent sync error:', err));
+      } else if (window.TourismHubSupabase && typeof TourismHubSupabase.deleteCatalogItem === 'function' && TourismHubSupabase.isReady()) {
         TourismHubSupabase.deleteCatalogItem(id).catch(err => console.warn('[Store] Supabase deleteEvent sync error:', err));
       }
       return events;
@@ -1711,8 +1717,9 @@ window.appUrl = function (target) {
           const isAdminPage = /\/pages\/admin\//i.test(window.location.pathname || '');
           const shouldFetchPasses = Boolean(activeUser) || isAdminPage;
 
-          const [remoteCatalog, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
+          const [remoteCatalog, remoteEvents, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
             TourismHubSupabase.fetchCatalog(),
+            typeof TourismHubSupabase.fetchEvents === 'function' ? TourismHubSupabase.fetchEvents() : Promise.resolve(null),
             TourismHubSupabase.fetchAnnouncements(),
             shouldFetchPasses ? TourismHubSupabase.fetchPasses() : Promise.resolve(null),
             typeof TourismHubSupabase.fetchCapacitySlots === 'function' ? TourismHubSupabase.fetchCapacitySlots() : Promise.resolve(null),
@@ -1723,6 +1730,10 @@ window.appUrl = function (target) {
 
           if (Array.isArray(remoteCatalog)) {
             syncCatalogAndEventsFromRemote(remoteCatalog);
+          }
+          if (Array.isArray(remoteEvents)) {
+            const normalizedRemoteEvents = remoteEvents.map(normalizeEventItem);
+            setItem(KEYS.EVENTS, normalizedRemoteEvents);
           }
           if (Array.isArray(remoteAnnouncements) && remoteAnnouncements.length > 0) {
             setItem(KEYS.ANNOUNCEMENTS, remoteAnnouncements);

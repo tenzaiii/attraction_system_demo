@@ -269,8 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
     attractionsGrid.innerHTML = `
       <div class="swiper attractions-swiper">
         <div class="swiper-wrapper">${cardsHtml}</div>
-        <div class="swiper-button-prev" aria-label="Previous Attractions"></div>
-        <div class="swiper-button-next" aria-label="Next Attractions"></div>
         <div class="swiper-scrollbar"></div>
       </div>
     `;
@@ -283,10 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
         spaceBetween: 20,
         grabCursor: true,
         freeMode: true,
-        navigation: {
-          nextEl: '#attractionsGrid .swiper-button-next',
-          prevEl: '#attractionsGrid .swiper-button-prev'
-        },
         scrollbar: {
           el: '#attractionsGrid .swiper-scrollbar',
           draggable: true
@@ -446,10 +440,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3 class="event-banner-title">${esc(ev.title)}</h3>
             <p class="event-banner-desc">${esc(ev.description || 'Experience this special upcoming cultural and tourism event.')}</p>
             <div class="event-banner-actions">
-              <button type="button" class="btn-event-banner-book" onclick="openBookingModal('${escAttr(ev.id)}')">
-                <i class="bi bi-calendar-event" style="font-size:16px" aria-hidden="true"></i>
-                <span>Book Pass</span>
-              </button>
               <a href="${detailsHref}" class="btn-event-banner-details">View Details</a>
             </div>
           </div>
@@ -459,8 +449,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     const navControlsHtml = filteredEvents.length > 1 ? `
-      <div class="swiper-button-prev" aria-label="Previous Featured Event"></div>
-      <div class="swiper-button-next" aria-label="Next Featured Event"></div>
       <div class="swiper-pagination"></div>
     ` : '';
 
@@ -483,8 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
         grabCursor: true,
         loop: filteredEvents.length > 1,
         autoplay: filteredEvents.length > 1 ? { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true } : false,
-        pagination: { el: '#featuredEventsGrid .swiper-pagination', clickable: true },
-        navigation: { nextEl: '#featuredEventsGrid .swiper-button-next', prevEl: '#featuredEventsGrid .swiper-button-prev' }
+        pagination: { el: '#featuredEventsGrid .swiper-pagination', clickable: true }
       });
     }
   }
@@ -1313,12 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderCapacityModal();
       renderMyTickets();
 
-      if (key === 'tourismhub_announcements_v1' || key === 'tourismhub_temp_announcements_v1') {
-        const announcements = TourismHubStore.getAnnouncements();
-        if (announcements.length > 0) {
-          showToast(`Operator Alert: "${announcements[0].title}"`);
-        }
-      } else if (key === 'tourismhub_catalog_v1' || key === 'tourismhub_temp_catalog_v1') {
+      if (key === 'tourismhub_catalog_v1' || key === 'tourismhub_temp_catalog_v1') {
         showToast('Attraction catalog updated by operator.');
       }
     });

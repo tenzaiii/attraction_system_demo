@@ -245,7 +245,6 @@
 
     document.getElementById('evBookModalTitle').textContent = `Book Tickets: ${ev.title || 'Event'}`;
     document.getElementById('evBookPoster').src = banner;
-    document.getElementById('evBookDesc').textContent = ev.description || 'Reserve your verified digital QR pass for this event.';
     document.getElementById('evBookDateText').textContent = formatDate(ev);
     document.getElementById('evBookTimeText').textContent = ev.operatingHours || 'All Day';
     document.getElementById('evBookLocationText').textContent = ev.location || ev.attractionTitle || 'Manila';

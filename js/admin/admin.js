@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (compressedDataUrl) {
       targetSetter([compressedDataUrl]);
       previewFn();
-      showToast('Prepared 1 picture for Supabase Storage.');
+      showToast('Prepared 1 picture for upload.');
     }
     e.target.value = '';
   }
@@ -811,7 +811,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : `https://www.openstreetmap.org/search?query=${encodeURIComponent(rawMapEmbed || `${title}, ${location}, Philippines`)}`;
 
     const targetFolderId = id || title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-    showToast('Saving attraction & uploading photo to Supabase...');
+    showToast('Saving attraction...');
 
     const primaryImg = await resolveAndUploadSinglePhoto(targetFolderId, adminSelectedPhotos);
     const finalImages = [primaryImg];
@@ -886,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
       }
 
-      showToast(`Successfully cataloged "${title}" in Supabase!`);
+      showToast(`Successfully cataloged "${title}"!`);
     }
 
     closeModal('attractionModal');
@@ -943,7 +943,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="catalog-item-card" data-id="${ev.id}">
         <div class="catalog-media-header">
           <img src="${evImg}" alt="${ev.title}" class="catalog-img" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
-          <span class="catalog-status-badge active">event</span>
+          <span class="catalog-status-badge ${ev.status === 'tba' ? 'pending' : 'active'}">${ev.status === 'tba' ? 'TBA' : 'event'}</span>
           <span class="catalog-category-tag">${parentName}</span>
         </div>
         <div class="catalog-card-body">
@@ -960,7 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="catalog-meta-item">
               <i class="bi bi-people" style="font-size:15px" aria-hidden="true"></i>
-              <span>Event Cap: <strong>${ev.capacityPerSlot || 100} attendees</strong></span>
+              <span>Event Cap: <strong>${(ev.status === 'tba' || Number(ev.capacityPerSlot) === 0) ? 'TBA' : `${ev.capacityPerSlot || 100} attendees`}</strong></span>
             </div>
           </div>
           <div class="catalog-card-footer">
@@ -987,6 +987,109 @@ document.addEventListener('DOMContentLoaded', () => {
     return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  function formatTime24To12(time24) {
+    if (!time24 || !/^\d{1,2}:\d{2}$/.test(time24)) return '';
+    const [hRaw, m] = time24.split(':').map(Number);
+    const suffix = hRaw >= 12 ? 'PM' : 'AM';
+    const h12 = hRaw % 12 || 12;
+    return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${suffix}`;
+  }
+
+  function parseOnwardsTimeTo24(str) {
+    const m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)\s+onwards$/i);
+    if (!m) return '';
+    let h = parseInt(m[1], 10);
+    const mins = m[2];
+    const ampm = m[3].toUpperCase();
+    if (ampm === 'PM' && h < 12) h += 12;
+    if (ampm === 'AM' && h === 12) h = 0;
+    return `${String(h).padStart(2, '0')}:${mins}`;
+  }
+
+  window.toggleEventDateTba = function(checkbox) {
+    const isTba = Boolean(checkbox && checkbox.checked);
+    const dateInput = document.getElementById('eventFormDate');
+    const schedSelect = document.getElementById('eventFormSchedule');
+    const capInput = document.getElementById('eventFormCapacity');
+    const capTbaInput = document.getElementById('eventFormCapacityTba');
+    const statusSel = document.getElementById('eventFormStatus');
+    const addFeesBtn = document.getElementById('eventAddFeesBtn');
+    const feeContainer = document.getElementById('eventFeeTiersContainer');
+
+    if (dateInput) {
+      if (isTba) dateInput.value = '';
+      dateInput.disabled = isTba;
+      dateInput.required = !isTba;
+    }
+
+    if (schedSelect) {
+      if (isTba) {
+        schedSelect.value = 'TBA';
+        schedSelect.disabled = true;
+      } else {
+        schedSelect.disabled = false;
+        if (schedSelect.value === 'TBA') schedSelect.value = '09:00 AM - 05:00 PM';
+      }
+      window.toggleEventCustomSchedule(schedSelect);
+    }
+
+    if (capInput && capTbaInput) {
+      if (isTba) {
+        capInput.style.display = 'none';
+        capInput.disabled = true;
+        capInput.required = false;
+        capTbaInput.style.display = 'block';
+      } else {
+        capInput.style.display = 'block';
+        capInput.disabled = false;
+        capInput.required = true;
+        if (!capInput.value || Number(capInput.value) < 10) capInput.value = 100;
+        capTbaInput.style.display = 'none';
+      }
+    }
+
+    if (statusSel) {
+      if (isTba) {
+        statusSel.value = 'tba';
+        statusSel.disabled = true;
+      } else {
+        statusSel.disabled = false;
+        if (statusSel.value === 'tba') statusSel.value = 'active';
+      }
+    }
+
+    if (addFeesBtn) addFeesBtn.disabled = isTba;
+    if (feeContainer) {
+      if (isTba) {
+        feeContainer.innerHTML = '<input type="text" class="form-control" value="TBA" disabled data-tba-fee="true">';
+      } else if (feeContainer.querySelector('[data-tba-fee="true"]')) {
+        feeContainer.innerHTML = '';
+      }
+    }
+  };
+
+  window.toggleEventCustomSchedule = function(selectEl) {
+    const customSchedInput = document.getElementById('eventFormCustomSchedule');
+    const onwardsWrap = document.getElementById('eventFormOnwardsWrap');
+    const onwardsInput = document.getElementById('eventFormOnwardsTime');
+    if (!selectEl) return;
+
+    const isCustom = selectEl.value === 'custom';
+    const isOnwards = selectEl.value === 'onwards';
+
+    if (customSchedInput) {
+      customSchedInput.style.display = isCustom ? 'block' : 'none';
+      customSchedInput.required = isCustom;
+      if (isCustom) customSchedInput.focus();
+    }
+    if (onwardsWrap && onwardsInput) {
+      onwardsWrap.style.display = isOnwards ? 'flex' : 'none';
+      onwardsInput.required = isOnwards;
+      if (isOnwards && !onwardsInput.value) onwardsInput.value = '15:00';
+      if (isOnwards) onwardsInput.focus();
+    }
+  };
+
   window.openAddEventModal = function(preselectedAttractionId = '', preselectedDate = '') {
     if (catalogData.length === 0) {
       showToast('Please catalog an attraction first before adding an event.');
@@ -1003,6 +1106,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (attrSel && preselectedAttractionId && catalogData.some(a => a.id === preselectedAttractionId)) {
       attrSel.value = preselectedAttractionId;
     }
+    const tbaCheckbox = document.getElementById('eventFormDateTba');
+    if (tbaCheckbox) {
+      tbaCheckbox.checked = false;
+      window.toggleEventDateTba(tbaCheckbox);
+    }
     const dateInput = document.getElementById('eventFormDate');
     if (dateInput) {
       const fallbackToday = (window.TourismHubStore && typeof TourismHubStore.formatLocalDateKey === 'function')
@@ -1010,6 +1118,10 @@ document.addEventListener('DOMContentLoaded', () => {
         : '';
       dateInput.value = /^\d{4}-\d{2}-\d{2}$/.test(preselectedDate) ? preselectedDate : (adminSelectedCalDateStr || fallbackToday);
     }
+    const customSchedInput = document.getElementById('eventFormCustomSchedule');
+    if (customSchedInput) customSchedInput.value = '';
+    const onwardsInput = document.getElementById('eventFormOnwardsTime');
+    if (onwardsInput) onwardsInput.value = '';
     const statusSel = document.getElementById('eventFormStatus');
     if (statusSel) statusSel.value = 'active';
     adminEventModal?.classList.add('active');
@@ -1030,37 +1142,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const extractedDate = (window.TourismHubStore && typeof TourismHubStore.extractEventDateKey === 'function')
       ? TourismHubStore.extractEventDateKey(ev)
       : (ev.eventDate || '');
+    const isTbaDate = !extractedDate || String(ev.eventDate || '').trim().toUpperCase() === 'TBA';
+    const tbaCheckbox = document.getElementById('eventFormDateTba');
     const dateInput = document.getElementById('eventFormDate');
-    if (dateInput) {
-      dateInput.value = extractedDate || '';
+    if (tbaCheckbox) {
+      tbaCheckbox.checked = isTbaDate;
+      window.toggleEventDateTba(tbaCheckbox);
     }
-    const rawHours = String(ev.operatingHours || '').replace(/^(?:[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})\s*·\s*/i, '').trim();
-    const schedSelect = document.getElementById('eventFormSchedule');
-    const customSchedInput = document.getElementById('eventFormCustomSchedule');
-    if (schedSelect) {
-      schedSelect.onchange = function () {
-        if (customSchedInput) {
-          customSchedInput.style.display = this.value === 'custom' ? 'block' : 'none';
-          customSchedInput.required = this.value === 'custom';
+
+    if (!isTbaDate) {
+      if (dateInput) dateInput.value = extractedDate;
+      const rawHours = String(ev.operatingHours || '').replace(/^(?:[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})\s*·\s*/i, '').trim();
+      const schedSelect = document.getElementById('eventFormSchedule');
+      const customSchedInput = document.getElementById('eventFormCustomSchedule');
+      const onwardsInput = document.getElementById('eventFormOnwardsTime');
+      if (schedSelect) {
+        const targetTime = rawHours || ev.operatingHours || '09:00 AM - 05:00 PM';
+        const parsedOnwards = parseOnwardsTimeTo24(targetTime);
+        const hasPreset = Array.from(schedSelect.options).some(opt => opt.value === targetTime && opt.value !== 'custom' && opt.value !== 'onwards');
+        if (hasPreset) {
+          schedSelect.value = targetTime;
+          if (customSchedInput) customSchedInput.value = '';
+          if (onwardsInput) onwardsInput.value = '';
+        } else if (parsedOnwards) {
+          schedSelect.value = 'onwards';
+          if (onwardsInput) onwardsInput.value = parsedOnwards;
+          if (customSchedInput) customSchedInput.value = '';
+        } else {
+          schedSelect.value = 'custom';
+          if (customSchedInput) customSchedInput.value = targetTime;
+          if (onwardsInput) onwardsInput.value = '';
         }
-      };
-      const targetTime = rawHours || ev.operatingHours || '09:00 AM - 05:00 PM';
-      const hasPreset = Array.from(schedSelect.options).some(opt => opt.value === targetTime && opt.value !== 'custom');
-      if (hasPreset) {
-        schedSelect.value = targetTime;
-        if (customSchedInput) { customSchedInput.style.display = 'none'; customSchedInput.required = false; customSchedInput.value = ''; }
-      } else {
-        schedSelect.value = 'custom';
-        if (customSchedInput) { customSchedInput.style.display = 'block'; customSchedInput.required = true; customSchedInput.value = targetTime; }
+        window.toggleEventCustomSchedule(schedSelect);
       }
+      const existingTiers = (Array.isArray(ev.feeTiers) && ev.feeTiers.length > 0)
+        ? ev.feeTiers
+        : [{ label: ev.admission || 'General Admission', price: Number(ev.price) || 0 }];
+      if (typeof populateFeeTiers === 'function') populateFeeTiers('eventFeeTiersContainer', existingTiers);
+      document.getElementById('eventFormCapacity').value = ev.capacityPerSlot || 100;
+      const statusSel = document.getElementById('eventFormStatus');
+      if (statusSel) statusSel.value = ev.status || 'active';
     }
-    const existingTiers = (Array.isArray(ev.feeTiers) && ev.feeTiers.length > 0)
-      ? ev.feeTiers
-      : [{ label: ev.admission || 'General Admission', price: Number(ev.price) || 0 }];
-    if (typeof populateFeeTiers === 'function') populateFeeTiers('eventFeeTiersContainer', existingTiers);
-    document.getElementById('eventFormCapacity').value = ev.capacityPerSlot || 100;
-    const statusSel = document.getElementById('eventFormStatus');
-    if (statusSel) statusSel.value = ev.status || 'active';
     document.getElementById('eventFormDesc').value = ev.description || '';
 
     adminEventSelectedPhotos = (Array.isArray(ev.images) ? [...ev.images] : (ev.image ? [ev.image] : []))
@@ -1077,17 +1199,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = document.getElementById('eventModalId')?.value;
     const parentAttractionId = document.getElementById('eventFormAttractionId')?.value;
     const title = document.getElementById('eventFormTitle')?.value.trim();
-    const eventDate = document.getElementById('eventFormDate')?.value.trim() || '';
+    const isDateTba = Boolean(document.getElementById('eventFormDateTba')?.checked);
+    const eventDate = isDateTba ? 'TBA' : (document.getElementById('eventFormDate')?.value.trim() || 'TBA');
     const rawSchedSelect = document.getElementById('eventFormSchedule')?.value.trim();
-    const scheduleInput = rawSchedSelect === 'custom'
-      ? (document.getElementById('eventFormCustomSchedule')?.value.trim() || 'TBA')
-      : rawSchedSelect;
-    const feeTiers = collectFeeTiers('eventFeeTiersContainer');
-    const admission = feeTiers.length > 0
-      ? feeTiers.map(t => t.price > 0 ? `${t.label} ₱${t.price}` : `${t.label} (Free)`).join(' / ')
-      : 'Free';
-    const capacity = parseInt(document.getElementById('eventFormCapacity')?.value) || 100;
-    const status = document.getElementById('eventFormStatus')?.value || 'active';
+    let scheduleInput = 'TBA';
+    if (!isDateTba) {
+      if (rawSchedSelect === 'custom') {
+        scheduleInput = document.getElementById('eventFormCustomSchedule')?.value.trim() || 'TBA';
+      } else if (rawSchedSelect === 'onwards') {
+        const formatted = formatTime24To12(document.getElementById('eventFormOnwardsTime')?.value.trim());
+        scheduleInput = formatted ? `${formatted} onwards` : 'TBA';
+      } else {
+        scheduleInput = rawSchedSelect || 'TBA';
+      }
+    }
+    const feeTiers = isDateTba ? [] : collectFeeTiers('eventFeeTiersContainer');
+    const admission = isDateTba
+      ? 'TBA'
+      : (feeTiers.length > 0
+        ? feeTiers.map(t => t.price > 0 ? `${t.label} ₱${t.price}` : `${t.label} (Free)`).join(' / ')
+        : 'Free');
+    const capacity = isDateTba ? 0 : (parseInt(document.getElementById('eventFormCapacity')?.value) || 100);
+    const status = isDateTba ? 'tba' : (document.getElementById('eventFormStatus')?.value || 'active');
     const desc = document.getElementById('eventFormDesc')?.value.trim();
 
     const datePrefix = formatShortEventDate(eventDate);
@@ -1101,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const location = parentAttr ? normalizeAdminLocation(parentAttr.location) : 'Manila';
     const targetFolderId = id || (`event-${title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-')}-${Date.now()}`);
 
-    showToast('Saving event & uploading photo to Supabase...');
+    showToast('Saving event...');
     const primaryImg = await resolveAndUploadSinglePhoto(targetFolderId, adminEventSelectedPhotos);
     const finalImages = [primaryImg];
 
@@ -1648,7 +1781,7 @@ document.addEventListener('DOMContentLoaded', () => {
         code,
         name: 'Unknown Tourist',
         attraction: 'N/A',
-        slot: 'Not found in Supabase registry',
+        slot: 'Not found in pass registry',
         pax: 0,
         statusLabel: 'Pass Not Registered'
       });
@@ -1685,7 +1818,7 @@ document.addEventListener('DOMContentLoaded', () => {
         attraction: record.attraction,
         slot: record.slot || 'Current Slot',
         pax: displayPax,
-        statusLabel: 'Verified & Synced to Supabase'
+        statusLabel: 'Verified & Synced'
       });
 
       // Update capacity slot for that attraction
@@ -1704,7 +1837,7 @@ document.addEventListener('DOMContentLoaded', () => {
         status: 'Approved'
       });
 
-      showToast(`Pass verified & synced to Supabase! Admitted ${displayPax} pax for ${displayName}.`);
+      showToast(`Pass verified & synced! Admitted ${displayPax} pax for ${displayName}.`);
 
     } else if (record.status === 'expired') {
       displayValidationUI({

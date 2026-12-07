@@ -799,7 +799,7 @@
                 <i class="bi bi-image" style="font-size:18px" aria-hidden="true"></i>
                 <span>Upload Picture</span>
               </button>
-              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 cover photo stored in Supabase.</p>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 cover photo for this attraction.</p>
             </div>
             <div id="attrPhotosPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.65rem; margin-top: 0.85rem;"></div>
           </div>
@@ -844,20 +844,32 @@
 
           <div class="form-row-2">
             <div class="form-group">
-              <label for="eventFormDate">Event Date *</label>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <label for="eventFormDate" style="margin: 0;">Event Date *</label>
+                <label style="display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer;">
+                  <input type="checkbox" id="eventFormDateTba" onchange="window.toggleEventDateTba(this)">
+                  <span>TBA</span>
+                </label>
+              </div>
               <input type="date" id="eventFormDate" class="form-control" required>
             </div>
             <div class="form-group">
               <label for="eventFormSchedule">Event Time *</label>
-              <select id="eventFormSchedule" class="form-control" required>
+              <select id="eventFormSchedule" class="form-control" onchange="window.toggleEventCustomSchedule(this)" required>
                 <option value="08:00 AM - 12:00 PM">08:00 AM - 12:00 PM (Morning)</option>
                 <option value="09:00 AM - 05:00 PM">09:00 AM - 05:00 PM (Daytime)</option>
                 <option value="01:00 PM - 05:00 PM">01:00 PM - 05:00 PM (Afternoon)</option>
                 <option value="05:00 PM - 09:00 PM">05:00 PM - 09:00 PM (Evening)</option>
                 <option value="06:00 PM - 10:00 PM">06:00 PM - 10:00 PM (Night)</option>
                 <option value="08:00 AM - 06:00 PM">08:00 AM - 06:00 PM (Full Day)</option>
+                <option value="onwards">Start Time Onwards...</option>
                 <option value="custom">Custom Time...</option>
+                <option value="TBA">TBA</option>
               </select>
+              <div id="eventFormOnwardsWrap" style="display: none; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                <input type="time" id="eventFormOnwardsTime" class="form-control" style="flex: 1;">
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;">onwards</span>
+              </div>
               <input type="text" id="eventFormCustomSchedule" class="form-control" placeholder="e.g. 03:00 PM to 03:00 AM" style="display: none; margin-top: 0.5rem;">
             </div>
           </div>
@@ -866,11 +878,13 @@
             <div class="form-group">
               <label for="eventFormCapacity">Event Capacity Cap *</label>
               <input type="number" id="eventFormCapacity" class="form-control" placeholder="100" min="10" value="100" required>
+              <input type="text" id="eventFormCapacityTba" class="form-control" value="TBA" disabled style="display: none;">
             </div>
             <div class="form-group">
               <label for="eventFormStatus">Event Status *</label>
               <select id="eventFormStatus" class="form-control" required>
                 <option value="active">Active (Scheduled)</option>
+                <option value="tba">TBA</option>
                 <option value="closed">Closed / Sold Out</option>
                 <option value="cancelled">Cancelled</option>
               </select>
@@ -880,7 +894,7 @@
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
               <label style="margin: 0;">Ticket Fees *</label>
-              <button type="button" class="btn-secondary btn-sm" onclick="addFeeTierRow('eventFeeTiersContainer')">+ Add Fees</button>
+              <button type="button" id="eventAddFeesBtn" class="btn-secondary btn-sm" onclick="addFeeTierRow('eventFeeTiersContainer')">+ Add Fees</button>
             </div>
             <div id="eventFeeTiersContainer" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
           </div>
@@ -903,7 +917,7 @@
                 <i class="bi bi-image" style="font-size:18px" aria-hidden="true"></i>
                 <span>Upload Event Picture</span>
               </button>
-              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 event cover photo stored in Supabase.</p>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 event cover photo.</p>
             </div>
             <div id="eventPhotoPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.65rem; margin-top: 0.85rem;"></div>
           </div>

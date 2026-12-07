@@ -818,7 +818,7 @@
         if (slotsLabel) slotsLabel.textContent = `${maxSlots - bookedSlots} / ${maxSlots} left`;
         if (slotsFill) slotsFill.style.width = `${pct}%`;
 
-        eventDescEl.textContent = targetOverride.description || 'Special scheduled event at this attraction.';
+        if (eventDescEl) eventDescEl.style.display = 'none';
         eventDetailsBox.style.display = 'block';
       } else {
         eventDetailsBox.style.display = 'none';
