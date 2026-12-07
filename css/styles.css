@@ -4780,10 +4780,73 @@ html[data-auth="admin"] .admin-only-feature {
     content: '';
     position: absolute;
     top: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 34px;
     height: 3px;
     border-radius: 0 0 4px 4px;
     background: var(--primary, #0f766e);
+  }
+
+  /* Scale Book Tickets Modal to Fit Cleanly & Centered on Mobile UI */
+  #eventBookingModal {
+    z-index: 2500 !important;
+    inset: 0 !important;
+    padding: 0.75rem !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #eventBookingModal .modal-dialog {
+    width: 100% !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+  }
+
+  /* Prevent Filter Dropdowns from Overlapping on Mobile UI */
+  .portal-dropdown-group {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+  }
+
+  .portal-dropdown-group .portal-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .portal-dropdown-group #sortSelect {
+    grid-column: 1 / -1 !important;
+  }
+
+  #eventBookingModal .modal-header {
+    padding: 0.9rem 1.1rem !important;
+    flex-shrink: 0;
+  }
+
+  #eventBookingModal .modal-title {
+    font-size: 1rem !important;
+  }
+
+  #eventBookingForm {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto !important;
+    padding: 1rem !important;
+    gap: 1rem !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  #eventBookingForm > div:first-child > div:first-child {
+    height: 150px !important;
   }
 
   .site-footer {

@@ -788,9 +788,14 @@
               : "none";
         });
 
-        if (grid && cards.length > 1 && sortMode !== "newest") {
+        if (grid && cards.length > 1) {
           cards
             .sort((a, b) => {
+              if (sortMode === "newest") {
+                const ta = Date.parse(a.getAttribute("data-created") || "") || 0;
+                const tb = Date.parse(b.getAttribute("data-created") || "") || 0;
+                return tb - ta;
+              }
               if (sortMode === "name") {
                 return (a.getAttribute("data-title") || "").localeCompare(
                   b.getAttribute("data-title") || "",

@@ -111,7 +111,7 @@
           const isFav = (typeof TourismHubStore.isFavorite === 'function') ? TourismHubStore.isFavorite(item.id) : false;
 
           return `
-            <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
+            <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" data-created="${item.created_at || item.createdAt || ''}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
               <div class="portal-item-media image-preload-wrapper" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View ${item.title} details">
                 <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='assets/no-image.svg';">
                 <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
@@ -496,7 +496,7 @@
         <div class="modal-overlay active" id="itineraryBriefModal" role="status" aria-live="polite" style="display: flex; z-index: 2500;" onclick="if (event.target === this) this.remove();">
           <div class="modal-dialog" style="max-width: 380px; width: 90%; padding: 1.4rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: 16px; text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.22);">
             <div style="width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 0.85rem; display: flex; align-items: center; justify-content: center; background: ${added ? 'rgba(16, 185, 129, 0.14)' : 'rgba(100, 116, 139, 0.14)'}; color: ${added ? '#10b981' : '#64748b'};">
-              <i class="bi bi-x-lg" aria-hidden="true"></i>
+              <i class="bi ${added ? 'bi-check-lg' : 'bi-x-lg'}" style="font-size: 22px;" aria-hidden="true"></i>
             </div>
             <h4 style="margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 800; color: var(--text-main, #0f172a);">${added ? 'Added to Your Itinerary!' : 'Removed from Itinerary'}</h4>
             <p style="margin: 0 0 1rem; font-size: 0.86rem; color: var(--text-muted, #64748b);">${title}</p>

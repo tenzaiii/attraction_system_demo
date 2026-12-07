@@ -73,10 +73,6 @@
           <img src="${banner}" alt="${esc(ev.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='../assets/no-image.svg'">
           <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,23,42,0.82), rgba(15,23,42,0.12));"></div>
           <div style="position: absolute; bottom: 1.5rem; left: 1.5rem; right: 1.5rem; color: #ffffff;">
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-              <span style="background: #0f766e; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px;">${esc(formatDate(ev))}</span>
-              <span style="background: #10b981; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px;">${esc(admission)}</span>
-            </div>
             <h1 style="margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.2;">${esc(ev.title)}</h1>
             <p style="margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.92;">${esc(venueName)} &bull; ${esc(ev.operatingHours || 'All Day')}</p>
           </div>
