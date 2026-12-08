@@ -4524,7 +4524,7 @@ html[data-auth="admin"] .admin-only-feature {
   background: linear-gradient(90deg, rgba(16, 42, 67, 0.92) 0%, rgba(16, 42, 67, 0.72) 55%, rgba(16, 42, 67, 0.28) 100%) !important;
 }
 
-/* High-contrast See All link in dark mode */
+/* High-contrast See All link, Profile Dropdown Email & Feature Icons in dark mode */
 [data-theme="dark"] .see-all-link,
 [data-theme="dark"] .btn-see-all-locations {
   color: #5eead4 !important;
@@ -4533,6 +4533,21 @@ html[data-auth="admin"] .admin-only-feature {
 [data-theme="dark"] .see-all-link:hover,
 [data-theme="dark"] .btn-see-all-locations:hover {
   color: #99f6e4 !important;
+}
+
+[data-theme="dark"] .dropdown-user-email {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .about-feature-icon,
+[data-theme="dark"] .feature-icon-wrap {
+  background: rgba(94, 234, 212, 0.14) !important;
+  color: #5eead4 !important;
+}
+
+[data-theme="dark"] .about-feature-icon i,
+[data-theme="dark"] .feature-icon-wrap i {
+  color: #5eead4 !important;
 }
 
 /* Admin Preference: Hide Quick Admin Dashboard Button (Navbar & Mobile FAB) */

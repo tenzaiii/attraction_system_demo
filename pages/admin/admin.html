@@ -467,12 +467,12 @@
               </div>
 
               <!-- Live Camera & Image Upload Controls -->
-              <div style="display: flex; gap: 0.6rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-                <button type="button" class="btn-primary" id="adminToggleCameraBtn" onclick="toggleAdminLiveCamera()" style="flex: 1; background: #10b981; border-color: #10b981; justify-content: center;">
+              <div class="scanner-camera-actions" style="display: flex; gap: 0.6rem; width: 100%; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                <button type="button" class="btn-primary" id="adminToggleCameraBtn" onclick="toggleAdminLiveCamera()" style="flex: 1 1 140px; background: #10b981; border-color: #10b981; justify-content: center; white-space: nowrap;">
                   <i class="bi bi-camera" style="font-size:16px" aria-hidden="true"></i>
                   <span id="adminCameraBtnLabel">Start Live Camera</span>
                 </button>
-                <label for="adminQrFileInput" class="btn-secondary" style="flex: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0;">
+                <label for="adminQrFileInput" class="btn-secondary" style="flex: 1 1 140px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0; white-space: nowrap;">
                   <i class="bi bi-upload" style="font-size:16px" aria-hidden="true"></i>
                   <span>Upload QR Image</span>
                 </label>
@@ -498,24 +498,31 @@
               <!-- Recent Scans Table -->
               <div class="recent-scans-box">
                 <div class="recent-scans-header">
-                  <h3>Recent Gate Entry Log</h3>
-                  <span style="font-size: 0.75rem; color: var(--text-muted);">Real-time Entry Transactions</span>
+                  <div>
+                    <h3>Recent Gate Entry Log</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Real-time Entry Transactions</span>
+                  </div>
+                  <select id="recentScansEventFilter" class="form-control recent-scans-filter-select" aria-label="Filter entry log by event" onchange="window.renderRecentScans && window.renderRecentScans()">
+                    <option value="all">All Events &amp; Destinations</option>
+                  </select>
                 </div>
-                <table class="scans-table">
-                  <thead>
-                    <tr>
-                      <th>Time</th>
-                      <th>Pass Code</th>
-                      <th>Lead Tourist</th>
-                      <th>Destination</th>
-                      <th>Party</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="recentScansTable">
-                    <!-- Populated via admin.js -->
-                  </tbody>
-                </table>
+                <div class="recent-scans-table-wrap">
+                  <table class="scans-table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Pass Code</th>
+                        <th>Lead Tourist</th>
+                        <th>Destination</th>
+                        <th>Party</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentScansTable">
+                      <!-- Populated via admin.js -->
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
             </div>

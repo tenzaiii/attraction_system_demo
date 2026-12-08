@@ -898,8 +898,37 @@
     // =========================================================================
 
     /**
+     * Compress & resize an image Blob to WebP (max 1280px wide, 0.78 quality) to cut Supabase Storage egress
+     */
+    async optimizeImageBlob(blob, maxWidth = 1280, quality = 0.78) {
+      if (!blob || typeof document === 'undefined' || typeof createImageBitmap === 'undefined') {
+        return { blob, ext: 'jpg' };
+      }
+      try {
+        const bitmap = await createImageBitmap(blob);
+        const scale = bitmap.width > maxWidth ? (maxWidth / bitmap.width) : 1;
+        const targetW = Math.max(1, Math.round(bitmap.width * scale));
+        const targetH = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+        if (typeof bitmap.close === 'function') bitmap.close();
+
+        const webpBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+        if (webpBlob && webpBlob.size > 0 && webpBlob.size < blob.size) {
+          return { blob: webpBlob, ext: 'webp' };
+        }
+        return { blob, ext: (blob.type && blob.type.split('/')[1]) || 'jpg' };
+      } catch (_) {
+        return { blob, ext: (blob.type && blob.type.split('/')[1]) || 'jpg' };
+      }
+    },
+
+    /**
      * Upload an attraction image to Supabase Storage bucket 'attractions'
-     * Separated into a folder for each attraction: `attractions/{attractionId}/photo_{timestamp}_{index}.jpg`
+     * Separated into a folder for each attraction: `attractions/{attractionId}/photo_{timestamp}_{index}.webp`
      */
     async uploadAttractionImage(attractionId, fileOrBlob, index = 1) {
       if (!supabaseClient) {
@@ -932,17 +961,22 @@
           if (nameParts.length > 1) ext = nameParts.pop().toLowerCase();
         }
 
+        // Compress & resize to WebP before uploading to minimize Supabase Storage egress
+        const optimized = await this.optimizeImageBlob(blobToUpload, 1280, 0.78);
+        blobToUpload = optimized.blob;
+        ext = optimized.ext || ext;
+
         const fileName = `photo_${Date.now()}_${index}.${ext}`;
         const filePath = `${cleanFolder}/${fileName}`;
 
-        console.log(`⚡ [Supabase Storage] Uploading photo to folder "${cleanFolder}": ${fileName}`);
+        console.log(`⚡ [Supabase Storage] Uploading optimized photo (${Math.round(blobToUpload.size / 1024)}KB) to "${cleanFolder}": ${fileName}`);
 
         const { data, error } = await supabaseClient.storage
           .from('attractions')
           .upload(filePath, blobToUpload, {
-            cacheControl: '3600',
+            cacheControl: '31536000',
             upsert: true,
-            contentType: blobToUpload.type || 'image/jpeg'
+            contentType: blobToUpload.type || 'image/webp'
           });
 
         if (error) throw error;

@@ -97,36 +97,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Tourist Pass Database for QR Verification (Synchronized with Supabase)
-  const touristPassesDB = {
-    'TEST-PROBE-001': {
-      code: 'TEST-PROBE-001',
-      status: 'valid',
-      touristName: 'Test Visitor',
-      attraction: 'Rizal Monument & Luneta Park',
-      attractionId: 'rizal-monument',
-      slot: '09:00 AM - 12:00 PM',
-      pax: 1,
-      date: 'Today',
-      issued: 'Nov 09, 2026'
-    },
-    'PASS-8448-BEA': {
-      code: 'PASS-8448-BEA',
-      status: 'valid',
-      touristName: 'Maria Santos',
-      attraction: 'Big Lagoon Marine Sanctuary',
-      attractionId: 'el-nido-big-lagoon',
-      slot: '09:00 AM - 12:00 PM',
-      pax: 1,
-      date: 'Today',
-      issued: 'Nov 10, 2026'
-    }
-  };
+  const touristPassesDB = {};
 
-  // Recent Entry Scans Log (Aligned with actual system passes)
-  let recentScansList = [
-    { time: '10:14 AM', code: 'TEST-PROBE-001', name: 'Test Visitor', attraction: 'Rizal Monument', pax: 1, gate: 'North Entrance Gate 2', status: 'Approved' },
-    { time: '10:08 AM', code: 'PASS-8448-BEA', name: 'Maria Santos', attraction: 'Big Lagoon', pax: 1, gate: 'Station 1 Gate A', status: 'Approved' }
-  ];
+  // Recent Entry Scans Log (Populated live from Supabase scan_logs)
+  let recentScansList = [];
 
   // Announcements & Dispatch Store (Synchronized with TourismHubStore)
   let announcementsList = (window.TourismHubStore && typeof TourismHubStore.getAnnouncements === 'function')
@@ -1687,22 +1661,50 @@ document.addEventListener('DOMContentLoaded', () => {
       if (boxEl) boxEl.classList.add('camera-live');
       if (readerEl) readerEl.style.display = 'block';
       if (targetSvg) targetSvg.style.display = 'none';
-      adminHtml5QrScanner = new Html5Qrcode('adminLiveQrReader');
-      await adminHtml5QrScanner.start(
-        { facingMode: 'environment' },
-        { fps: 12, qrbox: { width: 200, height: 200 } },
-        async (decodedText) => {
-          const now = Date.now();
-          const code = extractAdminPassCode(decodedText);
-          if (!code) return;
-          if (code === lastAdminScannedCode && now - lastAdminScanTime < 3500) return;
-          lastAdminScannedCode = code;
-          lastAdminScanTime = now;
-          if (scanInput) scanInput.value = code;
-          await window.runQRScanValidation(code);
-        },
-        () => {}
-      );
+      adminHtml5QrScanner = new Html5Qrcode('adminLiveQrReader', {
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        verbose: false
+      });
+
+      const qrConfig = {
+        fps: 15,
+        disableFlip: false,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+          const size = Math.max(180, Math.floor(minEdge * 0.78));
+          return { width: size, height: size };
+        }
+      };
+
+      const onScanSuccess = async (decodedText) => {
+        const now = Date.now();
+        const code = extractAdminPassCode(decodedText);
+        if (!code) return;
+        if (code === lastAdminScannedCode && now - lastAdminScanTime < 3500) return;
+        lastAdminScannedCode = code;
+        lastAdminScanTime = now;
+        if (scanInput) scanInput.value = code;
+        await window.runQRScanValidation(code);
+      };
+
+      // Pick best camera: prefer rear camera on mobile, or first available webcam on PC
+      let cameraSource = { facingMode: 'environment' };
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+        if (Array.isArray(cameras) && cameras.length > 0) {
+          const backCam = cameras.find(c => /back|rear|environment/i.test(c.label || ''));
+          cameraSource = (backCam || cameras[0]).id;
+        }
+      } catch (_) {
+        // Fall through to facingMode fallback below
+      }
+
+      try {
+        await adminHtml5QrScanner.start(cameraSource, qrConfig, onScanSuccess, () => {});
+      } catch (primaryErr) {
+        // Fallback for PC webcams that reject 'environment' facingMode
+        await adminHtml5QrScanner.start({ facingMode: 'user' }, qrConfig, onScanSuccess, () => {});
+      }
       isAdminCameraActive = true;
       if (btnLabel) btnLabel.textContent = 'Stop Live Camera';
       if (toggleBtn) {
@@ -1938,7 +1940,47 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderRecentScans() {
     if (!recentScansTable) return;
 
-    recentScansTable.innerHTML = recentScansList.slice(0, 7).map(scan => `
+    const filterSelect = document.getElementById('recentScansEventFilter');
+    let selectedEvent = 'all';
+    if (filterSelect) {
+      selectedEvent = filterSelect.value || 'all';
+      const optionNames = new Set();
+      (eventsData || []).forEach(ev => {
+        if (ev && ev.title) optionNames.add(String(ev.title).trim());
+      });
+      (recentScansList || []).forEach(scan => {
+        if (scan && scan.attraction) optionNames.add(String(scan.attraction).trim());
+      });
+      const sortedNames = Array.from(optionNames).sort((a, b) => a.localeCompare(b));
+      const existingValues = Array.from(filterSelect.options).map(o => o.value).slice(1);
+      if (JSON.stringify(existingValues) !== JSON.stringify(sortedNames)) {
+        filterSelect.innerHTML = '<option value="all">All Events &amp; Destinations</option>' +
+          sortedNames.map(name => `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`).join('');
+        if (selectedEvent !== 'all' && sortedNames.includes(selectedEvent)) {
+          filterSelect.value = selectedEvent;
+        } else {
+          selectedEvent = 'all';
+          filterSelect.value = 'all';
+        }
+      }
+    }
+
+    const filteredLogs = selectedEvent === 'all'
+      ? recentScansList
+      : recentScansList.filter(scan => String(scan.attraction || '').trim().toLowerCase() === selectedEvent.toLowerCase());
+
+    if (filteredLogs.length === 0) {
+      recentScansTable.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+            No gate entry logs found for "${selectedEvent === 'all' ? 'any event' : selectedEvent}".
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    recentScansTable.innerHTML = filteredLogs.slice(0, 15).map(scan => `
       <tr>
         <td style="font-weight: 600;">${scan.time}</td>
         <td><code>${scan.code}</code></td>
@@ -1953,6 +1995,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </tr>
     `).join('');
   }
+  window.renderRecentScans = renderRecentScans;
 
   scanSubmitBtn?.addEventListener('click', () => runQRScanValidation());
   scanInput?.addEventListener('keypress', (e) => {

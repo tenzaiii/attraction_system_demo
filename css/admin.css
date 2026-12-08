@@ -1101,11 +1101,11 @@ body {
 }
 
 .scanner-camera-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1174,21 +1174,140 @@ body {
 
 .scanner-manual-input-row {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.6rem;
   width: 100%;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
+  align-items: stretch;
 }
 
 .scanner-manual-input-row input {
-  flex: 1;
-  padding: 0.65rem 1rem;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+}
+
+.scanner-manual-input-row button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.65rem 1rem;
+}
+
+.recent-scans-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.recent-scans-filter-select {
+  width: auto !important;
+  min-width: 210px;
+  max-width: 280px;
+  padding: 0.45rem 0.75rem !important;
+  font-size: 0.82rem !important;
+}
+
+.recent-scans-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scans-table th,
+.scans-table td,
+.scans-table code {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .scanner-layout-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.25rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .scanner-layout-grid > *,
+  .scanner-camera-panel,
+  .scanner-results-panel,
+  .recent-scans-box {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .scanner-camera-panel {
+    padding: 0 !important;
+  }
+
+  .scanner-viewfinder-box {
+    max-width: 100% !important;
+    width: 100% !important;
+    height: 280px !important;
+  }
+
+  .recent-scans-filter-select {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .scans-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .scans-table th,
+  .scans-table td {
+    padding: 0.5rem 0.28rem !important;
+    font-size: 0.66rem !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.25 !important;
+  }
+
+  .scans-table code {
+    font-size: 0.6rem !important;
+    padding: 1px 3px !important;
+    white-space: normal !important;
+    word-break: break-all !important;
+  }
+
+  .scans-table .scan-status-badge {
+    font-size: 0.6rem !important;
+    padding: 2px 5px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .scanner-camera-actions {
+    flex-direction: column !important;
+  }
+
+  .scanner-camera-actions > button,
+  .scanner-camera-actions > label {
+    flex: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .scanner-manual-input-row {
+    flex-direction: column;
+  }
+
+  .scanner-manual-input-row button {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .scanner-preset-buttons {
@@ -1969,7 +2088,6 @@ textarea.form-control {
 
 /* Cards, Panels, Tables, Modals */
 [data-theme="dark"] .catalog-item-card,
-[data-theme="dark"] .scanner-camera-panel,
 [data-theme="dark"] .recent-scans-box,
 [data-theme="dark"] .analytics-card,
 [data-theme="dark"] .data-table-card,

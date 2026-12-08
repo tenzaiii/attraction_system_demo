@@ -1702,7 +1702,7 @@ window.appUrl = function (target) {
         return;
       }
 
-      const SYNC_TTL_MS = 30 * 1000;
+      const SYNC_TTL_MS = 5 * 60 * 1000;
       const activeUser = this.getClientAuth() || this.getAdminAuth();
       const currentSyncUser = activeUser ? String(activeUser.email || activeUser.id || '').toLowerCase() : 'guest';
       const lastSyncTs = parseInt(sessionStorage.getItem('tourismhub_last_sync_ts') || '0', 10);

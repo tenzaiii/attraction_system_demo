@@ -136,16 +136,12 @@
         const itemUrl = `../pages/event-details.html?id=${encodeURIComponent(item.id)}`;
         return `
           <article class="event-catalog-banner" onclick="window.location.href='${itemUrl}'" style="cursor: pointer;">
-            <img src="${img}" alt="${esc(item.title)}" class="event-catalog-banner-img" onerror="this.src='../assets/no-image.svg'">
+            <img src="${img}" alt="${esc(item.title)}" class="event-catalog-banner-img" loading="lazy" decoding="async" onerror="this.src='../assets/no-image.svg'">
             <div class="event-catalog-banner-scrim"></div>
-            <div class="event-catalog-banner-top">
-              <span style="background: rgba(15, 118, 110, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemDate)}</span>
-              <span style="background: rgba(16, 185, 129, 0.92); color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(6px);">${esc(itemAdm)}</span>
-            </div>
             <div class="event-catalog-banner-content">
-              <div style="font-size: 0.78rem; font-weight: 700; color: #368981; margin-bottom: 0.25rem;">${esc(itemVenue)} &bull; ${esc(itemTime)}</div>
-              <h3 style="margin: 0 0 0.65rem; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: #ffffff;">${esc(item.title)}</h3>
-              <a href="${itemUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.48rem 0.95rem; border-radius: 999px; display: inline-flex;">
+              <div style="font-size: 0.82rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(itemVenue)} &bull; ${esc(itemTime)}</div>
+              <h3 style="margin: 0 0 0.75rem; font-size: clamp(1.1rem, 3.2vw, 1.3rem); font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">${esc(item.title)}</h3>
+              <a href="${itemUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.5rem 1.05rem; border-radius: 999px; display: inline-flex; align-self: flex-start; width: fit-content;">
                 View Details
               </a>
             </div>
