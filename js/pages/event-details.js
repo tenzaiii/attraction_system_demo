@@ -108,13 +108,23 @@
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.6rem;">
-              <button type="button" class="btn-primary-blue" style="width: 100%; justify-content: center;" onclick="window.handleBookEventPass('${esc(ev.parentAttractionId || ev.id)}')">
-                Book Event Pass
-              </button>
-              <div style="display: flex; gap: 0.6rem;">
-                <button type="button" id="btnEventItinerary" class="btn-outline-sm" style="flex: 1; justify-content: center; ${inItin ? 'background: #0f766e; color: #ffffff; border-color: #0f766e;' : ''}" onclick="window.handleAddEventItinerary('${esc(ev.id)}', '${esc(ev.title)}', this)">${inItin ? '✓ Added to Itinerary' : '+ Add to Itinerary'}</button>
-                <button type="button" class="btn-outline-sm" style="flex: 1; justify-content: center;" onclick="window.handleShareEvent()">Share Event</button>
-              </div>
+              ${(String(ev.status || '').toLowerCase() === 'tba' || String(ev.eventDate || '').trim().toUpperCase() === 'TBA') ? `
+                <button type="button" class="btn-primary-blue" disabled style="width: 100%; justify-content: center; opacity: 0.5; cursor: not-allowed;" title="Booking unavailable while event is TBA">
+                  Event TBA — Booking Unavailable
+                </button>
+                <div style="display: flex; gap: 0.6rem;">
+                  <button type="button" id="btnEventItinerary" class="btn-outline-sm" disabled style="flex: 1; justify-content: center; opacity: 0.5; cursor: not-allowed;" title="Unavailable while event is TBA">+ Add to Itinerary</button>
+                  <button type="button" class="btn-outline-sm" style="flex: 1; justify-content: center;" onclick="window.handleShareEvent()">Share Event</button>
+                </div>
+              ` : `
+                <button type="button" class="btn-primary-blue" style="width: 100%; justify-content: center;" onclick="window.handleBookEventPass('${esc(ev.parentAttractionId || ev.id)}')">
+                  Book Event Pass
+                </button>
+                <div style="display: flex; gap: 0.6rem;">
+                  <button type="button" id="btnEventItinerary" class="btn-outline-sm" style="flex: 1; justify-content: center; ${inItin ? 'background: #0f766e; color: #ffffff; border-color: #0f766e;' : ''}" onclick="window.handleAddEventItinerary('${esc(ev.id)}', '${esc(ev.title)}', this)">${inItin ? '✓ Added to Itinerary' : '+ Add to Itinerary'}</button>
+                  <button type="button" class="btn-outline-sm" style="flex: 1; justify-content: center;" onclick="window.handleShareEvent()">Share Event</button>
+                </div>
+              `}
             </div>
           </div>
         </div>

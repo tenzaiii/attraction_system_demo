@@ -219,9 +219,14 @@
         }
 
         const dateStr = ann.timestamp || 'Just now';
+        const safeTitle = String(ann.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeText = String(ann.text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\r?\n/g, ' ');
+        const safeType = String(typeLabel || 'Announcement').replace(/'/g, "\\'");
+        const safeDate = String(dateStr).replace(/'/g, "\\'");
+        const safeTarget = String(ann.target || 'All Visitors').replace(/'/g, "\\'");
 
         return `
-          <tr data-type="${typeLabel.toLowerCase()}">
+          <tr data-type="${typeLabel.toLowerCase()}" style="cursor: pointer;" onclick="window.openAnnouncementDetail('${safeTitle}', '${safeText}', '${safeType}', '${safeDate}', '${safeTarget}')">
             <td>
               <div class="notif-title-cell">
                 <div class="notif-icon-circle ${iconClass}">
@@ -359,23 +364,16 @@
     };
 
     // --- 7. Announcement Detail Modal ---
-    window.openAnnouncementDetail = function (title, text, type, time, target) {
+    window.openAnnouncementDetail = function (title, text) {
       let modal = document.getElementById('announcementDetailModal');
-      const badgeClass = (type || '').toLowerCase() === 'alert' ? 'pink' : ((type || '').toLowerCase() === 'event' ? 'purple' : 'blue');
       const modalContent = `
-        <div class="modal-overlay active" id="announcementDetailModal" role="dialog" aria-modal="true" style="display: flex;">
-          <div class="modal-dialog" style="max-width: 500px; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-              <span class="portal-pill-badge ${badgeClass}">${type || 'Announcement'}</span>
-              <button onclick="document.getElementById('announcementDetailModal').remove()" class="modal-close">&times;</button>
+        <div class="modal-overlay active" id="announcementDetailModal" role="dialog" aria-modal="true" style="display: flex;" onclick="if (event.target === this) this.remove();">
+          <div class="modal-dialog" style="max-width: 500px; width: 92%; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.85rem;">
+              <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.3;">${title}</h3>
+              <button onclick="document.getElementById('announcementDetailModal').remove()" class="modal-close" aria-label="Close">&times;</button>
             </div>
-            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem; line-height: 1.3;">${title}</h3>
-            <div style="display: flex; gap: 1rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-              <span>Dispatched: ${time || 'Today'}</span>
-              <span>•</span>
-              <span>Audience: <strong>${target || 'All Visitors'}</strong></span>
-            </div>
-            <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; color: var(--text-main); line-height: 1.6; font-size: 0.92rem;">
+            <div style="color: var(--text-muted); line-height: 1.65; font-size: 0.94rem;">
               ${text || 'No additional details provided for this bulletin.'}
             </div>
           </div>

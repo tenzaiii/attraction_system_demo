@@ -2118,7 +2118,7 @@ window.appUrl = function (target) {
           <input id="thDialogInput" type="text" style="display:none;width:100%;margin-top:0.9rem;padding:0.65rem 0.85rem;border:1px solid var(--border,#cbd5e1);border-radius:10px;background:var(--bg-page,#f8fafc);color:var(--text-main,#0f172a);font-family:inherit;font-size:0.92rem;box-sizing:border-box;" />
         </div>
         <div style="padding:0.85rem 1.35rem 1.15rem;display:flex;justify-content:flex-end;gap:0.6rem;">
-          <button type="button" id="thDialogCancelBtn" style="padding:0.55rem 1.05rem;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--bg-page,#f8fafc);color:var(--text-main,#0f172a);font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">Cancel</button>
+          <button type="button" id="thDialogCancelBtn" style="padding:0.55rem 1.05rem;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--bg-subtle,transparent);color:var(--text-main,#0f172a);font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">Cancel</button>
           <button type="button" id="thDialogConfirmBtn" style="padding:0.55rem 1.15rem;border-radius:10px;border:none;background:#0f766e;color:#ffffff;font-weight:700;font-size:0.86rem;cursor:pointer;font-family:inherit;">OK</button>
         </div>
       </div>

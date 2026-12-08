@@ -668,8 +668,13 @@
     const grid = document.getElementById('otherLocationsGrid');
     if (!grid || !catalog) return;
 
-    // Exclude current attraction and display up to 6 locations
-    const others = catalog.filter(a => a.id !== currentAttraction.id).slice(0, 6);
+    // Exclude current attraction & events, shuffle for variety, and display up to 6 locations
+    const pool = catalog.filter(a => a && a.id !== currentAttraction.id && a.type !== 'event');
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const others = pool.slice(0, 6);
     if (others.length === 0) {
       grid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1 / -1;">No additional locations available at this moment.</p>';
       return;

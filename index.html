@@ -496,25 +496,26 @@
   <!-- ==========================================================================
        Mobile Bottom Sticky Navigation (Matching Screenshot)
        ========================================================================== -->
-  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation Bar">
-    <a href="#hero" class="bottom-nav-item active" id="navHome">
+  <nav class="mobile-bottom-nav visible" aria-label="Mobile Navigation Bar">
+    <a href="index.html" class="bottom-nav-item active" data-mobile-nav="home">
       <i class="bi bi-house-fill" aria-hidden="true"></i>
       <span>Home</span>
     </a>
-
-    <a href="pages/capacity.html" class="bottom-nav-item" id="navCapacity">
-      <i class="bi bi-calendar-event" aria-hidden="true"></i>
-      <span>Capacity</span>
+    <a href="pages/attractions.html" class="bottom-nav-item" data-mobile-nav="explore">
+      <i class="bi bi-compass-fill" aria-hidden="true"></i>
+      <span>Explore</span>
     </a>
-
-    <a href="javascript:void(0)" class="bottom-nav-item" id="navNotifications" onclick="openNotificationsModal()">
-      <i class="bi bi-bell-fill" aria-hidden="true"></i>
-      <span>Notifications</span>
+    <a href="pages/passes.html" class="bottom-nav-item" data-mobile-nav="passes">
+      <i class="bi bi-qr-code" aria-hidden="true"></i>
+      <span>Passes</span>
     </a>
-
-    <a href="javascript:void(0)" class="bottom-nav-item" id="navProfile" onclick="toggleProfileDropdown(event)">
-      <i class="bi bi-person-fill" aria-hidden="true"></i>
-      <span>Profile</span>
+    <a href="pages/capacity.html" class="bottom-nav-item" data-mobile-nav="itinerary">
+      <i class="bi bi-calendar-event-fill" aria-hidden="true"></i>
+      <span>Itinerary</span>
+    </a>
+    <a href="pages/about.html" class="bottom-nav-item" data-mobile-nav="about">
+      <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+      <span>About</span>
     </a>
   </nav>
 

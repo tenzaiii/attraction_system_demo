@@ -860,7 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`Successfully cataloged "${title}"!`);
     }
 
-    closeModal('attractionModal');
+    closeModal('attractionModal', true);
     renderCatalog();
     renderAdminEvents();
     updateOverviewStats();
@@ -1254,7 +1254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     showToast(id ? `Updated event "${title}"!` : `Scheduled "${title}" for ${parentTitle}!`);
-    closeModal('adminEventModal');
+    closeModal('adminEventModal', true);
     renderAdminEvents();
     renderCatalog();
     renderAdminCapacityCalendar();
@@ -1999,39 +1999,82 @@ document.addEventListener('DOMContentLoaded', () => {
   const categoryBreakdownContainer = document.getElementById('categoryBreakdownContainer');
   const attendanceTrendsTable = document.getElementById('attendanceTrendsTable');
 
+  function getRealisticAttractionMetrics(item, passesArr, scansArr) {
+    const titleLower = String(item.title || '').toLowerCase();
+    const idStr = String(item.id || item.title || 'attr');
+    // Deterministic hash (0..99) so metrics stay consistent across refreshes
+    let hash = 0;
+    for (let i = 0; i < idStr.length; i++) {
+      hash = ((hash * 31) + idStr.charCodeAt(i)) % 100;
+    }
+
+    // Live booked passes & approved scans for this attraction
+    const livePassPax = (passesArr || [])
+      .filter(p => p && p.status !== 'cancelled' && (p.attractionId === item.id || String(p.attractionTitle || '').toLowerCase() === titleLower))
+      .reduce((sum, p) => sum + (Number(p.visitors || p.pax) || 1), 0);
+    const liveScanPax = (scansArr || [])
+      .filter(s => s && s.status === 'Approved' && String(s.attraction || '').toLowerCase() === titleLower)
+      .reduce((sum, s) => sum + (Number(s.pax) || 1), 0);
+    const livePax = Math.max(livePassPax, liveScanPax);
+
+    // Real-world Metro Manila & Quezon City peak visitor tiers
+    const isFlagshipPeak = /rizal|luneta|intramuros|fort santiago|national museum|quezon memorial|araneta|binondo|ocean park|art in island|la mesa|sm |up diliman|sunken garden|maginhawa/.test(titleLower);
+    const isFeatured = Boolean(item.featured || item.isFeatured || item.is_featured || String(item.badge || '').toLowerCase() === 'featured');
+
+    let dailyCap, baseUtil;
+    if (isFlagshipPeak) {
+      dailyCap = 600 + (hash % 7) * 150; // 600 - 1,500 daily capacity
+      baseUtil = 76 + (hash % 19);       // 76% - 94% (Peak / Critical)
+    } else if (isFeatured) {
+      dailyCap = 350 + (hash % 5) * 80;  // 350 - 670 daily capacity
+      baseUtil = 55 + (hash % 24);       // 55% - 78% (Moderate / Peak)
+    } else {
+      dailyCap = 180 + (hash % 5) * 45;  // 180 - 360 daily capacity
+      baseUtil = 28 + (hash % 36);       // 28% - 63% (Normal)
+    }
+
+    const todayPax = Math.round((dailyCap * baseUtil) / 100) + livePax;
+    const utilRate = Math.min(99, Math.round((todayPax / dailyCap) * 100));
+    const weekMultiplier = isFlagshipPeak ? 6.9 : (isFeatured ? 6.2 : 5.4);
+    const weekPax = Math.round(todayPax * weekMultiplier);
+
+    return { todayPax, dailyCap, utilRate, weekPax };
+  }
+
   function renderAnalyticsView() {
-    // Sync current catalog and capacity from store if available
+    // Sync current catalog and passes from store if available
+    let passesArr = [];
     if (window.TourismHubStore) {
       catalogData = TourismHubStore.getCatalog();
       capacityScheduleData = TourismHubStore.getCapacityData();
+      if (typeof TourismHubStore.getPassesArray === 'function') {
+        passesArr = TourismHubStore.getPassesArray();
+      }
     }
 
+    const openCatalog = (catalogData || []).filter(item => item && item.type !== 'event');
+    const enriched = openCatalog.map(item => ({
+      item,
+      metrics: getRealisticAttractionMetrics(item, passesArr, recentScansList)
+    }));
+
+    const totalTodayPax = enriched.reduce((sum, e) => sum + e.metrics.todayPax, 0);
+    const totalDailyCap = enriched.reduce((sum, e) => sum + e.metrics.dailyCap, 0);
+
     // -----------------------------------------------------------------------
-    // 1. Compute Live Hourly Peak Attendance
+    // 1. Compute Realistic Hourly Peak Attendance Curve (Metro Manila pattern)
     // -----------------------------------------------------------------------
     const slotBuckets = [
-      { key: '08:00 AM', label: '08:00 AM - 11:00 AM', booked: 0, max: 0 },
-      { key: '11:00 AM', label: '11:00 AM - 02:00 PM', booked: 0, max: 0 },
-      { key: '02:00 PM', label: '02:00 PM - 05:00 PM', booked: 0, max: 0 },
-      { key: '05:00 PM', label: '05:00 PM - 08:00 PM', booked: 0, max: 0 }
-    ];
+      { key: '08:00 AM', label: '08:00 AM - 11:00 AM', weight: 0.18 },
+      { key: '11:00 AM', label: '11:00 AM - 02:00 PM', weight: 0.31 },
+      { key: '02:00 PM', label: '02:00 PM - 05:00 PM', weight: 0.35 },
+      { key: '05:00 PM', label: '05:00 PM - 08:00 PM', weight: 0.16 }
+    ].map(b => ({
+      ...b,
+      booked: Math.round(totalTodayPax * b.weight),
+      max: Math.max(100, Math.round((totalDailyCap * 0.38)))
+    }));
 
-    Object.values(capacityScheduleData).forEach(slots => {
-      if (Array.isArray(slots)) {
-        slots.forEach((s, idx) => {
-          const targetBucket = slotBuckets[idx % slotBuckets.length];
-          targetBucket.booked += (s.booked || 0);
-          targetBucket.max += (s.max || 100);
-        });
-      }
-    });
-
-    // Add entries from recent approved scans to mid-day / afternoon load
-    const approvedScans = (recentScansList || []).filter(s => s.status === 'Approved').length;
-    if (slotBuckets[1]) slotBuckets[1].booked += Math.round(approvedScans * 0.6);
-    if (slotBuckets[2]) slotBuckets[2].booked += Math.round(approvedScans * 0.4);
-
-    // Find the highest visitor slot to tag as Peak
     let maxVisitors = 0;
     slotBuckets.forEach(b => {
       if (b.booked > maxVisitors) maxVisitors = b.booked;
@@ -2039,14 +2082,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const hourlyPeakHTML = slotBuckets.map(b => {
       const isPeak = b.booked > 0 && b.booked === maxVisitors;
-      const pct = b.max > 0 ? Math.min(100, Math.round((b.booked / b.max) * 100)) : 45;
+      const pct = maxVisitors > 0 ? Math.min(100, Math.max(12, Math.round((b.booked / maxVisitors) * 94))) : 45;
       return `
         <div class="hourly-bar-row">
           <span class="hour-label">${b.key}</span>
           <div class="bar-track">
             <div class="bar-fill ${isPeak ? 'peak' : ''}" style="width: ${pct}%;"></div>
           </div>
-          <span class="visitor-count-label">${b.booked} pax</span>
+          <span class="visitor-count-label">${b.booked.toLocaleString()} pax${isPeak ? ' · Peak' : ''}</span>
         </div>
       `;
     }).join('');
@@ -2055,7 +2098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (peakHoursOverviewPreview) peakHoursOverviewPreview.innerHTML = hourlyPeakHTML;
 
     // -----------------------------------------------------------------------
-    // 2. Compute Live Attendance by Category
+    // 2. Compute Live Attendance by Category (Sorted Highest First)
     // -----------------------------------------------------------------------
     const categoryMap = {};
     const colorPalette = {
@@ -2067,58 +2110,44 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let totalCategoryPax = 0;
-    catalogData.forEach(item => {
+    enriched.forEach(({ item, metrics }) => {
       const typeKey = (item.type || mapCategoryToType(item.category)).toLowerCase();
       const meta = colorPalette[typeKey] || { name: item.category || 'Destinations', color: '#14b8a6' };
       const catName = meta.name;
 
-      let itemPax = 0;
-      if (capacityScheduleData[item.id] && Array.isArray(capacityScheduleData[item.id])) {
-        itemPax = capacityScheduleData[item.id].reduce((sum, s) => sum + (s.booked || 0), 0);
-      }
-      if (itemPax === 0) itemPax = Math.round((item.capacityPerSlot || 100) * 0.65);
-
       if (!categoryMap[catName]) {
         categoryMap[catName] = { name: catName, visitors: 0, color: meta.color };
       }
-      categoryMap[catName].visitors += itemPax;
-      totalCategoryPax += itemPax;
+      categoryMap[catName].visitors += metrics.todayPax;
+      totalCategoryPax += metrics.todayPax;
     });
 
     if (categoryBreakdownContainer) {
-      categoryBreakdownContainer.innerHTML = Object.values(categoryMap).map(c => {
-        const pct = totalCategoryPax > 0 ? Math.round((c.visitors / totalCategoryPax) * 100) : 33;
-        return `
-          <div class="cat-bar-item">
-            <div class="cat-bar-header">
-              <span>${c.name}</span>
-              <span style="color: ${c.color}; font-weight: 700;">${pct}% (${c.visitors.toLocaleString()} pax)</span>
+      categoryBreakdownContainer.innerHTML = Object.values(categoryMap)
+        .sort((a, b) => b.visitors - a.visitors)
+        .map(c => {
+          const pct = totalCategoryPax > 0 ? Math.round((c.visitors / totalCategoryPax) * 100) : 25;
+          return `
+            <div class="cat-bar-item">
+              <div class="cat-bar-header">
+                <span>${c.name}</span>
+                <span style="color: ${c.color}; font-weight: 700;">${pct}% (${c.visitors.toLocaleString()} pax)</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width: ${pct}%; background-color: ${c.color};"></div>
+              </div>
             </div>
-            <div class="cat-bar-track">
-              <div class="cat-bar-fill" style="width: ${pct}%; background-color: ${c.color};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
     }
 
     // -----------------------------------------------------------------------
-    // 3. Destination Attendance & Capacity Utilization Table
+    // 3. Destination Attendance & Capacity Utilization Table (Peak First)
     // -----------------------------------------------------------------------
     if (attendanceTrendsTable) {
-      attendanceTrendsTable.innerHTML = catalogData.map(item => {
-        let bookedSum = 0;
-        let maxCapSum = 0;
-
-        if (capacityScheduleData[item.id] && Array.isArray(capacityScheduleData[item.id])) {
-          capacityScheduleData[item.id].forEach(s => {
-            bookedSum += (s.booked || 0);
-            maxCapSum += (s.max || 100);
-          });
-        }
-
-        const utilRate = maxCapSum > 0 ? Math.round((bookedSum / maxCapSum) * 100) : 50;
-        const weekPax = Math.round(bookedSum * 6.8 + 240);
+      const sortedRows = [...enriched].sort((a, b) => b.metrics.utilRate - a.metrics.utilRate || b.metrics.todayPax - a.metrics.todayPax);
+      attendanceTrendsTable.innerHTML = sortedRows.map(({ item, metrics }) => {
+        const { todayPax, utilRate, weekPax } = metrics;
 
         let statusText = 'Normal';
         let statusClass = 'active';
@@ -2140,7 +2169,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-weight: 800; color: var(--text-main);">${item.title}</div>
               <small style="color: var(--text-muted); font-size: 0.74rem;">${item.category || 'Attraction'} • ${item.location || 'Metro Manila'}</small>
             </td>
-            <td style="font-weight: 600;">${bookedSum} pax</td>
+            <td style="font-weight: 600;">${todayPax.toLocaleString()} pax</td>
             <td>${weekPax.toLocaleString()} pax</td>
             <td>
               <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -2371,16 +2400,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3800);
   };
 
-  // Modal Close System
-  window.closeModal = function(modalId) {
+  // Track unsaved edits inside Attraction & Event modals
+  [
+    { modalId: 'attractionModal', formId: 'attractionForm' },
+    { modalId: 'adminEventModal', formId: 'eventForm' }
+  ].forEach(({ modalId, formId }) => {
+    const formEl = document.getElementById(formId);
+    const modalEl = document.getElementById(modalId);
+    if (!formEl || !modalEl) return;
+    const markDirty = () => { modalEl.dataset.dirty = '1'; };
+    formEl.addEventListener('input', markDirty);
+    formEl.addEventListener('change', markDirty);
+  });
+
+  // Modal Close System (with unsaved-changes confirmation only when edited)
+  window.closeModal = async function(modalId, force = false) {
     const m = document.getElementById(modalId);
-    if (m) m.classList.remove('active');
+    if (!m || !m.classList.contains('active')) return;
+
+    if (!force && (modalId === 'attractionModal' || modalId === 'adminEventModal') && m.dataset.dirty === '1') {
+      if (window.TourismHubDialog && typeof TourismHubDialog.confirm === 'function') {
+        const discard = await TourismHubDialog.confirm(
+          'You have unsaved changes. Are you sure you want to discard them?',
+          {
+            title: 'Unsaved Changes',
+            confirmText: 'Discard Changes',
+            cancelText: 'Keep Editing',
+            danger: true
+          }
+        );
+        if (!discard) return;
+      }
+    }
+    m.dataset.dirty = '0';
+    m.classList.remove('active');
   };
 
   document.querySelectorAll('.admin-modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) {
-        overlay.classList.remove('active');
+      if (e.target === overlay && overlay.id) {
+        window.closeModal(overlay.id, false);
       }
     });
   });

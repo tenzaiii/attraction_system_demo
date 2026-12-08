@@ -581,24 +581,34 @@
           listEl.innerHTML = passes.map(p => {
             const safeAttr = (p.attraction || 'Attraction Pass').replace(/'/g, "\\'");
             const safeVisitor = (p.visitorName || p.touristName || user.name || 'Tourist').replace(/'/g, "\\'");
+            const rawStatus = String(p.status || 'valid').toLowerCase();
+            const isCheckedIn = rawStatus === 'checked_in' || rawStatus === 'already_used' || rawStatus === 'used';
+            const isCancelled = rawStatus === 'cancelled';
+            const statusLabel = isCheckedIn ? 'Checked In' : (isCancelled ? 'Cancelled' : 'Pending');
+            const badgeStyle = isCheckedIn
+              ? 'background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35);'
+              : (isCancelled
+                ? 'background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35);'
+                : 'background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35);');
+
             return `
-            <div class="profile-pass-item" style="border-radius: 8px; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem;">
+            <div class="profile-pass-item" style="border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.9rem;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
                 <div style="min-width: 0;">
-                  <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e);">${p.passType || 'Standard Pass'}</div>
-                  <h4 style="font-size: 1.02rem; font-weight: 700; color: var(--text-main); margin: 0.2rem 0 0; line-height: 1.25;">${p.attraction || 'Attraction Pass'}</h4>
+                  <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary, #0f766e);">${p.passType || 'Standard Tourist Pass'}</div>
+                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0; line-height: 1.25;">${p.attraction || 'Attraction Pass'}</h4>
                 </div>
-                <span class="portal-pill-badge ${p.status === 'valid' ? 'green' : 'pink'}" style="border-radius: 4px; font-size: 0.7rem; padding: 0.2rem 0.55rem; flex-shrink: 0;">${(p.status || 'valid').toUpperCase()}</span>
+                <span style="${badgeStyle} border-radius: 999px; font-size: 0.7rem; font-weight: 700; padding: 0.22rem 0.65rem; flex-shrink: 0; white-space: nowrap;">${statusLabel}</span>
               </div>
 
-              <div style="display: flex; gap: 0.9rem; align-items: center; background: var(--bg-subtle); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px;">
-                <div onclick="openQrZoomModal('${p.code}', '${safeAttr}', '${safeVisitor}')" title="Click to enlarge QR Code" style="background: #ffffff; padding: 5px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in;">
-                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(p.code)}" alt="QR Code ${p.code}" width="74" height="74" style="display: block;" />
+              <div style="display: flex; gap: 0.9rem; align-items: center; background: var(--bg-subtle); border: 1px solid var(--border); padding: 0.8rem; border-radius: 10px;">
+                <div onclick="openQrZoomModal('${p.code}', '${safeAttr}', '${safeVisitor}')" title="Click to enlarge QR Code" style="background: #ffffff; padding: 6px; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in;">
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(p.code)}" alt="QR Code ${p.code}" width="78" height="78" style="display: block;" />
                 </div>
                 <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.65rem; font-size: 0.78rem;">
                   <div style="grid-column: 1 / -1;">
                     <span style="color: var(--text-muted); font-size: 0.7rem; display: block;">Pass Code</span>
-                    <strong style="color: var(--primary, #0f766e); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.84rem; letter-spacing: 0.03em;">${p.code}</strong>
+                    <strong style="color: var(--primary, #0f766e); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 0.85rem; letter-spacing: 0.03em;">${p.code}</strong>
                   </div>
                   <div>
                     <span style="color: var(--text-muted); font-size: 0.7rem; display: block;"><i class="bi bi-calendar3"></i> Date</span>
@@ -616,13 +626,10 @@
               </div>
 
               <div style="display: flex; gap: 0.5rem; align-items: stretch; width: 100%; box-sizing: border-box;">
-                <button type="button" onclick="openQrZoomModal('${p.code}', '${safeAttr}', '${safeVisitor}')" style="flex: 1; min-width: 0; padding: 0.5rem 0.6rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; font-weight: 600; font-size: 0.8rem; color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; white-space: nowrap;">
-                  <i class="bi bi-zoom-in"></i><span>Zoom</span>
+                <button type="button" onclick="downloadPassQr('${p.code}', '${safeAttr}')" class="btn-primary-blue" style="flex: 1; min-width: 0; padding: 0.55rem 0.75rem; border: none; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap;">
+                  <i class="bi bi-download"></i><span>Download Pass</span>
                 </button>
-                <button type="button" onclick="downloadPassQr('${p.code}', '${safeAttr}')" class="btn-primary-blue" style="flex: 1; min-width: 0; padding: 0.5rem 0.6rem; border: none; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; white-space: nowrap;">
-                  <i class="bi bi-download"></i><span>Download</span>
-                </button>
-                ${(p.status !== 'cancelled' && p.status !== 'checked_in') ? `<button type="button" onclick="cancelProfilePass('${p.code}')" title="Cancel Pass" aria-label="Cancel Pass" style="flex: 0 0 36px; width: 36px; padding: 0; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; color: #ef4444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;"><i class="bi bi-trash3"></i></button>` : ''}
+                <button type="button" onclick="cancelProfilePass('${p.code}')" title="${(isCancelled || isCheckedIn) ? 'Delete Pass' : 'Cancel Pass'}" aria-label="${(isCancelled || isCheckedIn) ? 'Delete Pass' : 'Cancel Pass'}" style="flex: 0 0 38px; width: 38px; padding: 0; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; color: #ef4444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;"><i class="bi bi-trash3"></i></button>
               </div>
             </div>
           `;

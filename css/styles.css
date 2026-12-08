@@ -4668,6 +4668,37 @@ html[data-auth="admin"] .admin-only-feature {
   transform: translateY(-2px);
 }
 
+/* Itinerary Action Buttons: Solid Green Add Itinerary & Solid Red Clear All */
+.btn-itinerary-add,
+[data-theme="dark"] .btn-itinerary-add {
+  background: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.btn-itinerary-add:hover,
+[data-theme="dark"] .btn-itinerary-add:hover {
+  background: #0d9488 !important;
+  border-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+.btn-itinerary-clear,
+[data-theme="dark"] .btn-itinerary-clear {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.btn-itinerary-clear:hover,
+[data-theme="dark"] .btn-itinerary-clear:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
 /* Admin Preference: Hide Quick Admin Dashboard Button (Navbar & Mobile FAB) */
 body.hide-admin-quick-btn .nav-admin-dashboard-btn,
 body.hide-admin-quick-btn .mobile-admin-fab {

@@ -310,7 +310,7 @@ function renderCapacityItineraryTracker() {
     if (progWrap) progWrap.style.display = 'none';
     if (mapWrap) mapWrap.style.display = 'none';
     listEl.style.gridColumn = '1 / -1';
-    listEl.innerHTML = '<div class="schedule-day-empty" style="padding: 1.75rem; width: 100%;"><p style="margin: 0;">Your itinerary is empty. Browse attractions and click <strong>Add to Itinerary</strong> to plan your trip.</p></div>';
+    listEl.innerHTML = '<div class="schedule-day-empty" style="min-height: 620px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 2rem; text-align: center;"><i class="bi bi-map" style="font-size: 2.25rem; color: var(--text-muted); opacity: 0.65;" aria-hidden="true"></i><p style="margin: 0; font-size: 0.95rem;">Your itinerary is empty. Browse attractions and click <strong>Add to Itinerary</strong> to plan your trip.</p></div>';
     return;
   }
 
@@ -594,6 +594,85 @@ function renderCapacityItineraryTracker() {
           </div>
         `;
   }).join('');
+  bindMobileItineraryTouchDrag(listEl);
+}
+
+function bindMobileItineraryTouchDrag(listEl) {
+  if (!listEl) return;
+  const rows = Array.from(listEl.querySelectorAll('.itinerary-stop-row'));
+  if (rows.length < 2) return;
+
+  rows.forEach(row => {
+    let holdTimer = null;
+    let isDragging = false;
+    let startY = 0;
+    let fromIdx = parseInt(row.dataset.idx, 10);
+    let targetIdx = fromIdx;
+
+    function resetDragVisuals() {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      isDragging = false;
+      rows.forEach(r => {
+        r.style.transform = '';
+        r.style.zIndex = '';
+        r.style.opacity = '';
+        r.style.boxShadow = '';
+      });
+    }
+
+    row.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, a, input')) return;
+      if (e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      fromIdx = parseInt(row.dataset.idx, 10);
+      targetIdx = fromIdx;
+
+      holdTimer = setTimeout(() => {
+        isDragging = true;
+        row.style.zIndex = '30';
+        row.style.opacity = '0.92';
+        row.style.transform = 'scale(1.02)';
+        row.style.boxShadow = '0 12px 28px rgba(15, 118, 110, 0.28)';
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 160);
+    }, { passive: true });
+
+    row.addEventListener('touchmove', (e) => {
+      if (!e.touches.length) return;
+      const curY = e.touches[0].clientY;
+      if (!isDragging) {
+        if (Math.abs(curY - startY) > 10 && holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      row.style.transform = `translateY(${curY - startY}px) scale(1.02)`;
+
+      const touch = e.touches[0];
+      rows.forEach(r => {
+        if (r === row) return;
+        const rect = r.getBoundingClientRect();
+        const isOver = touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+        r.style.boxShadow = isOver ? '0 0 0 2px #0f766e' : '';
+        if (isOver) targetIdx = parseInt(r.dataset.idx, 10);
+      });
+    }, { passive: false });
+
+    row.addEventListener('touchend', () => {
+      const shouldSwap = isDragging && targetIdx !== fromIdx && !isNaN(fromIdx) && !isNaN(targetIdx);
+      const src = fromIdx;
+      const dst = targetIdx;
+      resetDragVisuals();
+      if (shouldSwap && window.TourismHubStore && typeof TourismHubStore.reorderItinerary === 'function') {
+        TourismHubStore.reorderItinerary(src, dst);
+        renderCapacityItineraryTracker();
+      }
+    });
+
+    row.addEventListener('touchcancel', resetDragVisuals);
+  });
 }
 window.resetItineraryMapView = function () {
   const map = window._itineraryLeafletMap;
