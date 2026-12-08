@@ -4550,7 +4550,39 @@ html[data-auth="admin"] .admin-only-feature {
   color: #5eead4 !important;
 }
 
-/* About Page: Frameless Hero & Purpose Sections */
+/* About Page: Frameless Hero & Purpose Sections + Larger Left-Aligned Headings */
+.about-section-heading {
+  font-size: clamp(1.65rem, 3.2vw, 2.25rem) !important;
+  text-align: left !important;
+  margin-bottom: 0.65rem !important;
+}
+
+.about-section-sub {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 680px;
+}
+
+.about-hero-card.about-hero-horizontal {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 1fr) 1.35fr !important;
+  align-items: center !important;
+  gap: 2.25rem !important;
+}
+
+.about-hero-card.about-hero-horizontal .about-hero-logo-lg {
+  justify-self: center !important;
+  margin: 0 auto !important;
+}
+
+@media (max-width: 768px) {
+  .about-hero-card.about-hero-horizontal {
+    grid-template-columns: 1fr !important;
+    text-align: center !important;
+  }
+}
+
 .about-hero-card,
 [data-theme="dark"] .about-hero-card,
 .about-purpose-card,
