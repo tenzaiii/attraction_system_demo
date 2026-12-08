@@ -437,9 +437,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const url = photosArr[0];
     grid.innerHTML = `
-      <div style="position: relative; border-radius: 8px; overflow: hidden; height: 84px; border: 1.5px solid #0f766e; background: #0f172a;" title="Primary Cover Photo">
-        <img src="${url}" alt="Cover Preview" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
-        <span style="position: absolute; bottom: 2px; left: 2px; right: 2px; background: rgba(15, 118, 110, 0.95); color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px;">Cover</span>
+      <div style="position: relative; border-radius: 12px; overflow: hidden; width: 100%; max-width: 420px; height: 220px; border: 1.5px solid #0f766e; background: #0f172a; margin: 0 auto;" title="Photo Preview">
+        <img src="${url}" alt="Photo Preview" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" onerror="this.src='../../assets/no-image.svg'">
         <button type="button" onclick="${removeFnName}()" title="Remove photo" style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; border: none; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
       </div>
     `;
@@ -621,6 +620,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (latEl) latEl.value = coords.lat;
       if (lngEl) lngEl.value = coords.lng;
       showToast(`Coordinates auto-filled (${coords.lat}, ${coords.lng})`);
+      if (typeof window.renderAdminAttrLeafletMap === 'function') {
+        window.renderAdminAttrLeafletMap(coords.lat, coords.lng);
+      }
     } else {
       await TourismHubDialog.alert('Could not automatically locate exact coordinates for this title. You can enter Latitude and Longitude manually.', { title: 'Location Not Found' });
     }
@@ -643,7 +645,60 @@ document.addEventListener('DOMContentLoaded', () => {
     updateAdminMapEmbedPreview(false);
     document.getElementById('attractionModalTitle').textContent = 'Catalog New Attraction';
     attractionModal?.classList.add('active');
+    if (typeof window.renderAdminAttrLeafletMap === 'function') {
+      const lat = parseFloat(document.getElementById('attrFormLat')?.value);
+      const lng = parseFloat(document.getElementById('attrFormLng')?.value);
+      window.renderAdminAttrLeafletMap(lat, lng);
+    }
   };
+
+  // Interactive Leaflet Map Picker inside Add/Edit Attraction Modal
+  let adminAttrLeafletMap = null;
+  let adminAttrLeafletMarker = null;
+
+  window.renderAdminAttrLeafletMap = function(lat, lng) {
+    const mapEl = document.getElementById('adminAttrLeafletMap');
+    if (!mapEl || typeof window.L === 'undefined') return;
+    const validLat = Number.isFinite(Number(lat)) && Number(lat) !== 0 ? Number(lat) : 14.5995;
+    const validLng = Number.isFinite(Number(lng)) && Number(lng) !== 0 ? Number(lng) : 120.9842;
+
+    if (!adminAttrLeafletMap) {
+      adminAttrLeafletMap = window.L.map(mapEl, { zoomControl: true }).setView([validLat, validLng], 15);
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(adminAttrLeafletMap);
+
+      adminAttrLeafletMarker = window.L.marker([validLat, validLng], { draggable: true }).addTo(adminAttrLeafletMap);
+      const syncInputs = (ll) => {
+        const latInput = document.getElementById('attrFormLat');
+        const lngInput = document.getElementById('attrFormLng');
+        if (latInput) latInput.value = ll.lat.toFixed(6);
+        if (lngInput) lngInput.value = ll.lng.toFixed(6);
+      };
+      adminAttrLeafletMarker.on('dragend', () => syncInputs(adminAttrLeafletMarker.getLatLng()));
+      adminAttrLeafletMap.on('click', (e) => {
+        adminAttrLeafletMarker.setLatLng(e.latlng);
+        syncInputs(e.latlng);
+      });
+    } else {
+      adminAttrLeafletMap.setView([validLat, validLng], 15);
+      if (adminAttrLeafletMarker) adminAttrLeafletMarker.setLatLng([validLat, validLng]);
+    }
+    setTimeout(() => {
+      if (adminAttrLeafletMap) adminAttrLeafletMap.invalidateSize();
+    }, 180);
+  };
+
+  ['attrFormLat', 'attrFormLng'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      const lat = parseFloat(document.getElementById('attrFormLat')?.value);
+      const lng = parseFloat(document.getElementById('attrFormLng')?.value);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        window.renderAdminAttrLeafletMap(lat, lng);
+      }
+    });
+  });
 
   // Switch between Attractions and Events inside the Admin Catalog tab
   window.switchAdminCatalogMode = function(mode) {
@@ -710,6 +765,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('attractionModalTitle').textContent = 'Edit Attraction Profile';
     attractionModal?.classList.add('active');
+    if (typeof window.renderAdminAttrLeafletMap === 'function') {
+      const lat = parseFloat(document.getElementById('attrFormLat')?.value);
+      const lng = parseFloat(document.getElementById('attrFormLng')?.value);
+      window.renderAdminAttrLeafletMap(lat, lng);
+    }
   };
 
   window.addFeeTierRow = function (containerId, label = '', price = '') {
@@ -2279,8 +2339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <h4 class="announcement-title">${a.title}</h4>
         <p class="announcement-text">${a.text}</p>
-        <div class="announcement-footer">
-          <span>Target: <strong>${a.target}</strong></span>
+        <div class="announcement-footer" style="justify-content: flex-end;">
           <button type="button" class="btn-secondary btn-sm" onclick="deactivateAnnouncement('${a.id}')">Dismiss Broadcast</button>
         </div>
       </div>

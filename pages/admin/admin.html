@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/bdo-grotesk">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 
 <body>
@@ -761,48 +762,32 @@
           </div>
 
           <div class="form-group" style="margin-top: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <label for="attrFormMapEmbed" style="margin-bottom: 0;">Google Maps Embed (Optional)</label>
-              <button type="button" class="btn-secondary btn-sm" id="attrTestMapEmbedBtn" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;">Preview Map</button>
-            </div>
-            <input type="text" id="attrFormMapEmbed" class="form-control"
-              placeholder="Paste Google Maps &lt;iframe&gt;, embed link, Google Maps URL, or exact place address">
-            <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem; margin-bottom: 0;">
-              Accepts an &lt;iframe&gt; snippet from Google Maps "Share &rarr; Embed a map", a Maps link, or a place name (defaults automatically from title &amp; location if blank).
-            </p>
-            <div id="attrMapEmbedPreviewWrap" style="display: none; margin-top: 0.65rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle);">
-              <iframe id="attrMapEmbedPreviewIframe" title="Google Maps Preview" style="width: 100%; height: 170px; border: 0; display: block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 1rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; gap: 0.5rem; flex-wrap: wrap;">
-              <label for="attrFormLat" style="margin-bottom: 0;">Map Coordinates — Leaflet Interactive Map (Optional)</label>
+              <label for="attrFormLat" style="margin-bottom: 0;">Interactive Map — Leaflet Coordinates</label>
               <button type="button" class="btn-secondary btn-sm" id="attrAutoGeocodeBtn" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;">Auto-Fill Coordinates</button>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.6rem;">
               <input type="number" step="any" id="attrFormLat" class="form-control" placeholder="Latitude (e.g. 14.6549)">
               <input type="number" step="any" id="attrFormLng" class="form-control" placeholder="Longitude (e.g. 121.0715)">
             </div>
+            <div id="adminAttrLeafletMap" style="width: 100%; height: 210px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-subtle);"></div>
             <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem; margin-bottom: 0;">
-              Powers the interactive Leaflet map &amp; nearby HotelEase pins. Leave blank to auto-detect from the attraction name &amp; location.
+              Click anywhere on the map or drag the pin to set exact coordinates. Leave blank to auto-detect from title &amp; location.
             </p>
           </div>
 
           <div class="form-group" style="margin-top: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 700; margin-bottom: 0;">Attraction Photo (1 Picture)</label>
-              <span id="attrPhotoCountBadge" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">0 / 1 picture</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <label style="font-weight: 700; margin-bottom: 0;">Cover Photo</label>
             </div>
-            <div style="border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: 1.25rem 1rem; text-align: center; background: var(--bg-subtle);">
+            <div id="attrPhotosPreviewGrid" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;"></div>
+            <div style="border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: 0.65rem 0.9rem; text-align: center; background: var(--bg-subtle);">
               <input type="file" id="attrFormPhotosInput" accept="image/*" style="display: none;" onchange="handleAdminPhotoSelection(event)">
-              <button type="button" class="btn-secondary" onclick="document.getElementById('attrFormPhotosInput').click()" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.15rem; font-size: 0.88rem; cursor: pointer;">
-                <i class="bi bi-image" style="font-size:18px" aria-hidden="true"></i>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('attrFormPhotosInput').click()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.85rem; font-size: 0.8rem; cursor: pointer;">
+                <i class="bi bi-image" style="font-size:15px" aria-hidden="true"></i>
                 <span>Upload Picture</span>
               </button>
-              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 cover photo for this attraction.</p>
             </div>
-            <div id="attrPhotosPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.65rem; margin-top: 0.85rem;"></div>
           </div>
         </div>
 
@@ -908,19 +893,17 @@
           </div>
 
           <div class="form-group" style="margin-top: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 700; margin-bottom: 0;">Event Photo (1 Picture)</label>
-              <span id="eventPhotoCountBadge" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">0 / 1 picture</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <label style="font-weight: 700; margin-bottom: 0;">Cover Photo</label>
             </div>
-            <div style="border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: 1.25rem 1rem; text-align: center; background: var(--bg-subtle);">
+            <div id="eventPhotoPreviewGrid" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;"></div>
+            <div style="border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: 0.65rem 0.9rem; text-align: center; background: var(--bg-subtle);">
               <input type="file" id="eventFormPhotoInput" accept="image/*" style="display: none;" onchange="handleAdminEventPhotoSelection(event)">
-              <button type="button" class="btn-secondary" onclick="document.getElementById('eventFormPhotoInput').click()" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.15rem; font-size: 0.88rem; cursor: pointer;">
-                <i class="bi bi-image" style="font-size:18px" aria-hidden="true"></i>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('eventFormPhotoInput').click()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.85rem; font-size: 0.8rem; cursor: pointer;">
+                <i class="bi bi-image" style="font-size:15px" aria-hidden="true"></i>
                 <span>Upload Event Picture</span>
               </button>
-              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.45rem; margin-bottom: 0;">Upload 1 event cover photo.</p>
             </div>
-            <div id="eventPhotoPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.65rem; margin-top: 0.85rem;"></div>
           </div>
         </div>
 
@@ -948,6 +931,7 @@
   <!-- Shared State Store & Synchronization -->
   <script src="../../js/core/store.js"></script>
   <!-- Admin Application Script (Separated) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="../../js/admin/admin.js"></script>
 </body>
 

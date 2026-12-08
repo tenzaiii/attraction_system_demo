@@ -4748,6 +4748,19 @@ html[data-auth="admin"] .admin-only-feature {
   box-shadow: none !important;
 }
 
+/* Dark Mode Sign Out Button in Profile Dropdown */
+[data-theme="dark"] .dropdown-logout-btn {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  color: #fca5a5 !important;
+}
+
+[data-theme="dark"] .dropdown-logout-btn:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
 /* Itinerary Action Buttons: Solid Green Add Itinerary & Solid Red Clear All */
 .btn-itinerary-add,
 [data-theme="dark"] .btn-itinerary-add {
