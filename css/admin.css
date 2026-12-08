@@ -3292,6 +3292,24 @@ textarea.form-control {
   }
 }
 
+/* Ensure Admin Catalog Search Bar Never Gets Squeezed */
+.catalog-toolbar .search-filter-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.catalog-toolbar .admin-input-group {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.catalog-toolbar .admin-input {
+  width: 100%;
+}
+
 /* High-visibility native calendar icon for date inputs */
 input[type="date"].form-control::-webkit-calendar-picker-indicator {
   opacity: 0.92;

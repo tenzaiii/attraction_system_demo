@@ -316,10 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
               <span>${item.location}</span>
             </div>
             <div class="catalog-meta-item">
-              <i class="bi bi-people" style="font-size:15px" aria-hidden="true"></i>
-              <span>Slot Limit: <strong>${item.capacityPerSlot} visitors</strong></span>
-            </div>
-            <div class="catalog-meta-item">
               <i class="bi bi-calendar-event" style="font-size:15px" aria-hidden="true"></i>
               <span>Events Hosted: <strong>${linkedEventsCount}</strong></span>
             </div>
@@ -662,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnAddEv) btnAddEv.style.display = isEvents ? '' : 'none';
 
     document.querySelectorAll('#adminCatalogModeTabs .admin-catalog-mode-tab').forEach(btn => {
-      const active = btn.dataset.mode === (isEvents ? 'events' : 'attractions');
+      const active = btn.dataset.adminCatalogMode === (isEvents ? 'events' : 'attractions');
       btn.classList.toggle('active', active);
       btn.style.background = active ? 'var(--primary, #0f766e)' : 'transparent';
       btn.style.color = active ? '#ffffff' : 'var(--text-muted)';
@@ -691,7 +687,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isFeat = Boolean(item.featured) || String(item.badge || '').toLowerCase() === 'featured';
       featuredSel.value = isFeat ? 'true' : 'false';
     }
-    document.getElementById('attrFormCapacity').value = item.capacityPerSlot;
+    const capEl = document.getElementById('attrFormCapacity');
+    if (capEl) capEl.value = item.capacityPerSlot;
     document.getElementById('attrFormStatus').value = item.status;
     document.getElementById('attrFormDesc').value = item.description;
 
@@ -1891,50 +1888,36 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function displayValidationUI(data) {
-    if (!validationResultCard) return;
+    if (validationResultCard) {
+      validationResultCard.className = 'validation-card';
+      validationResultCard.innerHTML = '';
+    }
 
-    validationResultCard.className = `validation-card show ${data.valid ? 'valid' : 'invalid'}`;
-    validationResultCard.innerHTML = `
-      <div class="validation-header">
-        <div class="validation-icon">
-          ${data.valid ? `
-            <i class="bi bi-check-lg" aria-hidden="true"></i>
-          ` : `
-            <i class="bi bi-x-lg" aria-hidden="true"></i>
-          `}
-        </div>
-        <div>
-          <h3 class="validation-title">${data.title}</h3>
-          <span style="font-size: 0.8rem; font-weight: 600; color: ${data.valid ? '#166534' : '#991b1b'};">${data.statusLabel}</span>
-        </div>
-      </div>
-      <div class="validation-details-grid">
-        <div class="validation-field">
-          <label>Pass Code</label>
-          <span>${data.code}</span>
-        </div>
-        <div class="validation-field">
-          <label>Lead Tourist</label>
-          <span>${data.name}</span>
-        </div>
-        <div class="validation-field">
-          <label>Destination</label>
-          <span>${data.attraction}</span>
-        </div>
-        <div class="validation-field">
-          <label>Scheduled Slot</label>
-          <span>${data.slot}</span>
-        </div>
-        <div class="validation-field">
-          <label>Admitted Party</label>
-          <span><strong>${data.pax} Visitor(s)</strong></span>
-        </div>
-        <div class="validation-field">
-          <label>Gate Verification</label>
-          <span>Gate A1 • Fast Track</span>
+    const existing = document.getElementById('qrScanResultModal');
+    if (existing) existing.remove();
+
+    const isValid = Boolean(data && data.valid);
+    const heading = isValid ? 'QR Pass Scanned' : (data && data.title ? data.title : 'Invalid QR Pass');
+    const passCode = (data && data.code) ? String(data.code) : '—';
+
+    const modalHtml = `
+      <div id="qrScanResultModal" role="alertdialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);" onclick="if (event.target === this) this.remove();">
+        <div style="width: 100%; max-width: 340px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 1.65rem 1.4rem; text-align: center; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28);">
+          <div style="width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 0.9rem; display: flex; align-items: center; justify-content: center; background: ${isValid ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)'}; color: ${isValid ? '#10b981' : '#ef4444'};">
+            <i class="bi ${isValid ? 'bi-check-lg' : 'bi-x-lg'}" style="font-size: 26px;" aria-hidden="true"></i>
+          </div>
+          <h3 style="margin: 0 0 0.7rem; font-family: var(--font-heading, inherit); font-size: 1.5rem; font-weight: 800; color: var(--text-main, #0f172a);">${heading}</h3>
+          <div style="margin: 0 auto 1.35rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;">
+            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted, #64748b);">Pass Code</span>
+            <code style="background: transparent; border: none; padding: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-main, #0f172a); letter-spacing: 0.05em;">${passCode}</code>
+          </div>
+          <div>
+            <button type="button" onclick="document.getElementById('qrScanResultModal')?.remove()" style="display: inline-flex; align-items: center; justify-content: center; min-width: 120px; padding: 0.58rem 1.4rem; border: none; border-radius: 10px; background: ${isValid ? '#0f766e' : '#ef4444'}; color: #ffffff; font-size: 0.86rem; font-weight: 700; cursor: pointer;">OK</button>
+          </div>
         </div>
       </div>
     `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
   }
 
   function renderRecentScans() {

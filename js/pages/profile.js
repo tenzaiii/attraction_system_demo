@@ -103,13 +103,9 @@
               </p>
             </div>
 
-            <div style="display: flex; gap: 0.5rem; margin-top: auto; pt: 0.5rem; border-top: 1px solid var(--border);">
-              <a href="../index.html#featuredAttractions" class="btn-primary-blue" style="flex: 1; text-align: center; justify-content: center; text-decoration: none; font-size: 0.82rem; padding: 0.55rem;">
-                Book Pass
-              </a>
-              <button type="button" onclick="removeProfileFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}')" style="padding: 0.55rem 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; color: #ef4444; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;" title="Remove from favorites">
+            <div style="display: flex; justify-content: flex-end; margin-top: auto; padding-top: 0.65rem; border-top: 1px solid var(--border);">
+              <button type="button" onclick="removeProfileFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}')" style="width: 36px; height: 36px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; color: #ef4444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" aria-label="Remove from favorites" title="Remove from favorites">
                 <i class="bi bi-trash3-fill" style="font-size:16px" aria-hidden="true"></i>
-                <span>Remove</span>
               </button>
             </div>
           </div>

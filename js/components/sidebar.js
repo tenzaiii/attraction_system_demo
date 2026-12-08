@@ -139,8 +139,8 @@
       const navItems = [
         { key: 'home', label: 'Home', href: resolve('index.html'), icon: 'bi-house-fill', match: ['index.html', ''] },
         { key: 'explore', label: 'Explore', href: resolve('attractions.html'), icon: 'bi-compass-fill', match: ['attractions.html', 'attraction-details.html', 'event-details.html'] },
-        { key: 'itinerary', label: 'Itinerary', href: resolve('capacity.html'), icon: 'bi-calendar-event-fill', match: ['capacity.html'] },
         { key: 'passes', label: 'Passes', href: resolve('passes.html'), icon: 'bi-qr-code', match: ['passes.html'] },
+        { key: 'itinerary', label: 'Itinerary', href: resolve('capacity.html'), icon: 'bi-calendar-event-fill', match: ['capacity.html'] },
         { key: 'about', label: 'About', href: resolve('about.html'), icon: 'bi-info-circle-fill', match: ['about.html'] }
       ];
 

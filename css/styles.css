@@ -4550,6 +4550,92 @@ html[data-auth="admin"] .admin-only-feature {
   color: #5eead4 !important;
 }
 
+/* About Page: Frameless Hero & Purpose Sections */
+.about-hero-card,
+[data-theme="dark"] .about-hero-card,
+.about-purpose-card,
+[data-theme="dark"] .about-purpose-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* About Page: Fit All 5 Feature Cards into One Row on Desktop (Frameless & Aligned) */
+.about-features-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 1.5rem !important;
+  align-items: stretch !important;
+}
+
+.about-features-grid .about-feature-card,
+[data-theme="dark"] .about-features-grid .about-feature-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 1rem 0.75rem !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.about-features-grid .about-feature-icon {
+  margin-bottom: 1rem !important;
+  flex-shrink: 0;
+}
+
+.about-features-grid .about-card-title {
+  font-size: 0.95rem !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em;
+  margin-top: 0 !important;
+  margin-bottom: 0.55rem !important;
+}
+
+.about-features-grid .about-card-desc {
+  font-size: 0.82rem !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 1024px) {
+  .about-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-features-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.about-conclusion-cta,
+[data-theme="dark"] .about-conclusion-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.65rem;
+  border-radius: 9999px;
+  background: #ffffff !important;
+  color: #0f766e !important;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.about-conclusion-cta:hover,
+[data-theme="dark"] .about-conclusion-cta:hover {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  transform: translateY(-2px);
+}
+
 /* Admin Preference: Hide Quick Admin Dashboard Button (Navbar & Mobile FAB) */
 body.hide-admin-quick-btn .nav-admin-dashboard-btn,
 body.hide-admin-quick-btn .mobile-admin-fab {
