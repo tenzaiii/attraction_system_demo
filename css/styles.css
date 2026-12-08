@@ -4668,6 +4668,86 @@ html[data-auth="admin"] .admin-only-feature {
   transform: translateY(-2px);
 }
 
+/* Clear Filters Button on Attractions Catalog */
+.clear-filters-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.clear-filters-btn:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+[data-theme="dark"] .clear-filters-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .clear-filters-btn:hover {
+  border-color: #5eead4;
+  color: #5eead4;
+}
+
+@media (max-width: 768px) {
+  .portal-dropdown-group .clear-filters-btn {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+}
+
+/* Pin Profile Link to the Bottom of the Sidebar Across All Pages */
+.sidebar-menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+.sidebar-menu-item:has(> a[data-nav="profile"]) {
+  margin-top: auto !important;
+  order: 99 !important;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Plain Text Style for "All Events >" & "See All >" Links (No Pill Border/Background) */
+.btn-see-all-locations,
+[data-theme="dark"] .btn-see-all-locations {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.2rem 0 !important;
+  border-radius: 0 !important;
+}
+
+.btn-see-all-locations:hover,
+[data-theme="dark"] .btn-see-all-locations:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 /* Itinerary Action Buttons: Solid Green Add Itinerary & Solid Red Clear All */
 .btn-itinerary-add,
 [data-theme="dark"] .btn-itinerary-add {

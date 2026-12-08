@@ -97,14 +97,13 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px; padding: 1rem;">
-              <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">Host Venue</div>
-              <div style="font-size: 1rem; font-weight: 800; color: var(--text-main);">${esc(venueName)}</div>
-              <div style="font-size: 0.84rem; color: var(--text-muted); margin: 0.2rem 0 0.85rem;">${esc(locationStr)}</div>
-              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                ${parentAttr ? `<a href="../pages/attraction-details.html?id=${encodeURIComponent(parentAttr.id)}" class="btn-outline-sm" style="text-decoration: none;">View Venue Details</a>` : ''}
-                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline-sm" style="text-decoration: none;">Get Directions &nearr;</a>
+            <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+              <div>
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem;">Host Venue</div>
+                <div style="font-size: 1rem; font-weight: 800; color: var(--text-main);">${esc(venueName)}</div>
+                <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.15rem;">${esc(locationStr)}</div>
               </div>
+              ${parentAttr ? `<a href="../pages/attraction-details.html?id=${encodeURIComponent(parentAttr.id)}" class="btn-outline-sm" style="text-decoration: none; white-space: nowrap; flex-shrink: 0;">View Venue Details</a>` : ''}
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.6rem;">

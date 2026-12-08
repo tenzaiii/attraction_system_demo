@@ -715,21 +715,65 @@ body {
   background: linear-gradient(135deg, #102a43 0%, #183b56 50%, #0f766e 100%) !important;
 }
 
+.client-auth-layout,
 .client-auth-container {
   width: 100% !important;
-  max-width: 980px !important;
+  max-width: 940px !important;
   min-height: auto !important;
   height: auto !important;
   display: grid !important;
-  grid-template-columns: 1fr 440px !important;
+  grid-template-columns: 1fr 430px !important;
   align-items: center !important;
-  gap: 3.5rem !important;
+  gap: 3.25rem !important;
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   overflow: visible !important;
   margin: auto !important;
+}
+
+.guest-explore-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.78rem 1rem;
+  border-radius: 12px;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1.5px solid rgba(15, 118, 110, 0.45);
+  color: #0f766e;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.guest-explore-btn:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .guest-explore-btn {
+  background: rgba(94, 234, 212, 0.14);
+  border-color: rgba(94, 234, 212, 0.45);
+  color: #5eead4 !important;
+}
+
+[data-theme="dark"] .guest-explore-btn:hover {
+  background: #0f766e;
+  border-color: #5eead4;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .forgot-password-link {
+  color: #5eead4 !important;
+}
+
+[data-theme="dark"] .forgot-password-link:hover {
+  color: #99f6e4 !important;
 }
 
 .client-auth-visual {

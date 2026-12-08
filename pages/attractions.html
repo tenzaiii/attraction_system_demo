@@ -378,6 +378,16 @@
                 <option value="newest">Newest First</option>
                 <option value="capacity">Capacity (High to Low)</option>
               </select>
+
+              <button
+                type="button"
+                id="clearAttractionsFiltersBtn"
+                class="clear-filters-btn"
+                onclick="window.clearAttractionsFilters()"
+              >
+                <i class="bi bi-x-circle" style="font-size: 14px;" aria-hidden="true"></i>
+                <span>Clear Filters</span>
+              </button>
             </div>
           </div>
 
@@ -813,6 +823,17 @@
         }
       }
       window.filterCards = filterCards;
+      window.clearAttractionsFilters = function () {
+        if (searchInput) searchInput.value = "";
+        if (headerSearch) headerSearch.value = "";
+        if (categorySelect) categorySelect.value = "all";
+        if (areaSelect) areaSelect.value = "all";
+        if (sortSelect) sortSelect.value = "name";
+        filterTabs.forEach((t) => {
+          t.classList.toggle("active", t.getAttribute("data-tab-cat") === "all");
+        });
+        filterCards();
+      };
 
       searchInput?.addEventListener("input", filterCards);
       headerSearch?.addEventListener("input", filterCards);

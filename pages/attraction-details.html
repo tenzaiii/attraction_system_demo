@@ -216,12 +216,8 @@
       <section class="details-hero-banner-section" style="margin-bottom: 1.5rem;">
         <div class="carousel-wrapper" aria-label="Destination Gallery Carousel">
             <div class="carousel-viewport" id="carouselViewport">
-              <span class="carousel-caption-pill" id="carouselCaptionPill">Photo Gallery</span>
               <img id="carouselMainImg" src="../assets/no-image.svg" alt="Attraction Showcase"
                 class="carousel-slide-img" loading="eager">
-
-              <!-- Slide Counter Badge -->
-              <span class="carousel-badge" id="carouselCounter">1 / 4 Photos</span>
             </div>
 
             <!-- Clickable Thumbnails Strip -->
@@ -295,23 +291,20 @@
 
         </div>
 
-        <!-- Location & Google Map Embed Section (Left Column Bottom of Picture) -->
-          <div class="details-map-section" id="attractionMapSection" aria-labelledby="attractionMapTitle">
-            <div class="details-map-card">
-              <div class="details-map-header">
-                <div>
-                  <h2 class="other-locations-title" id="attractionMapTitle" style="margin-bottom: 0.2rem; font-size: 1.15rem;">Location &amp; Interactive Map</h2>
-                  <p class="other-locations-subtitle" id="detailsMapAddressLabel" style="margin: 0; font-size: 0.84rem;">Explore directions and landmarks around this attraction.</p>
-                </div>
-                
+        <!-- Location & Interactive Map Section (Left Column Bottom of Picture) -->
+          <div class="details-map-section" id="attractionMapSection" aria-labelledby="attractionMapTitle" style="display: flex; flex-direction: column; height: 100%;">
+            <div class="details-map-card" style="display: flex; flex-direction: column; flex: 1 1 auto; height: 100%;">
+              <div class="details-map-header" style="margin-bottom: 0.75rem;">
+                <h2 class="other-locations-title" id="attractionMapTitle" style="margin: 0; font-size: 1.15rem;">Location &amp; Interactive Map</h2>
               </div>
-              <div style="position: relative; width: 100%; border-radius: 12px; overflow: hidden;">
-                <div id="detailsLeafletMap" style="display:block;height:360px;width:100%;"></div>
+              <div style="position: relative; width: 100%; flex: 1 1 auto; display: flex; min-height: 360px; border-radius: 12px; overflow: hidden;">
+                <div id="detailsLeafletMap" style="display: block; flex: 1 1 auto; min-height: 360px; height: 100%; width: 100%;"></div>
                 <button type="button" onclick="window.resetAttractionMapView && window.resetAttractionMapView()" aria-label="Reset map to default view" title="Default View" style="position: absolute; right: 12px; bottom: 12px; z-index: 600; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border, #e2e8f0); background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);">
                   <i class="bi bi-crosshair" style="font-size: 16px;" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
+          </div>
       </section>
 
       <!-- Upcoming Events at this Attraction -->
