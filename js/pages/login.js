@@ -56,16 +56,26 @@ function clearAlerts() {
     alertBox.className = 'form-alert';
     alertBox.style.display = 'none';
   }
+  const existingModal = document.getElementById('authNoticeModal');
+  if (existingModal) existingModal.remove();
 }
 
 function showNotice(msg, type = 'error') {
-  const alertBox = document.getElementById('formAlert');
-  const alertText = document.getElementById('formAlertText');
-  if (alertBox && alertText) {
-    alertText.textContent = msg;
-    alertBox.className = `form-alert visible ${type}`;
-    alertBox.style.display = 'flex';
-  }
+  clearAlerts();
+  const isSuccess = type === 'success';
+  const modalHtml = `
+    <div id="authNoticeModal" role="alertdialog" aria-modal="true" style="position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);" onclick="if (event.target === this) this.remove();">
+      <div style="width: 100%; max-width: 360px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 1.6rem 1.4rem; text-align: center; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28); animation: fadeIn 0.18s ease;">
+        <div style="width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 0.9rem; display: flex; align-items: center; justify-content: center; background: ${isSuccess ? 'rgba(16, 185, 129, 0.14)' : 'rgba(239, 68, 68, 0.14)'}; color: ${isSuccess ? '#10b981' : '#ef4444'};">
+          <i class="bi ${isSuccess ? 'bi-check-lg' : 'bi-exclamation-circle'}" style="font-size: 24px;" aria-hidden="true"></i>
+        </div>
+        <h3 style="margin: 0 0 0.45rem; font-family: var(--font-heading, inherit); font-size: 1.08rem; font-weight: 800; color: var(--text-main, #0f172a);">${isSuccess ? 'Verification Successful' : 'Sign In Notice'}</h3>
+        <p style="margin: 0 0 ${isSuccess ? '0.25rem' : '1.15rem'}; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted, #64748b);">${msg}</p>
+        ${isSuccess ? '' : '<button type="button" onclick="document.getElementById(\'authNoticeModal\')?.remove()" style="display: inline-flex; align-items: center; justify-content: center; min-width: 110px; padding: 0.58rem 1.25rem; border: none; border-radius: 10px; background: #0f766e; color: #ffffff; font-size: 0.85rem; font-weight: 700; cursor: pointer;">OK</button>'}
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
 }
 window.showNotice = showNotice;
 

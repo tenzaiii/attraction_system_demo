@@ -88,18 +88,21 @@
       const inItin = (window.TourismHubStore && typeof TourismHubStore.getItinerary === 'function')
         ? TourismHubStore.getItinerary().includes(ev.id)
         : false;
+      const scheduleMeta = (timeStr && dateStr && timeStr.toLowerCase().includes(dateStr.toLowerCase()))
+        ? timeStr
+        : (dateStr && timeStr && dateStr !== timeStr ? `${dateStr} · ${timeStr}` : (timeStr || dateStr || 'TBA'));
       return `
         <article class="event-catalog-banner" onclick="window.location.href='${evUrl}'" style="cursor: pointer;">
           <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" loading="lazy" decoding="async" onerror="this.src='../assets/no-image.svg'">
           <div class="event-catalog-banner-scrim"></div>
           <div class="event-catalog-banner-content">
-            <div style="font-size: 0.84rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.3rem;">${esc(venue)} &bull; ${esc(dateStr)} &bull; ${esc(timeStr)}</div>
-            <h3 style="margin: 0 0 0.4rem; font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">${esc(ev.title)}</h3>
-            <p style="margin: 0 0 0.9rem; font-size: 0.88rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 680px;">
-              ${esc((ev.description || 'Join this special scheduled tourism event.').slice(0, 140))}${(ev.description || '').length > 140 ? '...' : ''}
+            <div style="font-size: 0.8rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.35rem;">${esc(venue)} &bull; ${esc(scheduleMeta)}</div>
+            <h3 style="margin: 0 0 0.4rem; font-size: clamp(1.1rem, 3.8vw, 1.35rem); font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">${esc(ev.title)}</h3>
+            <p style="margin: 0 0 0.85rem; font-size: 0.85rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 680px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${esc(ev.description || 'Join this special scheduled tourism event.')}
             </p>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-              <a href="${evUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.5rem 1rem; border-radius: 999px;">
+              <a href="${evUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.5rem 1.05rem; border-radius: 999px;">
                 View Details
               </a>
             </div>

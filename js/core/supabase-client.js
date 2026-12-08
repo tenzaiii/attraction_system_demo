@@ -1051,16 +1051,17 @@
      */
     mapAnnouncementToDb(ann) {
       if (!ann) return null;
+      const numericId = typeof ann.id === 'number'
+        ? ann.id
+        : (/^\d+$/.test(String(ann.id || '')) ? parseInt(ann.id, 10) : Date.now());
       const payload = {
+        id: numericId,
         title: ann.title || 'Broadcast Advisory',
         message: ann.text || ann.message || '',
         type: ann.type || 'announcement',
         priority: ann.priority || 'normal',
         author: ann.target || ann.author || 'Operations Desk'
       };
-      if (typeof ann.id === 'number' || (typeof ann.id === 'string' && /^\d+$/.test(ann.id))) {
-        payload.id = parseInt(ann.id, 10);
-      }
       return payload;
     },
 
@@ -1091,11 +1092,28 @@
       if (!supabaseClient) return null;
       try {
         const dbPayload = this.mapAnnouncementToDb(ann);
-        const { data, error } = await supabaseClient
+        let { data, error } = await supabaseClient
           .from('announcements')
           .insert([dbPayload])
-          .select('id')
+          .select('*')
           .single();
+
+        // Fallback if table schema uses minimal columns (title, message, type)
+        if (error && /column .* does not exist/i.test(error.message || '')) {
+          const minimalPayload = {
+            id: dbPayload.id,
+            title: dbPayload.title,
+            message: dbPayload.message,
+            type: dbPayload.type
+          };
+          const retry = await supabaseClient
+            .from('announcements')
+            .insert([minimalPayload])
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
 
         if (error) throw error;
         const saved = this.mapAnnouncementFromDb(data);

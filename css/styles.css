@@ -4491,13 +4491,54 @@ html[data-auth="admin"] .admin-only-feature {
 }
 
 .event-catalog-banner {
-  min-height: 230px !important;
+  min-height: 220px !important;
   width: 100%;
   border-radius: 18px;
+  display: flex !important;
+  align-items: center !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.event-catalog-banner-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 1.4rem 1.65rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .event-catalog-banner {
+    min-height: 195px !important;
+  }
+
+  .event-catalog-banner-content {
+    padding: 1.15rem 1.25rem !important;
+  }
 }
 
 .event-catalog-banner-scrim {
   background: linear-gradient(90deg, rgba(16, 42, 67, 0.92) 0%, rgba(16, 42, 67, 0.72) 55%, rgba(16, 42, 67, 0.28) 100%) !important;
+}
+
+/* High-contrast See All link in dark mode */
+[data-theme="dark"] .see-all-link,
+[data-theme="dark"] .btn-see-all-locations {
+  color: #5eead4 !important;
+}
+
+[data-theme="dark"] .see-all-link:hover,
+[data-theme="dark"] .btn-see-all-locations:hover {
+  color: #99f6e4 !important;
+}
+
+/* Admin Preference: Hide Quick Admin Dashboard Button (Navbar & Mobile FAB) */
+body.hide-admin-quick-btn .nav-admin-dashboard-btn,
+body.hide-admin-quick-btn .mobile-admin-fab {
+  display: none !important;
 }
 
 /* ==========================================================================

@@ -542,7 +542,6 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</div>
               <div class="hero-search-result-meta">${item.location || 'Manila'} &bull; ${item.category || item._kind}</div>
             </div>
-            <span class="hero-search-result-badge">${item._kind}</span>
           </a>
         `;
       }).join('');
@@ -1299,10 +1298,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderNotifications();
       renderCapacityModal();
       renderMyTickets();
-
-      if (key === 'tourismhub_catalog_v1' || key === 'tourismhub_temp_catalog_v1') {
-        showToast('Attraction catalog updated by operator.');
-      }
     });
   }
 

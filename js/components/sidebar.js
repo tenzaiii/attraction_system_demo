@@ -180,8 +180,24 @@
       } else if (adminFab) {
         adminFab.remove();
       }
+
+      if (typeof window.applyHideAdminBtnPref === 'function') {
+        window.applyHideAdminBtnPref();
+      }
     }
   }
+
+  window.applyHideAdminBtnPref = function () {
+    const hidden = localStorage.getItem('tourismhub_hide_admin_btn') === '1';
+    document.body.classList.toggle('hide-admin-quick-btn', hidden);
+    const toggle = document.getElementById('hideAdminBtnToggle');
+    if (toggle) toggle.checked = hidden;
+  };
+
+  window.toggleHideAdminBtn = function (hidden) {
+    localStorage.setItem('tourismhub_hide_admin_btn', hidden ? '1' : '0');
+    window.applyHideAdminBtnPref();
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSidebar);

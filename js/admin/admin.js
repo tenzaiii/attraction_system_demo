@@ -2218,7 +2218,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="announcement-card ${a.priority === 'urgent' ? 'urgent' : a.type === 'weather' ? 'weather' : ''}" data-id="${a.id}">
         <div class="announcement-card-header">
           <span class="announcement-type-badge ${a.priority === 'urgent' ? 'urgent' : a.type === 'weather' ? 'weather' : 'info'}">
-            ${a.type.toUpperCase()} • ${a.priority.toUpperCase()}
+            ${String(a.type || 'info').toUpperCase()} • ${String(a.priority || 'normal').toUpperCase()}
           </span>
           <span class="announcement-time">${a.timestamp}</span>
         </div>
@@ -2232,19 +2232,22 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
   }
 
-  dispatchForm?.addEventListener('submit', (e) => {
+  dispatchForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const title = document.getElementById('dispatchTitle')?.value;
-    const type = document.getElementById('dispatchType')?.value;
+    const title = document.getElementById('dispatchTitle')?.value.trim();
+    const type = document.getElementById('dispatchType')?.value || 'info';
     const targetSelect = document.getElementById('dispatchTargetSelect');
-    const target = targetSelect?.options[targetSelect.selectedIndex]?.text || 'All Attractions';
-    const text = document.getElementById('dispatchBody')?.value;
+    const target = targetSelect?.options[targetSelect.selectedIndex]?.text || 'Broadcast to All Attractions';
+    const text = document.getElementById('dispatchBody')?.value.trim();
     const priority = document.querySelector('input[name="dispatchPriority"]:checked')?.value || 'normal';
 
     if (!title || !text) {
       TourismHubDialog.alert('Please fill out all required announcement fields.', { title: 'Missing Fields' });
       return;
     }
+
+    const submitBtn = dispatchForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     const newAnnouncement = {
       id: `ann-${Date.now()}`,
@@ -2257,16 +2260,35 @@ document.addEventListener('DOMContentLoaded', () => {
       active: true
     };
 
-    if (window.TourismHubStore) {
-      TourismHubStore.addAnnouncement(newAnnouncement);
-      announcementsList = TourismHubStore.getAnnouncements();
-    } else {
-      announcementsList.unshift(newAnnouncement);
-    }
+    try {
+      let syncedOk = true;
+      if (window.TourismHubSupabase && typeof TourismHubSupabase.insertAnnouncement === 'function' && TourismHubSupabase.isReady()) {
+        const res = await TourismHubSupabase.insertAnnouncement(newAnnouncement);
+        if (res && res.success && res.data) {
+          newAnnouncement.id = res.data.id || newAnnouncement.id;
+        } else {
+          syncedOk = false;
+          showToast(`Broadcast failed to save: ${(res && res.message) || 'Database error'}`);
+        }
+      }
 
-    showToast(`Broadcasted announcement: "${title}"`);
-    dispatchForm.reset();
-    renderAnnouncementsFeed();
+      if (syncedOk) {
+        if (window.TourismHubStore) {
+          const cur = TourismHubStore.getAnnouncements();
+          cur.unshift(newAnnouncement);
+          TourismHubStore.saveAnnouncements(cur);
+          announcementsList = TourismHubStore.getAnnouncements();
+        } else {
+          announcementsList.unshift(newAnnouncement);
+        }
+        showToast(`Broadcasted advisory: "${title}"`);
+        dispatchForm.reset();
+        renderAnnouncementsFeed();
+        updateOverviewStats();
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   window.deactivateAnnouncement = function(id) {

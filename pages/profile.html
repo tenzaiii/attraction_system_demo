@@ -357,16 +357,23 @@
             
             <!-- Appearance & Theme Settings -->
             <div class="settings-group-card">
-              <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Appearance & Visuals</h3>
-              <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1.25rem;">Personalize how the AttractionEase interface looks across all your devices.</p>
+              <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 1rem;">Appearance & Visuals</h3>
 
-              <div class="settings-row">
+              <div class="settings-row" style="border-bottom: none;">
                 <div>
                   <strong style="color: var(--text-main); font-size: 0.95rem;">Dark Mode Theme</strong>
-                  <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Switch between light aesthetic and high-contrast dark mode.</div>
                 </div>
                 <label class="switch-ui">
                   <input type="checkbox" id="themeToggle" onchange="toggleDarkMode(this.checked)">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row admin-only-feature" style="display: none;">
+                <div>
+                  <strong style="color: var(--text-main); font-size: 0.95rem;">Hide Admin Button</strong>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="hideAdminBtnToggle" onchange="window.toggleHideAdminBtn && window.toggleHideAdminBtn(this.checked)">
                   <span class="switch-slider"></span>
                 </label>
               </div>
@@ -374,7 +381,7 @@
 
             <!-- System & Version Information -->
             <div class="settings-group-card">
-              <div class="settings-row">
+              <div class="settings-row" style="border-bottom: none;">
                 <div>
                   <strong style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">System &amp; Version Information</strong>     
                 </div>
