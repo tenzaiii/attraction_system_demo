@@ -59,9 +59,7 @@
     if (!grid) return;
 
     const events = filterAndSortEvents(getAllEvents());
-    if (countEl) {
-      countEl.textContent = `Showing ${events.length} event${events.length === 1 ? '' : 's'}`;
-    }
+    
 
     if (!events.length) {
       grid.innerHTML = `

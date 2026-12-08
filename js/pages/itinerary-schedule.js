@@ -197,7 +197,7 @@ window.renderCapacityItineraryTracker = renderCapacityItineraryTracker;
   };
 
   const selectedDayEvents = eventsByDate.get(pageSelectedDateKey) || [];
-  let combinedHtml = `<div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e); margin-bottom: 0.4rem;">Events for ${escapeCalHtml(headingText)}</div>`;
+  let combinedHtml = '';
   if (selectedDayEvents.length > 0) {
     combinedHtml += selectedDayEvents.map(renderCalEventCard).join('');
   } else {

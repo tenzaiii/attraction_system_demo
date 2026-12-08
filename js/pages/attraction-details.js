@@ -111,8 +111,15 @@
     leafletAttrId = attr.id;
 
     L.marker([lat, lng]).addTo(leafletLayer).bindPopup(`<b>${mapEsc(attr.title)}</b>`);
+    window._attractionMapDefaultCenter = [lat, lng];
     leafletMap.setView([lat, lng], 15);
     setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 50);
+
+    window.resetAttractionMapView = function () {
+      if (leafletMap && Array.isArray(window._attractionMapDefaultCenter)) {
+        leafletMap.setView(window._attractionMapDefaultCenter, 15, { animate: true });
+      }
+    };
 
     const layer = leafletLayer;
     if (window.HotelEaseBranches) {
