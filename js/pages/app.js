@@ -108,27 +108,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ? TourismHubStore.getCatalog()
       : attractionsData;
 
-    const featured = Array.isArray(catalog) && catalog.length > 0
-      ? catalog.filter(item => item.status !== 'closed')
+    const openAttractions = Array.isArray(catalog) && catalog.length > 0
+      ? catalog.filter(item => item && item.type !== 'event' && item.status !== 'closed')
       : [];
-    const pool = featured.length > 0 ? featured : (Array.isArray(catalog) ? catalog : []);
-    const targetTypes = ['historical', 'spot', 'park', 'museum'];
-    const picked = [];
-    const usedIds = new Set();
-    targetTypes.forEach(t => {
-      const match = pool.find(item => String(item.type || '').toLowerCase() === t && !usedIds.has(item.id));
-      if (match) {
-        picked.push(match);
-        usedIds.add(match.id);
-      }
-    });
-    pool.forEach(item => {
-      if (picked.length < 4 && !usedIds.has(item.id)) {
-        picked.push(item);
-        usedIds.add(item.id);
-      }
-    });
-    heroLocationSlidesData = picked.slice(0, 4);
+    const featuredOnly = openAttractions.filter(item =>
+      Boolean(item.featured || item.isFeatured || item.is_featured || String(item.badge || '').toLowerCase() === 'featured')
+    );
+    heroLocationSlidesData = featuredOnly.length > 0 ? featuredOnly : openAttractions.slice(0, 4);
 
     if (heroLocationSlidesData.length === 0) {
       heroLocationCarousel.innerHTML = '';

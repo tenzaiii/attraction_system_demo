@@ -327,8 +327,11 @@
         if (!host || !window.TourismHubStore || typeof TourismHubStore.getCatalog !== 'function') return;
 
         const catalog = TourismHubStore.getCatalog() || [];
-        const featured = catalog.filter(a => a && a.isFeatured && a.type !== 'event');
-        const source = featured.length > 0 ? featured : catalog.filter(a => a && a.type !== 'event');
+        const openAttractions = catalog.filter(a => a && a.type !== 'event' && a.status !== 'closed');
+        const featured = openAttractions.filter(a =>
+          Boolean(a.featured || a.isFeatured || a.is_featured || String(a.badge || '').toLowerCase() === 'featured')
+        );
+        const source = featured.length > 0 ? featured : openAttractions;
         const images = source
           .map(a => (Array.isArray(a.images) && a.images[0]) || a.image)
           .filter(url => url && !String(url).includes('images.unsplash.com/photo-') && !String(url).includes('no-image.svg'));
