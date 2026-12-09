@@ -414,19 +414,29 @@ document.addEventListener('DOMContentLoaded', () => {
       const dateText = formatBannerEventDate(ev);
       const isActive = idx === currentEventSlideIndex;
 
+      const locLabel = ev.location && ev.attractionTitle && ev.attractionTitle.toLowerCase() !== String(ev.location).toLowerCase()
+        ? `${ev.attractionTitle} (${ev.location})`
+        : (ev.attractionTitle || ev.location || 'Featured Event');
+      const scheduleMeta = ev.operatingHours || ev.eventDate || 'Upcoming Event';
+
       return `
         <div class="swiper-slide">
-        <article class="event-banner-slide active" data-slide-index="${idx}" data-event-id="${esc(ev.id)}">
-          <img src="${esc(safeImg)}" alt="${esc(ev.title)}" class="event-banner-bg" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
-          <div class="event-banner-overlay"></div>
-          <div class="event-banner-content">
-            <div class="event-banner-meta-row">
-              <span class="event-banner-venue-pill">${esc(ev.attractionTitle || 'Featured Event')}${ev.location ? ' &bull; ' + esc(ev.location) : ''}</span>
+        <article class="event-banner-slide event-catalog-banner active" data-slide-index="${idx}" data-event-id="${esc(ev.id)}" onclick="window.location.href='${detailsHref}'" style="cursor: pointer;">
+          <img src="${esc(safeImg)}" alt="${esc(ev.title)}" class="event-catalog-banner-img" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.src='assets/no-image.svg'">
+          <div class="event-catalog-banner-scrim"></div>
+          <div class="event-catalog-banner-content event-banner-bottom-bar" style="padding-bottom: 2.35rem !important;">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.82rem; font-weight: 700; color: #5eead4; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); margin-bottom: 0.3rem;">${esc(locLabel)} &bull; ${esc(scheduleMeta)}</div>
+              <h3 style="margin: 0 0 0.3rem; font-size: clamp(1.2rem, 3.2vw, 1.55rem); font-weight: 800; line-height: 1.22; color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);">${esc(ev.title)}</h3>
+              <p style="margin: 0; font-size: 0.86rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 660px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                ${esc(ev.description || 'Experience this special upcoming cultural and tourism event.')}
+              </p>
             </div>
-            <h3 class="event-banner-title">${esc(ev.title)}</h3>
-            <p class="event-banner-desc">${esc(ev.description || 'Experience this special upcoming cultural and tourism event.')}</p>
-            <div class="event-banner-actions">
-              <a href="${detailsHref}" class="btn-event-banner-details">View Details</a>
+            <div style="flex-shrink: 0; display: flex; align-items: center;">
+              <a href="${detailsHref}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.84rem; padding: 0.6rem 1.25rem; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);">
+                <span>View Details</span>
+                <i class="bi bi-arrow-right" style="font-size: 14px;" aria-hidden="true"></i>
+              </a>
             </div>
           </div>
         </article>

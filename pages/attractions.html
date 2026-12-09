@@ -385,7 +385,6 @@
                 class="clear-filters-btn"
                 onclick="window.clearAttractionsFilters()"
               >
-                <i class="bi bi-x-circle" style="font-size: 14px;" aria-hidden="true"></i>
                 <span>Clear Filters</span>
               </button>
             </div>
@@ -415,6 +414,11 @@
                 <button class="portal-filter-tab" data-event-filter="free">Free Entry</button>
               </div>
               <div class="portal-dropdown-group">
+                <select class="portal-select" id="eventsLocationFilter" aria-label="Filter events by location">
+                  <option value="all">All Locations</option>
+                  <option value="Manila">Manila</option>
+                  <option value="Quezon City">Quezon City</option>
+                </select>
                 <select class="portal-select" id="eventsSortSelect" aria-label="Sort events">
                   <option value="soonest">Soonest Date</option>
                   <option value="capacity">Most Available Slots</option>

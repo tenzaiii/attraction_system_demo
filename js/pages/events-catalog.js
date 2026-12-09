@@ -1,5 +1,6 @@
 (function () {
   let activeFilter = 'all';
+  let activeLocation = 'all';
   let activeSort = 'soonest';
   let searchQuery = '';
 
@@ -34,6 +35,10 @@
         const hay = `${ev.title || ''} ${ev.attractionTitle || ''} ${ev.location || ''} ${ev.description || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
+      if (activeLocation !== 'all') {
+        const loc = String(ev.location || '').toLowerCase();
+        if (!loc.includes(activeLocation.toLowerCase())) return false;
+      }
       if (activeFilter === 'free') {
         const adm = String(ev.admission || 'Free').toLowerCase();
         if (!adm.includes('free') && adm !== '0' && adm !== '₱0') return false;
@@ -58,8 +63,24 @@
     const countEl = document.getElementById('eventsCatalogCount');
     if (!grid) return;
 
-    const events = filterAndSortEvents(getAllEvents());
-    
+    const allEvents = getAllEvents();
+    if (!allEvents.length && !window.__eventsDirectFetchTried && window.TourismHubSupabase && typeof TourismHubSupabase.fetchEvents === 'function' && TourismHubSupabase.isReady()) {
+      window.__eventsDirectFetchTried = true;
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+          Loading events...
+        </div>
+      `;
+      TourismHubSupabase.fetchEvents().then(evList => {
+        if (Array.isArray(evList) && evList.length > 0 && window.TourismHubStore && typeof TourismHubStore.saveEvents === 'function') {
+          TourismHubStore.saveEvents(evList);
+        }
+        renderEventsCatalog();
+      });
+      return;
+    }
+
+    const events = filterAndSortEvents(allEvents);
 
     if (!events.length) {
       grid.innerHTML = `
@@ -89,19 +110,29 @@
       const scheduleMeta = (timeStr && dateStr && timeStr.toLowerCase().includes(dateStr.toLowerCase()))
         ? timeStr
         : (dateStr && timeStr && dateStr !== timeStr ? `${dateStr} · ${timeStr}` : (timeStr || dateStr || 'TBA'));
+      const isTbaCap = ev.status === 'tba' || cap <= 0;
+      const remaining = Math.max(0, cap - booked);
+      const slotsText = isTbaCap ? 'Slots: TBA' : `${remaining.toLocaleString()} / ${cap.toLocaleString()} slots left`;
+      const locLabel = ev.location && venue.toLowerCase() !== String(ev.location).toLowerCase()
+        ? `${venue} (${ev.location})`
+        : venue;
+
       return `
         <article class="event-catalog-banner" onclick="window.location.href='${evUrl}'" style="cursor: pointer;">
           <img src="${thumb}" alt="${esc(ev.title)}" class="event-catalog-banner-img" loading="lazy" decoding="async" onerror="this.src='../assets/no-image.svg'">
           <div class="event-catalog-banner-scrim"></div>
-          <div class="event-catalog-banner-content">
-            <div style="font-size: 0.8rem; font-weight: 700; color: #5eead4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-bottom: 0.35rem;">${esc(venue)} &bull; ${esc(scheduleMeta)}</div>
-            <h3 style="margin: 0 0 0.4rem; font-size: clamp(1.1rem, 3.8vw, 1.35rem); font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">${esc(ev.title)}</h3>
-            <p style="margin: 0 0 0.85rem; font-size: 0.85rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 680px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-              ${esc(ev.description || 'Join this special scheduled tourism event.')}
-            </p>
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-              <a href="${evUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.8rem; padding: 0.5rem 1.05rem; border-radius: 999px;">
-                View Details
+          <div class="event-catalog-banner-content event-banner-bottom-bar">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.82rem; font-weight: 700; color: #5eead4; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); margin-bottom: 0.3rem;">${esc(locLabel)} &bull; ${esc(scheduleMeta)}</div>
+              <h3 style="margin: 0 0 0.3rem; font-size: clamp(1.15rem, 3.2vw, 1.45rem); font-weight: 800; line-height: 1.22; color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);">${esc(ev.title)}</h3>
+              <p style="margin: 0; font-size: 0.84rem; color: rgba(255, 255, 255, 0.92); line-height: 1.45; max-width: 660px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                ${esc(ev.description || 'Join this special scheduled tourism event.')}
+              </p>
+            </div>
+            <div style="flex-shrink: 0; display: flex; align-items: center;">
+              <a href="${evUrl}" onclick="event.stopPropagation();" class="btn-primary-blue" style="text-decoration: none; font-size: 0.82rem; padding: 0.58rem 1.2rem; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);">
+                <span>View Details</span>
+                <i class="bi bi-arrow-right" style="font-size: 14px;" aria-hidden="true"></i>
               </a>
             </div>
           </div>
@@ -121,8 +152,11 @@
 
   window.resetEventsCatalogFilters = function () {
     activeFilter = 'all';
+    activeLocation = 'all';
     activeSort = 'soonest';
     searchQuery = '';
+    const locSel = document.getElementById('eventsLocationFilter');
+    if (locSel) locSel.value = 'all';
     const input = document.getElementById('eventsSearchInput');
     if (input) input.value = '';
     const sortEl = document.getElementById('eventsSortSelect');
@@ -162,6 +196,14 @@
       });
     });
 
+    const locSel = document.getElementById('eventsLocationFilter');
+    if (locSel) {
+      locSel.addEventListener('change', () => {
+        activeLocation = locSel.value || 'all';
+        renderEventsCatalog();
+      });
+    }
+
     const sortEl = document.getElementById('eventsSortSelect');
     if (sortEl) {
       sortEl.addEventListener('change', () => {
@@ -173,8 +215,12 @@
     initEventsSearchInput();
     renderEventsCatalog();
 
-    if (window.TourismHubStore && typeof TourismHubStore.onSync === 'function') {
-      TourismHubStore.onSync(renderEventsCatalog);
+    // Re-render live whenever Supabase finishes syncing or local store updates events
+    window.addEventListener('supabaseSyncComplete', renderEventsCatalog);
+    if (window.TourismHubStore && typeof TourismHubStore.subscribe === 'function') {
+      TourismHubStore.subscribe((key) => {
+        if (!key || key.includes('events')) renderEventsCatalog();
+      });
     }
   }
 

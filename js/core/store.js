@@ -456,7 +456,7 @@ window.appUrl = function (target) {
       const data = localStorage.getItem(key);
       const parsed = data ? JSON.parse(data) : defaultVal;
       // Re-hydrate any stripped base64 images from sessionStorage
-      if (key === KEYS.CATALOG && Array.isArray(parsed)) {
+      if ((key === KEYS.CATALOG || key === KEYS.EVENTS) && Array.isArray(parsed)) {
         const hydrated = parsed.map(item => {
           if (item && item.id && (!item.image || item.image === 'assets/no-image.svg')) {
             const cached = getCachedImage(item.id);
@@ -480,8 +480,8 @@ window.appUrl = function (target) {
   function setItem(key, val) {
     memoryCache.set(key, val);
 
-    // If saving catalog with base64 images, save full image strings to sessionStorage first
-    if (key === KEYS.CATALOG && Array.isArray(val)) {
+    // If saving catalog or events with base64 images, save full image strings to sessionStorage first
+    if ((key === KEYS.CATALOG || key === KEYS.EVENTS) && Array.isArray(val)) {
       val.forEach(item => {
         if (item && item.id && item.image && item.image.startsWith('data:')) {
           saveCachedImage(item.id, item.image);
@@ -493,8 +493,8 @@ window.appUrl = function (target) {
       localStorage.setItem(key, JSON.stringify(val));
     } catch (e) {
       console.warn('TourismHubStore: Failed to write to localStorage (relying on memory cache):', e);
-      // Try stripped storage if catalog exceeds quota: store without large data URLs
-      if (key === KEYS.CATALOG && Array.isArray(val)) {
+      // Try stripped storage if catalog/events exceeds quota: store without large data URLs
+      if ((key === KEYS.CATALOG || key === KEYS.EVENTS) && Array.isArray(val)) {
         try {
           const stripped = val.map(item => ({
             ...item,
@@ -571,7 +571,7 @@ window.appUrl = function (target) {
       const rawEvents = getItem(KEYS.EVENTS, null);
       if (Array.isArray(rawEvents)) {
         const cleanedEvents = rawEvents
-          .filter(item => item && item.id && !LEGACY_REMOVED_IDS.has(item.id) && (item.parentAttractionId || item.badge))
+          .filter(item => item && item.id && !LEGACY_REMOVED_IDS.has(item.id))
           .map(normalizeEventItem);
         setItem(KEYS.EVENTS, cleanedEvents);
       }
@@ -627,9 +627,6 @@ window.appUrl = function (target) {
       setItem(KEYS.CATALOG, mergedCatalog);
       preloadAttractionImages(mergedCatalog);
     }
-
-    setItem(KEYS.EVENTS, remoteEvents);
-    preloadAttractionImages(remoteEvents);
   }
 
   // Preload image assets into browser cache to prevent layout jumps & sluggish rendering
@@ -1709,43 +1706,126 @@ window.appUrl = function (target) {
       const lastSyncUser = sessionStorage.getItem('tourismhub_last_sync_user') || '';
       const cachedCatalog = getItem(KEYS.CATALOG, []);
       const isSameUser = lastSyncUser === currentSyncUser;
-      const isCacheFresh = !force && isSameUser && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
+      const cachedEvents = getItem(KEYS.EVENTS, []);
+      const isCacheFresh = !force && isSameUser && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && Array.isArray(cachedEvents) && cachedEvents.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
 
       try {
         if (!isCacheFresh) {
-          console.log('⚡ [Store] Syncing Supabase data in parallel...');
-          const isAdminPage = /\/pages\/admin\//i.test(window.location.pathname || '');
+          const path = (window.location.pathname || '').toLowerCase();
+          const params = new URLSearchParams(window.location.search || '');
+          const isAdminPage = /\/pages\/admin\//.test(path);
+          const isEventsMode = path.endsWith('event-details.html') || (path.endsWith('attractions.html') && params.get('mode') === 'events');
+          const isAttractionsMode = path.endsWith('attractions.html') && params.get('mode') !== 'events';
+          const isPassesPage = path.endsWith('passes.html');
+          const isNotificationsPage = path.endsWith('notifications.html');
+          const isAboutPage = path.endsWith('about.html');
+          const isCapacityPage = path.endsWith('capacity.html');
           const shouldFetchPasses = Boolean(activeUser) || isAdminPage;
+          const shouldFetchSlots = isAdminPage || isCapacityPage;
 
-          const [remoteCatalog, remoteEvents, remoteAnnouncements, remotePasses, remoteSlots, remoteProfile] = await Promise.all([
-            TourismHubSupabase.fetchCatalog(),
-            typeof TourismHubSupabase.fetchEvents === 'function' ? TourismHubSupabase.fetchEvents() : Promise.resolve(null),
-            TourismHubSupabase.fetchAnnouncements(),
-            shouldFetchPasses ? TourismHubSupabase.fetchPasses() : Promise.resolve(null),
-            typeof TourismHubSupabase.fetchCapacitySlots === 'function' ? TourismHubSupabase.fetchCapacitySlots() : Promise.resolve(null),
-            (activeUser && activeUser.email && typeof TourismHubSupabase.getProfileByEmail === 'function')
-              ? TourismHubSupabase.getProfileByEmail(activeUser.email)
-              : Promise.resolve(null)
-          ]);
+          console.log(`⚡ [Store] Priority-syncing Supabase for ${isEventsMode ? 'events' : isAttractionsMode ? 'attractions' : path || 'home'}...`);
 
-          if (Array.isArray(remoteCatalog)) {
-            syncCatalogAndEventsFromRemote(remoteCatalog);
-          }
-          if (Array.isArray(remoteEvents)) {
-            const normalizedRemoteEvents = remoteEvents.map(normalizeEventItem);
-            setItem(KEYS.EVENTS, normalizedRemoteEvents);
-          }
-          if (Array.isArray(remoteAnnouncements) && remoteAnnouncements.length > 0) {
-            setItem(KEYS.ANNOUNCEMENTS, remoteAnnouncements);
-          }
-          if (remotePasses && typeof remotePasses === 'object' && Object.keys(remotePasses).length > 0) {
-            const localPasses = getItem(KEYS.PASSES, DEFAULT_PASSES);
-            setItem(KEYS.PASSES, { ...localPasses, ...remotePasses });
-            window.dispatchEvent(new CustomEvent('passesUpdated'));
-          }
-          if (remoteSlots && typeof remoteSlots === 'object' && Object.keys(remoteSlots).length > 0) {
-            const localSlots = getItem(KEYS.CAPACITY, DEFAULT_CAPACITY);
-            setItem(KEYS.CAPACITY, { ...localSlots, ...remoteSlots });
+          const fetchAndApplyEvents = () => (typeof TourismHubSupabase.fetchEvents === 'function'
+            ? TourismHubSupabase.fetchEvents().then(evList => {
+                if (Array.isArray(evList)) {
+                  setItem(KEYS.EVENTS, evList.map(normalizeEventItem));
+                  window.dispatchEvent(new CustomEvent('supabaseSyncComplete'));
+                }
+                return evList;
+              })
+            : Promise.resolve(null));
+
+          const fetchAndApplyCatalog = () => TourismHubSupabase.fetchCatalog().then(catList => {
+            if (Array.isArray(catList)) {
+              syncCatalogAndEventsFromRemote(catList);
+              window.dispatchEvent(new CustomEvent('supabaseSyncComplete'));
+            }
+            return catList;
+          });
+
+          const fetchAndApplyAnnouncements = () => TourismHubSupabase.fetchAnnouncements().then(annList => {
+            if (Array.isArray(annList) && annList.length > 0) {
+              setItem(KEYS.ANNOUNCEMENTS, annList);
+              window.dispatchEvent(new CustomEvent('supabaseSyncComplete'));
+            }
+            return annList;
+          });
+
+          const fetchAndApplyPasses = () => (shouldFetchPasses
+            ? TourismHubSupabase.fetchPasses().then(pObj => {
+                if (pObj && typeof pObj === 'object' && Object.keys(pObj).length > 0) {
+                  const localPasses = getItem(KEYS.PASSES, DEFAULT_PASSES);
+                  setItem(KEYS.PASSES, { ...localPasses, ...pObj });
+                  window.dispatchEvent(new CustomEvent('passesUpdated'));
+                }
+                return pObj;
+              })
+            : Promise.resolve(null));
+
+          const fetchAndApplySlots = () => (shouldFetchSlots && typeof TourismHubSupabase.fetchCapacitySlots === 'function'
+            ? TourismHubSupabase.fetchCapacitySlots().then(sObj => {
+                if (sObj && typeof sObj === 'object' && Object.keys(sObj).length > 0) {
+                  const localSlots = getItem(KEYS.CAPACITY, DEFAULT_CAPACITY);
+                  setItem(KEYS.CAPACITY, { ...localSlots, ...sObj });
+                }
+                return sObj;
+              })
+            : Promise.resolve(null));
+
+          const fetchAndApplyProfile = () => ((activeUser && activeUser.email && typeof TourismHubSupabase.getProfileByEmail === 'function')
+            ? TourismHubSupabase.getProfileByEmail(activeUser.email)
+            : Promise.resolve(null));
+
+          // Stage 1: Fetch the page's primary data FIRST so UI paints immediately
+          let remoteProfile = null;
+          if (isEventsMode) {
+            await fetchAndApplyEvents();
+            const [, , , , prof] = await Promise.all([
+              fetchAndApplyCatalog(),
+              fetchAndApplyAnnouncements(),
+              fetchAndApplyPasses(),
+              fetchAndApplySlots(),
+              fetchAndApplyProfile()
+            ]);
+            remoteProfile = prof;
+          } else if (isAttractionsMode || isAboutPage) {
+            await fetchAndApplyCatalog();
+            const [, , , , prof] = await Promise.all([
+              isAboutPage ? Promise.resolve(null) : fetchAndApplyEvents(),
+              isAboutPage ? Promise.resolve(null) : fetchAndApplyAnnouncements(),
+              isAboutPage ? Promise.resolve(null) : fetchAndApplyPasses(),
+              Promise.resolve(null),
+              fetchAndApplyProfile()
+            ]);
+            remoteProfile = prof;
+          } else if (isPassesPage) {
+            await fetchAndApplyPasses();
+            const [, , , prof] = await Promise.all([
+              fetchAndApplyCatalog(),
+              fetchAndApplyEvents(),
+              fetchAndApplyAnnouncements(),
+              fetchAndApplyProfile()
+            ]);
+            remoteProfile = prof;
+          } else if (isNotificationsPage) {
+            await fetchAndApplyAnnouncements();
+            const [, , , prof] = await Promise.all([
+              fetchAndApplyCatalog(),
+              fetchAndApplyEvents(),
+              fetchAndApplyPasses(),
+              fetchAndApplyProfile()
+            ]);
+            remoteProfile = prof;
+          } else {
+            const [, , , , , prof] = await Promise.all([
+              fetchAndApplyCatalog(),
+              fetchAndApplyEvents(),
+              fetchAndApplyAnnouncements(),
+              fetchAndApplyPasses(),
+              fetchAndApplySlots(),
+              fetchAndApplyProfile()
+            ]);
+            remoteProfile = prof;
           }
           if (remoteProfile && activeUser) {
             const userKey = activeUser.email || activeUser.id;
@@ -2076,15 +2156,16 @@ window.appUrl = function (target) {
       } catch (_) {}
     };
 
+    // Start Supabase sync immediately (don't wait for DOMContentLoaded) so data is already arriving while HTML parses
+    TourismHubStore.initOnlineSync();
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         triggerInitialPreload();
-        TourismHubStore.initOnlineSync();
       });
     } else {
       setTimeout(() => {
         triggerInitialPreload();
-        TourismHubStore.initOnlineSync();
       }, 0);
     }
   }

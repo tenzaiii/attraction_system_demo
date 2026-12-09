@@ -827,14 +827,25 @@
 
     async fetchEvents() {
       if (!supabaseClient) return null;
+      const cols = 'id,title,parent_attraction_id,attraction_title,category,location,event_date,operating_hours,admission,price,fee_tiers,capacity_per_slot,status,description,image,images,created_at';
       try {
-        const { data, error } = await supabaseClient
+        let { data, error } = await supabaseClient
           .from('events')
-          .select('*')
+          .select(cols)
           .order('created_at', { ascending: false });
-        if (error) return null;
+        if (error) {
+          console.warn('⚠️ [Supabase] fetchEvents ordered query failed, retrying unordered:', error.message);
+          const retry = await supabaseClient.from('events').select(cols);
+          data = retry.data;
+          error = retry.error;
+        }
+        if (error) {
+          console.warn('⚠️ [Supabase] fetchEvents failed:', error.message);
+          return null;
+        }
         return Array.isArray(data) ? data.map(r => this.mapEventFromDb(r)) : [];
-      } catch (_) {
+      } catch (err) {
+        console.warn('⚠️ [Supabase] fetchEvents exception:', err.message || err);
         return null;
       }
     },
