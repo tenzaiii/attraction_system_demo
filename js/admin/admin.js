@@ -105,38 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Announcements & Dispatch Store (Synchronized with TourismHubStore)
   let announcementsList = (window.TourismHubStore && typeof TourismHubStore.getAnnouncements === 'function')
     ? TourismHubStore.getAnnouncements()
-    : [
-    {
-      id: 'ann-1',
-      type: 'weather',
-      priority: 'urgent',
-      title: 'Gale Warning & High Waves Alert for Palawan Marine Tours',
-      text: 'PAGASA has issued a regional marine advisory. Kayak departures at Big Lagoon and Small Lagoon are temporarily suspended until 02:00 PM for passenger safety.',
-      target: 'Big Lagoon Marine Sanctuary',
-      timestamp: '25 mins ago',
-      active: true
-    },
-    {
-      id: 'ann-2',
-      type: 'schedule',
-      priority: 'normal',
-      title: 'Extended Operating Hours for Intramuros Night Walking Tour',
-      text: 'Due to high evening demand, gate hours for Fort Santiago and the Plaza Roma ramparts have been extended until 08:30 PM this Saturday.',
-      target: 'Intramuros Walled City Heritage',
-      timestamp: '2 hours ago',
-      active: true
-    },
-    {
-      id: 'ann-3',
-      type: 'info',
-      priority: 'normal',
-      title: 'Pahiyas Festival Route & Traffic Advisory',
-      text: 'Designated tourist parking is now active at Lucban Bypass Road. Electric shuttles depart every 10 minutes directly to the town plaza.',
-      target: 'Pahiyas Harvest Celebration',
-      timestamp: 'Yesterday',
-      active: true
-    }
-  ];
+    : [];
 
   // ==========================================================================
   //  2. Navigation & Tab Switching
@@ -534,40 +503,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return photo || '../../assets/no-image.svg';
   }
 
-  function updateAdminMapEmbedPreview(showFallback = false) {
-    const featuredSel = document.getElementById('attrFormFeatured');
-    if (featuredSel) featuredSel.value = 'false';
-    const mapInput = document.getElementById('attrFormMapEmbed');
-    const previewWrap = document.getElementById('attrMapEmbedPreviewWrap');
-    const previewIframe = document.getElementById('attrMapEmbedPreviewIframe');
-    if (!mapInput || !previewWrap || !previewIframe) return;
-
-    const rawVal = mapInput.value.trim();
-    if (!rawVal && !showFallback) {
-      previewWrap.style.display = 'none';
-      previewIframe.src = 'about:blank';
-      return;
-    }
-
-    const titleVal = document.getElementById('attrFormTitle')?.value.trim() || 'Metro Manila Attraction';
-    const locVal = document.getElementById('attrFormLocation')?.value || 'Manila';
-    const resolvedUrl = (window.TourismHubStore && typeof TourismHubStore.normalizeMapEmbedUrl === 'function')
-      ? TourismHubStore.normalizeMapEmbedUrl(rawVal, titleVal, locVal)
-      : `https://www.openstreetmap.org/search?query=${encodeURIComponent(rawVal || `${titleVal}, ${locVal}, Philippines`)}`;
-
-    previewIframe.src = resolvedUrl;
-    previewWrap.style.display = 'block';
-  }
-
-  document.getElementById('attrTestMapEmbedBtn')?.addEventListener('click', () => {
-    updateAdminMapEmbedPreview(true);
-  });
-  document.getElementById('attrFormMapEmbed')?.addEventListener('blur', () => {
-    if (document.getElementById('attrFormMapEmbed')?.value.trim()) {
-      updateAdminMapEmbedPreview(false);
-    }
-  });
-
   async function fetchNominatimCoords(title, location) {
     const cleanTitle = String(title || '').replace(/\s*[(&•·-].*$/, '').trim();
     const loc = String(location || 'Manila').trim();
@@ -642,7 +577,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const lngInput = document.getElementById('attrFormLng');
     if (latInput) latInput.value = '';
     if (lngInput) lngInput.value = '';
-    updateAdminMapEmbedPreview(false);
     document.getElementById('attractionModalTitle').textContent = 'Catalog New Attraction';
     attractionModal?.classList.add('active');
     if (typeof window.renderAdminAttrLeafletMap === 'function') {
@@ -755,7 +689,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const lngInput = document.getElementById('attrFormLng');
     if (latInput) latInput.value = (item.latitude !== undefined && item.latitude !== null && !isNaN(Number(item.latitude))) ? item.latitude : '';
     if (lngInput) lngInput.value = (item.longitude !== undefined && item.longitude !== null && !isNaN(Number(item.longitude))) ? item.longitude : '';
-    updateAdminMapEmbedPreview(Boolean(item.rawMapEmbed));
 
     // Load existing picture (max 1)
     adminSelectedPhotos = (Array.isArray(item.images) ? [...item.images] : (item.image ? [item.image] : []))

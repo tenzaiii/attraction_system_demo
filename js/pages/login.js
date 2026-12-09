@@ -39,17 +39,6 @@ window.togglePassword = function (inputId, btn) {
   }
 };
 
-window.quickFillUnified = function (email, pwd) {
-  const emailInput = document.getElementById('signInEmail');
-  const pwdInput = document.getElementById('signInPassword');
-  if (emailInput) emailInput.value = email;
-  if (pwdInput) pwdInput.value = pwd;
-  window.switchTab('signin');
-  submitUnifiedLogin(email, pwd);
-};
-
-window.quickFillClient = window.quickFillUnified;
-
 function clearAlerts() {
   const alertBox = document.getElementById('formAlert');
   if (alertBox) {
