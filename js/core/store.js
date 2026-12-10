@@ -480,31 +480,36 @@ window.appUrl = function (target) {
   function setItem(key, val) {
     memoryCache.set(key, val);
 
-    // If saving catalog or events with base64 images, save full image strings to sessionStorage first
+    let storageVal = val;
+
+    // Proactively keep large base64 data URLs out of localStorage (store them in sessionStorage instead)
     if ((key === KEYS.CATALOG || key === KEYS.EVENTS) && Array.isArray(val)) {
-      val.forEach(item => {
-        if (item && item.id && item.image && item.image.startsWith('data:')) {
+      storageVal = val.map(item => {
+        if (!item) return item;
+        const hasLargeImg = typeof item.image === 'string' && item.image.startsWith('data:') && item.image.length > 2048;
+        if (hasLargeImg && item.id) {
           saveCachedImage(item.id, item.image);
         }
+        const cleanedImages = Array.isArray(item.images)
+          ? item.images.map(img => (typeof img === 'string' && img.startsWith('data:') && img.length > 2048) ? 'assets/no-image.svg' : img)
+          : item.images;
+        return hasLargeImg
+          ? { ...item, image: 'assets/no-image.svg', images: cleanedImages }
+          : (cleanedImages !== item.images ? { ...item, images: cleanedImages } : item);
       });
     }
 
     try {
-      localStorage.setItem(key, JSON.stringify(val));
+      localStorage.setItem(key, JSON.stringify(storageVal));
     } catch (e) {
-      console.warn('TourismHubStore: Failed to write to localStorage (relying on memory cache):', e);
-      // Try stripped storage if catalog/events exceeds quota: store without large data URLs
-      if ((key === KEYS.CATALOG || key === KEYS.EVENTS) && Array.isArray(val)) {
-        try {
-          const stripped = val.map(item => ({
-            ...item,
-            image: (item.image && item.image.startsWith('data:')) ? 'assets/no-image.svg' : item.image,
-            images: (Array.isArray(item.images))
-              ? item.images.map(img => (img && img.startsWith('data:')) ? 'assets/no-image.svg' : img)
-              : ['assets/no-image.svg']
-          }));
-          localStorage.setItem(key, JSON.stringify(stripped));
-        } catch (_) {}
+      // Prune stale legacy cache keys if browser quota is tight, then retry once
+      try {
+        ['tourismhub_catalog_v1', 'tourismhub_events_v1', 'tourismhub_passes_v1', 'tourismhub_announcements_v1', 'tourismhub_capacity_v1'].forEach(k => {
+          if (k !== key) localStorage.removeItem(k);
+        });
+        localStorage.setItem(key, JSON.stringify(storageVal));
+      } catch (_) {
+        // Rely cleanly on in-memory cache without noisy console errors
       }
     }
     // Dispatch a synthetic storage event for same-window listeners

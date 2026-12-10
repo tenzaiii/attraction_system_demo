@@ -123,7 +123,7 @@ function renderEmbeddedEventsCalendar() {
               <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--primary, #0f766e); color: #fff; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx + 1}</span>
               <img src="${img}" alt="${item.title}" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
               <div>
-                <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
+                <a href="../pages/${(item.type === 'event' || item.eventDate || item.parentAttractionId) ? 'event-details.html' : 'attraction-details.html'}?id=${encodeURIComponent(item.id)}" style="font-weight: 700; color: var(--text-main); text-decoration: none; font-size: 0.92rem;">${item.title}</a>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'}</div>
               </div>
             </div>
@@ -201,14 +201,7 @@ window.renderCapacityItineraryTracker = renderCapacityItineraryTracker;
   if (selectedDayEvents.length > 0) {
     combinedHtml += selectedDayEvents.map(renderCalEventCard).join('');
   } else {
-    combinedHtml += `<div class="schedule-day-empty" style="padding: 0.85rem; margin-bottom: 0.75rem;"><p style="margin: 0;">No events scheduled for <strong>${escapeCalHtml(headingText)}</strong>.</p></div>`;
-  }
-
-  combinedHtml += `<div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 0.9rem 0 0.45rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">All Upcoming Events (${allEvents.length})</div>`;
-  if (allEvents.length > 0) {
-    combinedHtml += allEvents.map(renderCalEventCard).join('');
-  } else {
-    combinedHtml += `<div class="schedule-day-empty" style="padding: 0.85rem;"><p style="margin: 0;">No upcoming events scheduled.</p></div>`;
+    combinedHtml += `<div class="schedule-day-empty" style="padding: 0.85rem;"><p style="margin: 0;">No events scheduled for <strong>${escapeCalHtml(headingText)}</strong>.</p></div>`;
   }
   eventsListEl.innerHTML = combinedHtml;
 }
@@ -582,7 +575,7 @@ function renderCapacityItineraryTracker() {
               <input type="checkbox" ${isVisited ? 'checked' : ''} onchange="TourismHubStore.toggleItineraryVisited('${item.id}'); renderCapacityItineraryTracker();" title="Mark as visited" style="width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
               <img src="${img}" alt="${item.title}" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'" style="width: 52px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; opacity: ${isVisited ? '0.65' : '1'};">
               <div>
-                <a href="../pages/attraction-details.html?id=${item.id}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
+                <a href="../pages/${(item.type === 'event' || item.eventDate || item.parentAttractionId) ? 'event-details.html' : 'attraction-details.html'}?id=${encodeURIComponent(item.id)}" style="font-weight: 700; color: var(--text-main); text-decoration: ${isVisited ? 'line-through' : 'none'}; opacity: ${isVisited ? '0.7' : '1'}; font-size: 0.92rem;">${item.title}</a>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">${item.location || 'Manila'}</div>
               </div>
             </div>

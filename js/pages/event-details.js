@@ -311,9 +311,9 @@
     window.closeEventBookingModal();
     if (window.TourismHubDialog && typeof TourismHubDialog.alert === 'function') {
       await TourismHubDialog.alert(`Your QR pass for "${activeEventObj.title}" (${partySize} guest${partySize > 1 ? 's' : ''}) has been generated and saved to your Profile!`, { title: 'Pass Confirmed', okText: 'View My Passes' });
-      window.location.href = '../pages/profile.html#passes';
+      window.location.href = '../pages/passes.html';
     } else {
-      window.location.href = '../pages/profile.html#passes';
+      window.location.href = '../pages/passes.html';
     }
   };
 

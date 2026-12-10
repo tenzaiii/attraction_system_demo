@@ -82,6 +82,21 @@
 
       // Render Attractions Grid
       if (catalog.length === 0) {
+        if (!window.__catalogDirectFetchTried && window.TourismHubSupabase && typeof TourismHubSupabase.fetchCatalog === 'function' && TourismHubSupabase.isReady()) {
+          window.__catalogDirectFetchTried = true;
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted); font-size: 0.9rem;">
+              Loading attractions...
+            </div>
+          `;
+          TourismHubSupabase.fetchCatalog().then(catList => {
+            if (Array.isArray(catList) && catList.length > 0 && window.TourismHubStore && typeof TourismHubStore.saveCatalog === 'function') {
+              TourismHubStore.saveCatalog(catList);
+            }
+            renderAttractionsPage();
+          });
+          return;
+        }
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border);">
             <h3 style="font-size: 1.05rem; color: var(--text-main); margin-bottom: 0.35rem;">No attractions available</h3>
@@ -105,7 +120,7 @@
 
           const fallbackImg = (item.image && !String(item.image).includes('images.unsplash.com/photo-'))
             ? item.image
-            : 'assets/no-image.svg';
+            : '../assets/no-image.svg';
           const locationStr = item.location || 'Manila';
           const hoursStr = item.operatingHours || '08:00 AM – 06:00 PM';
           const isFav = (typeof TourismHubStore.isFavorite === 'function') ? TourismHubStore.isFavorite(item.id) : false;
@@ -113,7 +128,7 @@
           return `
             <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" data-created="${item.created_at || item.createdAt || ''}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
               <div class="portal-item-media image-preload-wrapper" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View ${item.title} details">
-                <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='assets/no-image.svg';">
+                <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.onerror=null; this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='../assets/no-image.svg';">
                 <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
                         onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">
@@ -149,7 +164,7 @@
             const parentName = ev.attractionTitle || 'Attraction Event';
             return `
               <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href = (window.appUrl ? window.appUrl('event-details.html?id=${encodeURIComponent(ev.id)}') : 'pages/event-details.html?id=${encodeURIComponent(ev.id)}')" title="View ${parentName} & event details">
-                <img src="${(ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : 'assets/no-image.svg'}" alt="${ev.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="upcoming-event-img" onerror="this.src='assets/no-image.svg'">
+                <img src="${(ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : '../assets/no-image.svg'}" alt="${ev.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="upcoming-event-img" onerror="this.onerror=null; this.src='../assets/no-image.svg'">
                 <div class="upcoming-event-details">
                   <span class="upcoming-event-name">${ev.title}</span>
                   <span class="upcoming-event-time">
@@ -560,9 +575,11 @@
     refreshCurrentPage();
 
     // Listen for cross-tab and cross-page real-time sync from admin control
-    TourismHubStore.onSync((key) => {
-      refreshCurrentPage();
-    });
+    if (window.TourismHubStore && typeof TourismHubStore.subscribe === 'function') {
+      TourismHubStore.subscribe(() => {
+        refreshCurrentPage();
+      });
+    }
 
     // Listen for live Supabase sync and avatar updates
     window.addEventListener('supabaseSyncComplete', () => {

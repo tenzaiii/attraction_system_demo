@@ -201,7 +201,7 @@
             <span>Saved Favorites (${favCount})</span>
           </a>
 
-          <a href="${window.appUrl ? window.appUrl('profile.html#passes') : 'pages/profile.html#passes'}" class="dropdown-profile-item ${activeTab === 'passes' ? 'active' : ''}" data-profile-tab="passes" onclick="return navigateProfileSection(event, 'passes')">
+          <a href="${window.appUrl ? window.appUrl('passes.html') : 'pages/passes.html'}" class="dropdown-profile-item ${activeTab === 'passes' ? 'active' : ''}" data-profile-tab="passes">
             <i class="bi bi-qr-code-scan" style="font-size:18px" aria-hidden="true"></i>
             <span>My QR Passes (${passCount})</span>
           </a>

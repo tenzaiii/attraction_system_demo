@@ -211,20 +211,22 @@
             </button>
           </div>
         </div>
-        <div id="itineraryProgressWrap" style="display: none; margin: 0.25rem 0 0.5rem;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">
-            <span>Trip Progress</span>
-            <span id="itineraryProgressLabel">0 of 0 stops visited</span>
+        <div class="itinerary-side-panel">
+          <div id="itineraryProgressWrap" style="display: none; margin: 0 0 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">
+              <span>Trip Progress</span>
+              <span id="itineraryProgressLabel">0 of 0 stops visited</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
+              <div id="itineraryProgressFill" style="height: 100%; width: 0%; background: #10b981; border-radius: 999px; transition: width 0.3s ease;"></div>
+            </div>
           </div>
-          <div style="width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
-            <div id="itineraryProgressFill" style="height: 100%; width: 0%; background: #10b981; border-radius: 999px; transition: width 0.3s ease;"></div>
+          <div id="capacityItineraryList" style="display: flex; flex-direction: column; gap: 0.7rem; position: relative;"></div>
+          <div class="itinerary-side-actions" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
+            <button type="button" id="btnClearItinerary" class="btn-itinerary-clear" onclick="confirmClearItinerary()" style="display: none; padding: 0.52rem 1rem; border-radius: 10px; border: 1px solid #ef4444; background: #ef4444; color: #ffffff; font-size: 0.84rem; font-weight: 700; cursor: pointer;">Clear All</button>
+            <a href="attractions.html" class="btn-itinerary-add" style="display: inline-flex; align-items: center; padding: 0.52rem 1.05rem; border-radius: 10px; border: 1px solid #0f766e; background: #0f766e; color: #ffffff; font-size: 0.84rem; font-weight: 700; text-decoration: none;">Add Itinerary</a>
           </div>
         </div>
-        <div id="capacityItineraryList" style="display: flex; flex-direction: column; gap: 0.7rem; position: relative;"></div>
-      </div>
-      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
-        <button type="button" id="btnClearItinerary" class="btn-itinerary-clear" onclick="confirmClearItinerary()" style="display: none; padding: 0.52rem 1rem; border-radius: 10px; border: 1px solid #ef4444; background: #ef4444; color: #ffffff; font-size: 0.84rem; font-weight: 700; cursor: pointer;">Clear All</button>
-        <a href="attractions.html" class="btn-itinerary-add" style="display: inline-flex; align-items: center; padding: 0.52rem 1.05rem; border-radius: 10px; border: 1px solid #0f766e; background: #0f766e; color: #ffffff; font-size: 0.84rem; font-weight: 700; text-decoration: none;">Add Itinerary</a>
       </div>
     </section>
 
@@ -235,8 +237,7 @@
           <h2 class="schedule-section-heading">Events Calendar &amp; Daily Schedule</h2>
         </div>
         <div class="schedule-cal-quick-actions">
-          <button type="button" class="btn-outline-sm" id="pageCalTodayBtn">Today</button>
-          <button type="button" class="btn-outline-sm" id="pageCalAllEventsBtn">Show All Events</button>
+          <a href="attractions.html?mode=events" class="btn-outline-sm" style="text-decoration: none;">Show All Events</a>
         </div>
       </div>
 

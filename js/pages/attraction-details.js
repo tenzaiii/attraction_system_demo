@@ -20,7 +20,8 @@
   }
 
   // --- Leaflet map: attraction pin + nearby HotelEase branch pins ---
-  const NEARBY_KM = 5;
+  const NEARBY_KM = 3;
+  const MAX_NEARBY_HOTELS = 5;
   let leafletMap = null, leafletLayer = null, leafletAttrId = null;
 
   function mapEsc(s) {
@@ -127,11 +128,20 @@
         if (leafletLayer !== layer) return;
         const pts = [[lat, lng]];
         const icon = L.icon({ iconUrl: HotelEaseBranches.logo, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -22] });
-        branches.forEach(b => {
-          const bl = parseFloat(b.latitude), bg = parseFloat(b.longitude);
-          if (kmBetween(lat, lng, bl, bg) > NEARBY_KM) return;
+        const nearby = branches
+          .map(b => {
+            const bl = parseFloat(b.latitude), bg = parseFloat(b.longitude);
+            if (!Number.isFinite(bl) || !Number.isFinite(bg)) return null;
+            const dist = kmBetween(lat, lng, bl, bg);
+            return dist <= NEARBY_KM ? { b, bl, bg, dist } : null;
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, MAX_NEARBY_HOTELS);
+
+        nearby.forEach(({ b, bl, bg, dist }) => {
           L.marker([bl, bg], { icon }).addTo(layer).bindPopup(
-            `<b>${mapEsc(b.name)}</b><br>${mapEsc(b.address)}${b.contact ? '<br>' + mapEsc(b.contact) : ''}<br><i>HotelEase branch</i>`
+            `<b>${mapEsc(b.name)}</b><br>${mapEsc(b.address)}${b.contact ? '<br>' + mapEsc(b.contact) : ''}<br><i>HotelEase branch &bull; ${dist.toFixed(1)} km away</i>`
           );
           pts.push([bl, bg]);
         });
@@ -710,7 +720,7 @@
             <article class="other-loc-card" data-id="${item.id}" style="cursor: pointer;" onclick="if (!event.target.closest('button')) window.location.href='../pages/attraction-details.html?id=${item.id}'">
               <div class="other-loc-media">
                 <img src="${safeImg}" alt="${item.title}" class="other-loc-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='../assets/no-image.svg'">
-                <span class="other-loc-badge">${item.badge || item.category || 'Featured'}</span>
+                <span class="other-loc-badge ${String(item.badge || item.category || 'Featured').trim().toLowerCase() === 'featured' ? 'featured-pill' : ''}">${item.badge || item.category || 'Featured'}</span>
                 <button type="button" class="other-loc-fav-btn ${isFav ? 'saved' : ''}" 
                         title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
                         onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">

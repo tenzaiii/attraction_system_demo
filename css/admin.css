@@ -1266,9 +1266,30 @@ body {
     table-layout: fixed !important;
   }
 
-  .scans-table th,
+  .scans-table th:nth-child(1),
+  .scans-table td:nth-child(1) { width: 13%; }
+  .scans-table th:nth-child(2),
+  .scans-table td:nth-child(2) { width: 18%; }
+  .scans-table th:nth-child(3),
+  .scans-table td:nth-child(3) { width: 18%; }
+  .scans-table th:nth-child(4),
+  .scans-table td:nth-child(4) { width: 25%; }
+  .scans-table th:nth-child(5),
+  .scans-table td:nth-child(5) { width: 11%; }
+  .scans-table th:nth-child(6),
+  .scans-table td:nth-child(6) { width: 15%; }
+
+  .scans-table th {
+    padding: 0.5rem 0.22rem !important;
+    font-size: 0.64rem !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    line-height: 1.25 !important;
+  }
+
   .scans-table td {
-    padding: 0.5rem 0.28rem !important;
+    padding: 0.5rem 0.22rem !important;
     font-size: 0.66rem !important;
     white-space: normal !important;
     word-break: break-word !important;
