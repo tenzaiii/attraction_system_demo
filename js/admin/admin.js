@@ -239,10 +239,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusVal = catalogStatusFilter?.value || 'all';
 
     const filtered = catalogData.filter(item => {
-      const matchSearch = !searchTerm || 
-        item.title.toLowerCase().includes(searchTerm) || 
-        item.location.toLowerCase().includes(searchTerm) ||
-        item.description.toLowerCase().includes(searchTerm);
+      const matchSearch = !searchTerm ||
+        String(item.title || '').toLowerCase().includes(searchTerm);
       const matchCat = catVal === 'all' ||
         item.category === catVal ||
         item.type === mapCategoryToType(catVal);

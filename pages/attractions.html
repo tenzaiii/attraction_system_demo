@@ -337,7 +337,7 @@
           <div class="attractions-simple-search-bar" style="margin-bottom: 1rem;">
               <div class="portal-hero-search" style="max-width: 100%; background: var(--bg-card); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);">
               <i class="bi bi-search" style="font-size:18px" aria-hidden="true"></i>
-              <input type="text" id="attractionsSearchInput" placeholder="Search attractions or events..." autocomplete="off" style="color: var(--text-main);" />
+              <input type="text" id="attractionsSearchInput" placeholder="Search attractions by title..." autocomplete="off" style="color: var(--text-main);" />
               <button class="portal-hero-search-btn" id="attractionsSearchBtn" aria-label="Search">
                 <i class="bi bi-arrow-right" style="font-size:16px" aria-hidden="true"></i>
               </button>
@@ -401,7 +401,7 @@
             <div class="attractions-simple-search-bar" style="margin-bottom: 1rem;">
               <div class="portal-hero-search" style="position: relative; max-width: 100%; background: var(--bg-card); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
                 <i class="bi bi-search" style="font-size:18px" aria-hidden="true"></i>
-                <input type="text" id="eventsSearchInput" placeholder="Search events by title, venue, or location..." autocomplete="off" style="color: var(--text-main);">
+                <input type="text" id="eventsSearchInput" placeholder="Search events by title..." autocomplete="off" style="color: var(--text-main);">
                 <button class="portal-hero-search-btn" id="eventsSearchBtn" aria-label="Search events">
                   <i class="bi bi-arrow-right" style="font-size:16px" aria-hidden="true"></i>
                 </button>
@@ -433,310 +433,7 @@
       </div>
     </main>
 
-  <!-- ==========================================================================
-       Site Footer
-       ========================================================================== -->
-
-    <!-- Details & Reservation Modal -->
-    <div
-      class="modal-overlay"
-      id="itemDetailsModal"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="modal-dialog" style="max-width: 500px">
-        <div class="modal-header">
-          <h3 class="modal-title" id="modalItemTitle">Attraction Details</h3>
-          <button
-            class="modal-close"
-            onclick="closePortalModal('itemDetailsModal')"
-          >
-            &times;
-          </button>
-        </div>
-        <div class="modal-body" style="padding: 1.5rem">
-          <img
-            id="modalItemImg"
-            src=""
-            alt=""
-            style="
-              width: 100%;
-              height: 180px;
-              object-fit: cover;
-              border-radius: 12px;
-              margin-bottom: 1rem;
-            "
-          />
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              margin-bottom: 0.5rem;
-            "
-          >
-            <span
-              style="font-weight: 700; color: #0f172a"
-              id="modalItemLocation"
-              >Location</span
-            >
-            <span style="color: #1d70f5; font-weight: 700" id="modalItemHours"
-              >Hours</span
-            >
-          </div>
-          <p
-            style="
-              color: #64748b;
-              font-size: 0.9rem;
-              line-height: 1.5;
-              margin-bottom: 1.25rem;
-            "
-          >
-            Capacity status is live. Digital pass check-in is required at the
-            entry kiosk or via handheld scanner.
-          </p>
-          <div style="display: flex; gap: 0.6rem">
-            <button
-              class="btn-primary-blue"
-              style="flex: 1; justify-content: center"
-              onclick="
-                closePortalModal('itemDetailsModal');
-                location.href = '../index.html#featuredAttractions';
-              "
-            >
-              Book Tourist Pass
-            </button>
-            <button
-              style="
-                flex: 1;
-                padding: 0.75rem;
-                background: var(--bg-subtle);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-sm);
-                font-weight: 700;
-                cursor: pointer;
-                color: var(--text-main);
-              "
-              onclick="
-                closePortalModal('itemDetailsModal');
-                location.href = 'capacity.html';
-              "
-            >
-              Live Capacity
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-
-    <!-- Media Gallery Modal -->
-    <div
-      class="modal-overlay"
-      id="mediaGalleryModal"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="modal-dialog" style="max-width: 680px">
-        <div class="modal-header">
-          <h3 class="modal-title">Destination & Attraction Media Gallery</h3>
-          <button
-            class="modal-close"
-            onclick="closePortalModal('mediaGalleryModal')"
-          >
-            &times;
-          </button>
-        </div>
-        <div style="padding: 1.5rem">
-          <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 1.25rem">
-            High-definition photography of heritage landmarks, marine
-            sanctuaries, and cultural festivities across the Philippines.
-          </p>
-          <div
-            style="
-              display: grid;
-              grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-              gap: 0.85rem;
-              max-height: 400px;
-              overflow-y: auto;
-              padding-right: 0.25rem;
-            "
-          >
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/no-image.svg"
-                alt="Rizal Monument"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                Rizal Monument
-              </div>
-            </div>
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/no-image.svg"
-                alt="White Beach Boracay"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                Boracay Beach
-              </div>
-            </div>
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/no-image.svg"
-                alt="Pahiyas Festival"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                Pahiyas Festival
-              </div>
-            </div>
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/intramuros.jpg"
-                alt="Intramuros"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                Intramuros Walls
-              </div>
-            </div>
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/el-nido.jpg"
-                alt="El Nido Lagoon"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                El Nido Lagoons
-              </div>
-            </div>
-            <div
-              style="border-radius: 10px; overflow: hidden; position: relative"
-            >
-              <img
-                src="../assets/no-image.svg"
-                alt="Eco Sanctuary"
-                style="
-                  width: 100%;
-                  height: 130px;
-                  object-fit: cover;
-                  display: block;
-                "
-              />
-              <div
-                style="
-                  padding: 0.4rem 0.5rem;
-                  background: #f8fafc;
-                  font-size: 0.78rem;
-                  font-weight: 700;
-                  color: #0f172a;
-                "
-              >
-                Eco Sanctuary
-              </div>
-            </div>
-          </div>
-          <div
-            style="
-              margin-top: 1.25rem;
-              display: flex;
-              justify-content: flex-end;
-            "
-          >
-            <button
-              style="
-                padding: 0.65rem 1.25rem;
-                background: #0f766e;
-                color: #fff;
-                font-weight: 700;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-              "
-              onclick="closePortalModal('mediaGalleryModal')"
-            >
-              Close Gallery
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+  
 
     <!-- Supabase CDN Client & Config -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -751,45 +448,31 @@
     <script>
       // In-page search and filters
       const searchInput = document.getElementById("attractionsSearchInput");
-      const headerSearch = document.getElementById("headerSearchInput");
-      const filterTabs = document.querySelectorAll(".portal-filter-tab");
       const categorySelect = document.getElementById("categorySelect");
       const areaSelect = document.getElementById("areaSelect");
       const sortSelect = document.getElementById("sortSelect");
 
       function filterCards() {
-        const q = (
-          (searchInput?.value || "") +
-          " " +
-          (headerSearch?.value || "")
-        )
-          .toLowerCase()
-          .trim();
-        const activeTabCat =
-          document
-            .querySelector(".portal-filter-tab.active")
-            ?.getAttribute("data-tab-cat") || "all";
+        const q = (searchInput?.value || "").toLowerCase().trim();
         const cat = categorySelect ? categorySelect.value : "all";
         const area = areaSelect ? areaSelect.value : "all";
-        const sortMode = sortSelect ? sortSelect.value : "newest";
+        const sortMode = sortSelect ? sortSelect.value : "name";
         const grid = document.getElementById("portalCardsGrid");
         const cards = Array.from(
           document.querySelectorAll(".portal-item-card"),
         );
 
         cards.forEach((card) => {
-          const text = card.textContent.toLowerCase();
+          const cardTitle = (
+            card.getAttribute("data-title") || ""
+          ).toLowerCase();
           const cardCat = (
             card.getAttribute("data-category") || ""
           ).toLowerCase();
           const cardType = (card.getAttribute("data-type") || "").toLowerCase();
           const cardArea = (card.getAttribute("data-area") || "").toLowerCase();
 
-          const matchesQuery = !q || text.includes(q);
-          const matchesTab =
-            activeTabCat === "all" ||
-            cardCat === activeTabCat.toLowerCase() ||
-            cardType === activeTabCat.toLowerCase();
+          const matchesQuery = !q || cardTitle.includes(q);
           const matchesCat =
             cat === "all" ||
             cardCat === cat.toLowerCase() ||
@@ -797,7 +480,7 @@
           const matchesArea = area === "all" || cardArea === area.toLowerCase() || cardArea.includes(area.toLowerCase());
 
           card.style.display =
-            matchesQuery && matchesTab && matchesCat && matchesArea
+            matchesQuery && matchesCat && matchesArea
               ? "flex"
               : "none";
         });
@@ -829,164 +512,16 @@
       window.filterCards = filterCards;
       window.clearAttractionsFilters = function () {
         if (searchInput) searchInput.value = "";
-        if (headerSearch) headerSearch.value = "";
         if (categorySelect) categorySelect.value = "all";
         if (areaSelect) areaSelect.value = "all";
         if (sortSelect) sortSelect.value = "name";
-        filterTabs.forEach((t) => {
-          t.classList.toggle("active", t.getAttribute("data-tab-cat") === "all");
-        });
         filterCards();
       };
 
       searchInput?.addEventListener("input", filterCards);
-      headerSearch?.addEventListener("input", filterCards);
       categorySelect?.addEventListener("change", filterCards);
       areaSelect?.addEventListener("change", filterCards);
       sortSelect?.addEventListener("change", filterCards);
-
-      filterTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          filterTabs.forEach((t) => t.classList.remove("active"));
-          tab.classList.add("active");
-          filterCards();
-        });
-      });
-
-      window.openDetailsModal = function (
-        title,
-        location,
-        hours,
-        cap,
-        imgUrl,
-        attrId,
-      ) {
-        if (attrId) {
-          window.location.href = `attraction-details.html?id=${encodeURIComponent(attrId)}`;
-          return;
-        }
-        if (
-          window.TourismHubStore &&
-          typeof TourismHubStore.getCatalog === "function"
-        ) {
-          const catalog = TourismHubStore.getCatalog();
-          const found = catalog.find(
-            (a) =>
-              (a.title || "").toLowerCase().trim() ===
-              (title || "").toLowerCase().trim(),
-          );
-          if (found) {
-            window.location.href = `attraction-details.html?id=${encodeURIComponent(found.id)}`;
-            return;
-          }
-        }
-        document.getElementById("modalItemTitle").textContent = title;
-        document.getElementById("modalItemLocation").textContent = location;
-        document.getElementById("modalItemHours").textContent = hours;
-        document.getElementById("modalItemImg").src = imgUrl;
-        openPortalModal("itemDetailsModal");
-      };
-
-      function handlePortalAddAttr(e) {
-        e.preventDefault();
-        const title = document.getElementById("newAttrTitle").value.trim();
-        const category = document.getElementById("newAttrType").value;
-        const loc = document.getElementById("newAttrLocation").value;
-        const hours = document.getElementById("newAttrHours").value.trim();
-        const cap =
-          parseInt(document.getElementById("newAttrCap").value, 10) || 100;
-        const desc = document.getElementById("newAttrDesc").value.trim();
-
-        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        const mappedType =
-          window.TourismHubStore &&
-          typeof TourismHubStore.mapCategoryToType === "function"
-            ? TourismHubStore.mapCategoryToType(category)
-            : "spot";
-
-        const newAttr = {
-          id: slug + "-" + Math.floor(100 + Math.random() * 900),
-          title: title,
-          category: category,
-          type: mappedType,
-          status: "active",
-          operatingHours: hours,
-          admission: "Standard Access",
-          capacityPerSlot: cap,
-          image: "../assets/no-image.svg",
-          images: ["../assets/no-image.svg"],
-          location: loc,
-          badge: category,
-          description: desc,
-        };
-
-        if (window.TourismHubStore) {
-          TourismHubStore.addAttraction(newAttr);
-        }
-
-        closePortalModal("addAttractionModal");
-        document.getElementById("portalAddAttrForm").reset();
-        if (window.showPortalToast) {
-          showPortalToast(
-            `Attraction "${title}" published and live synchronized!`,
-          );
-        }
-      }
-
-      function handlePortalAddEvent(e) {
-        e.preventDefault();
-        const parentAttractionId =
-          document.getElementById("newEventAttractionId")?.value || "";
-        const title = document.getElementById("newEventTitle").value.trim();
-        const hours = document.getElementById("newEventHours").value.trim();
-        const adm = document.getElementById("newEventAdmission").value;
-        const cap =
-          parseInt(document.getElementById("newEventCap").value, 10) || 100;
-        const desc = document.getElementById("newEventDesc").value.trim();
-
-        const catalog =
-          window.TourismHubStore &&
-          typeof TourismHubStore.getCatalog === "function"
-            ? TourismHubStore.getCatalog()
-            : [];
-        const parentAttr = catalog.find((a) => a.id === parentAttractionId);
-        const attractionTitle = parentAttr
-          ? parentAttr.title
-          : "Attraction Event";
-        const loc = parentAttr ? parentAttr.location : "Manila";
-        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-        const newEvent = {
-          id: `event-${slug}-${Date.now()}`,
-          title: title,
-          type: "event",
-          parentAttractionId: parentAttractionId,
-          attractionTitle: attractionTitle,
-          category: attractionTitle,
-          badge: parentAttractionId,
-          status: "active",
-          operatingHours: hours,
-          admission: adm,
-          capacityPerSlot: cap,
-          image: "../assets/no-image.svg",
-          images: ["../assets/no-image.svg"],
-          location: loc,
-          description: desc,
-        };
-
-        if (
-          window.TourismHubStore &&
-          typeof TourismHubStore.addEvent === "function"
-        ) {
-          TourismHubStore.addEvent(newEvent);
-        }
-
-        closePortalModal("addEventModal");
-        document.getElementById("portalAddEventForm").reset();
-        if (window.showPortalToast) {
-          showPortalToast(`Event "${title}" scheduled for ${attractionTitle}!`);
-        }
-      }
   </script>
   <script src="../js/pages/events-catalog.js"></script>
   <script>

@@ -187,13 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!matchesFilterValue(item, dropdownCat)) {
         return false;
       }
-      // Text search
+      // Text search (title only)
       if (searchTerm) {
-        const matchesName = item.title?.toLowerCase().includes(searchTerm);
-        const matchesCat = item.category?.toLowerCase().includes(searchTerm);
-        const matchesLoc = item.location?.toLowerCase().includes(searchTerm);
-        const matchesDesc = item.description?.toLowerCase().includes(searchTerm);
-        return matchesName || matchesCat || matchesLoc || matchesDesc;
+        return String(item.title || '').toLowerCase().includes(searchTerm);
       }
       return true;
     });
@@ -357,11 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (evLoc !== dropdownCat.toLowerCase()) return false;
       }
       if (searchTerm) {
-        const matchesTitle = ev.title?.toLowerCase().includes(searchTerm);
-        const matchesAttr = ev.attractionTitle?.toLowerCase().includes(searchTerm);
-        const matchesLoc = ev.location?.toLowerCase().includes(searchTerm);
-        const matchesDesc = ev.description?.toLowerCase().includes(searchTerm);
-        return matchesTitle || matchesAttr || matchesLoc || matchesDesc;
+        return String(ev.title || '').toLowerCase().includes(searchTerm);
       }
       return true;
     });
@@ -513,8 +505,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     const matches = combined.filter(item => {
-      const hay = `${item.title || ''} ${item.category || ''} ${item.location || ''} ${item.description || ''}`.toLowerCase();
-      const matchesQuery = !query || hay.includes(query);
+      const title = String(item.title || '').toLowerCase();
+      const matchesQuery = !query || title.includes(query);
       let matchesFilter = true;
       if (filterVal !== 'all') {
         if (filterVal === 'Manila' || filterVal === 'Quezon City') {

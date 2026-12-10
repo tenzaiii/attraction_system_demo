@@ -1075,10 +1075,7 @@
       const matches = query
         ? catalog.filter(item => {
             const name = String(item.title || item.name || '').toLowerCase();
-            const loc = String(item.location || '').toLowerCase();
-            const cat = String(item.category || '').toLowerCase();
-            const type = String(item.type || '').toLowerCase();
-            return name.includes(query) || loc.includes(query) || cat.includes(query) || type.includes(query);
+            return name.includes(query);
           })
         : catalog;
 

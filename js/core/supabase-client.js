@@ -563,24 +563,25 @@
     mapCatalogFromDb(row) {
       if (!row) return null;
 
-      // Extract and sanitize images array (filter out any legacy mock Unsplash links)
+      // Extract and sanitize images array (filter out placeholders)
+      const isValidImg = (url) => {
+        if (!url || typeof url !== 'string') return false;
+        const trimmed = url.trim();
+        return Boolean(trimmed && !trimmed.includes('no-image.svg'));
+      };
       let parsedImages = [];
       if (Array.isArray(row.images)) {
         parsedImages = row.images;
       } else if (typeof row.images === 'string' && row.images.trim().startsWith('[')) {
         try { parsedImages = JSON.parse(row.images); } catch (_) { parsedImages = []; }
       }
-      parsedImages = parsedImages
-        .filter(url => url && typeof url === 'string' && !url.includes('images.unsplash.com/photo-'))
-        .slice(0, 1);
+      parsedImages = parsedImages.filter(isValidImg).map(u => u.trim()).slice(0, 1);
 
-      const rawImage = row.image && !String(row.image).includes('images.unsplash.com/photo-')
-        ? row.image
+      const rawImage = isValidImg(row.image)
+        ? row.image.trim()
         : (parsedImages[0] || 'assets/no-image.svg');
 
-      if (parsedImages.length === 0) {
-        parsedImages = [rawImage];
-      }
+      parsedImages = [rawImage];
 
       const isEvent = row.type === 'event';
       const rawAdmission = row.admission ? String(row.admission).replace(/\$(\d+)/g, '₱$1') : '';

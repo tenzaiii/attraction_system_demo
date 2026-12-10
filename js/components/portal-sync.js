@@ -52,16 +52,6 @@
       if (totalCapacityEl) totalCapacityEl.textContent = totalCapacitySum > 0 ? totalCapacitySum.toLocaleString() : '0';
       if (totalVisitorsEl) totalVisitorsEl.textContent = totalBookedSum > 0 ? totalBookedSum.toLocaleString() : '0';
 
-      // Populate parent attraction selector in Add Event modal if present
-      const portalEventAttrSel = document.getElementById('newEventAttractionId');
-      if (portalEventAttrSel) {
-        const curSel = portalEventAttrSel.value;
-        portalEventAttrSel.innerHTML = catalog.map(a => `<option value="${a.id}">${a.title} (${a.location})</option>`).join('');
-        if (curSel && catalog.some(a => a.id === curSel)) {
-          portalEventAttrSel.value = curSel;
-        }
-      }
-
       // Populate area / location filter dropdown dynamically
       const areaSelect = document.getElementById('areaSelect');
       if (areaSelect) {
@@ -93,7 +83,7 @@
             if (Array.isArray(catList) && catList.length > 0 && window.TourismHubStore && typeof TourismHubStore.saveCatalog === 'function') {
               TourismHubStore.saveCatalog(catList);
             }
-            renderAttractionsPage();
+            syncAttractionsPage();
           });
           return;
         }
@@ -105,98 +95,97 @@
         `;
       } else {
         const sortedCatalog = [...catalog].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
-        grid.innerHTML = sortedCatalog.map(item => {
-          const badgeLabel = item.category || item.badge || 'Attraction';
-          const linkedEvents = events.filter(ev => ev.parentAttractionId === item.id);
-
-          // Compute capacity from slots if available
-          let capText = `${item.capacityPerSlot || 100} slots`;
-          let capSortVal = item.capacityPerSlot || 100;
-          if (capacityData[item.id] && capacityData[item.id].length > 0) {
-            const firstSlot = capacityData[item.id][0];
-            capText = `${firstSlot.booked} / ${firstSlot.max}`;
-            capSortVal = firstSlot.max || capSortVal;
-          }
-
-          const fallbackImg = (item.image && !String(item.image).includes('images.unsplash.com/photo-'))
-            ? item.image
-            : '../assets/no-image.svg';
-          const locationStr = item.location || 'Manila';
-          const hoursStr = item.operatingHours || '08:00 AM – 06:00 PM';
+        const renderSig = sortedCatalog.map(item => {
           const isFav = (typeof TourismHubStore.isFavorite === 'function') ? TourismHubStore.isFavorite(item.id) : false;
+          return `${item.id}|${item.image || ''}|${item.title || ''}|${item.category || ''}|${item.location || ''}|${isFav ? 1 : 0}`;
+        }).join(';;');
 
-          return `
-            <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" data-created="${item.created_at || item.createdAt || ''}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
-              <div class="portal-item-media image-preload-wrapper" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View ${item.title} details">
-                <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.onerror=null; this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='../assets/no-image.svg';">
-                <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
-                        title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
-                        onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">
-                  <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
-                </button>
-                <span class="portal-badge-tag attraction">${badgeLabel}</span>
-              </div>
-              <div class="portal-item-body">
-                <h3 class="portal-item-title" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View details">${item.title}</h3>
-                <div class="card-rating" style="margin: 0.25rem 0 0.5rem;">
-                  <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
-                  <span>${item.rating || '4.8'}</span>
-                  <span class="rating-count">(${item.reviews || '120'})</span>
-                </div>
-                <p class="portal-item-desc">${item.description || 'Explore verified visitor spots with real-time capacity monitoring.'}</p>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
+        if (grid.dataset.renderSig !== renderSig || grid.querySelectorAll('.portal-item-card').length !== sortedCatalog.length) {
+          grid.dataset.renderSig = renderSig;
+          grid.innerHTML = sortedCatalog.map((item, idx) => {
+            const badgeLabel = item.category || item.badge || 'Attraction';
+            const linkedEvents = events.filter(ev => ev.parentAttractionId === item.id);
 
-      // Render Upcoming Events aside list strictly from TourismHubStore.getEvents()
-      const eventsListContainer = document.querySelector('.upcoming-events-list');
-      if (eventsListContainer) {
-        if (events.length > 0) {
-          const now = new Date();
-          const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-          const todayEvents = events.filter(ev => ev.eventDate === todayKey);
-          const otherUpcoming = events.filter(ev => ev.eventDate !== todayKey);
+            // Compute capacity from slots if available
+            let capText = `${item.capacityPerSlot || 100} slots`;
+            let capSortVal = item.capacityPerSlot || 100;
+            if (capacityData[item.id] && capacityData[item.id].length > 0) {
+              const firstSlot = capacityData[item.id][0];
+              capText = `${firstSlot.booked} / ${firstSlot.max}`;
+              capSortVal = firstSlot.max || capSortVal;
+            }
 
-          const renderEventRow = (ev, isToday) => {
-            const targetId = ev.parentAttractionId || ev.id;
-            const parentName = ev.attractionTitle || 'Attraction Event';
+            const rawImg = String(item.image || '').trim();
+            const fallbackImg = (rawImg && !rawImg.endsWith('no-image.svg'))
+              ? rawImg
+              : '../assets/no-image.svg';
+            const locationStr = item.location || 'Manila';
+            const hoursStr = item.operatingHours || '08:00 AM – 06:00 PM';
+            const isFav = (typeof TourismHubStore.isFavorite === 'function') ? TourismHubStore.isFavorite(item.id) : false;
+            const loadAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+
             return `
-              <div class="upcoming-event-item" style="cursor: pointer;" onclick="window.location.href = (window.appUrl ? window.appUrl('event-details.html?id=${encodeURIComponent(ev.id)}') : 'pages/event-details.html?id=${encodeURIComponent(ev.id)}')" title="View ${parentName} & event details">
-                <img src="${(ev.image && !String(ev.image).includes('images.unsplash.com/photo-')) ? ev.image : '../assets/no-image.svg'}" alt="${ev.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="upcoming-event-img" onerror="this.onerror=null; this.src='../assets/no-image.svg'">
-                <div class="upcoming-event-details">
-                  <span class="upcoming-event-name">${ev.title}</span>
-                  <span class="upcoming-event-time">
-                    <i class="bi bi-clock" style="font-size:12px" aria-hidden="true"></i>
-                    ${ev.operatingHours || 'Scheduled Event'}
-                  </span>
-                  <span class="upcoming-event-loc">${parentName} (${ev.location || 'Manila'})</span>
-                  <span class="upcoming-event-badge" style="${isToday ? 'background: rgba(16, 185, 129, 0.16); color: #059669;' : ''}">${isToday ? 'Today' : 'Event'}</span>
+              <article class="portal-item-card" data-id="${item.id}" data-type="${item.type || 'spot'}" data-category="${item.category || 'Tourist Spot'}" data-area="${locationStr}" data-title="${item.title}" data-capacity="${capSortVal}" data-created="${item.created_at || item.createdAt || ''}" style="cursor: pointer;" onclick="if (!event.target.closest('button') && !event.target.closest('a')) window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')">
+                <div class="portal-item-media image-preload-wrapper" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View ${item.title} details">
+                  <img src="${fallbackImg}" alt="${item.title}" class="is-preloading" ${loadAttr} decoding="async" referrerpolicy="no-referrer" onload="this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded');" onerror="this.onerror=null; this.classList.remove('is-preloading'); this.classList.add('is-loaded'); this.parentElement.classList.add('img-loaded'); this.src='../assets/no-image.svg';">
+                  <button class="portal-card-wishlist-btn ${isFav ? 'saved' : ''}" 
+                          title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
+                          onclick="event.stopPropagation(); togglePortalFavorite('${item.id}', '${item.title.replace(/'/g, "\\'")}', this, event)">
+                    <i class="bi bi-heart" style="font-size:18px" aria-hidden="true"></i>
+                  </button>
+                  <span class="portal-badge-tag attraction">${badgeLabel}</span>
                 </div>
-              </div>
+                <div class="portal-item-body">
+                  <h3 class="portal-item-title" onclick="window.location.href = (window.appUrl ? window.appUrl('attraction-details.html?id=${item.id}') : 'pages/attraction-details.html?id=${item.id}')" style="cursor: pointer;" title="View details">${item.title}</h3>
+                  <div class="card-rating" style="margin: 0.25rem 0 0.5rem;">
+                    <i class="bi bi-star-fill star-icon" aria-hidden="true"></i>
+                    <span>${item.rating || '4.8'}</span>
+                    <span class="rating-count">(${item.reviews || '120'})</span>
+                  </div>
+                  <p class="portal-item-desc">${item.description || 'Explore verified visitor spots with real-time capacity monitoring.'}</p>
+                </div>
+              </article>
             `;
-          };
+          }).join('');
+        }
 
-          let html = '';
-          html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary, #0f766e); margin: 0.25rem 0 0.45rem;">Today's Events</div>`;
-          if (todayEvents.length > 0) {
-            html += todayEvents.map(ev => renderEventRow(ev, true)).join('');
-          } else {
-            html += `<div style="font-size: 0.8rem; color: var(--text-muted); padding: 0.45rem 0 0.75rem;">No events scheduled for today.</div>`;
+        // Resolve any missing attraction photos from Supabase Storage bucket (attractions/{id}/*)
+        if (window.TourismHubSupabase && typeof TourismHubSupabase.fetchAttractionImagesFromBucket === 'function' && TourismHubSupabase.isReady()) {
+          if (!window.__checkedBucketPhotoIds) window.__checkedBucketPhotoIds = new Set();
+          const missingPhotoItems = sortedCatalog.filter(item => {
+            const rawImg = String(item.image || '').trim();
+            const isMissing = !rawImg || rawImg.includes('no-image.svg');
+            return isMissing && item.id && !window.__checkedBucketPhotoIds.has(item.id);
+          });
+          if (missingPhotoItems.length > 0) {
+            missingPhotoItems.forEach(item => window.__checkedBucketPhotoIds.add(item.id));
+            Promise.all(
+              missingPhotoItems.map(async item => {
+                try {
+                  const urls = await TourismHubSupabase.fetchAttractionImagesFromBucket(item.id);
+                  return (Array.isArray(urls) && urls.length > 0) ? { id: item.id, url: urls[0] } : null;
+                } catch (_) {
+                  return null;
+                }
+              })
+            ).then(results => {
+              const found = results.filter(Boolean);
+              if (!found.length) return;
+              const foundMap = new Map(found.map(r => [r.id, r.url]));
+              found.forEach(({ id, url }) => {
+                const cardImg = grid.querySelector(`.portal-item-card[data-id="${CSS.escape(id)}"] .portal-item-media img`);
+                if (cardImg) cardImg.src = url;
+              });
+              if (window.TourismHubStore && typeof TourismHubStore.getCatalog === 'function' && typeof TourismHubStore.saveCatalog === 'function') {
+                const current = TourismHubStore.getCatalog();
+                const updated = current.map(item => foundMap.has(item.id)
+                  ? { ...item, image: foundMap.get(item.id), images: [foundMap.get(item.id)] }
+                  : item
+                );
+                TourismHubStore.saveCatalog(updated);
+              }
+            });
           }
-
-          if (otherUpcoming.length > 0) {
-            html += `<div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 0.75rem 0 0.45rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">All Upcoming Events</div>`;
-            html += otherUpcoming.slice(0, 6).map(ev => renderEventRow(ev, false)).join('');
-          }
-          eventsListContainer.innerHTML = html;
-        } else {
-          eventsListContainer.innerHTML = `
-            <div style="text-align: center; padding: 1.5rem 0.75rem; color: var(--text-muted); font-size: 0.85rem;">
-              No upcoming events scheduled.
-            </div>
-          `;
         }
       }
 

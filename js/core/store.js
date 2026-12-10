@@ -189,17 +189,19 @@ window.appUrl = function (target) {
   }
 
   function extractSingleImage(item) {
-    const candidates = Array.isArray(item && item.images)
-      ? item.images
-      : (item && item.image ? [item.image] : []);
-    const clean = candidates
-      .filter(url => url && typeof url === 'string' && !url.includes('images.unsplash.com/photo-'))
-      .slice(0, 1);
-    const primary = item && item.image && !String(item.image).includes('images.unsplash.com/photo-')
-      ? item.image
-      : (clean[0] || 'assets/no-image.svg');
-    const images = clean.length > 0 ? clean : [primary];
-    return { image: images[0], images };
+    const isValidImg = (url) => {
+      if (!url || typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      if (!trimmed) return false;
+      if (trimmed.includes('no-image.svg')) return false;
+      return true;
+    };
+    const rawImage = item && isValidImg(item.image) ? item.image.trim() : '';
+    const candidates = Array.isArray(item && item.images) ? item.images : [];
+    const clean = candidates.filter(isValidImg).map(u => u.trim());
+    const primary = rawImage || clean[0] || 'assets/no-image.svg';
+    const images = [primary];
+    return { image: primary, images };
   }
 
   function normalizeAttractionItem(item) {
@@ -516,6 +518,17 @@ window.appUrl = function (target) {
     window.dispatchEvent(new CustomEvent('tourismhub:sync', { detail: { key, val } }));
   }
 
+  // One-time cache refresh when schema/cache version bumps (clears stale stripped image entries)
+  const CACHE_SCHEMA_VER = '1.7.7';
+  try {
+    if (localStorage.getItem('tourismhub_cache_ver') !== CACHE_SCHEMA_VER) {
+      localStorage.removeItem(KEYS.CATALOG);
+      localStorage.removeItem(KEYS.EVENTS);
+      sessionStorage.removeItem('tourismhub_last_sync_ts');
+      localStorage.setItem('tourismhub_cache_ver', CACHE_SCHEMA_VER);
+    }
+  } catch (_) {}
+
   // Initialize store if keys don't exist
   if (!localStorage.getItem(KEYS.CATALOG)) {
     setItem(KEYS.CATALOG, DEFAULT_CATALOG);
@@ -619,6 +632,15 @@ window.appUrl = function (target) {
           ...(existingLocal || {}),
           ...rawRemote
         };
+        // Never let a placeholder `no-image.svg` from remote overwrite a real cached/bucket image
+        const remoteImg = String(rawRemote.image || '').trim();
+        const remoteHasRealImg = Boolean(remoteImg && !remoteImg.includes('no-image.svg'));
+        const localImg = String((existingLocal && existingLocal.image) || '').trim();
+        const localHasRealImg = Boolean(localImg && !localImg.includes('no-image.svg'));
+        if (!remoteHasRealImg && localHasRealImg) {
+          mergedRaw.image = localImg;
+          mergedRaw.images = [localImg];
+        }
         if (!rawRemote.mapEmbed && !rawRemote.map_embed && !rawRemote.rawMapEmbed && existingLocal) {
           mergedRaw.rawMapEmbed = existingLocal.rawMapEmbed || existingLocal.mapEmbed || '';
         }
@@ -631,35 +653,126 @@ window.appUrl = function (target) {
       const mergedCatalog = Array.from(catalogMap.values());
       setItem(KEYS.CATALOG, mergedCatalog);
       preloadAttractionImages(mergedCatalog);
+      resolveMissingBucketPhotos(mergedCatalog);
     }
   }
 
-  // Preload image assets into browser cache to prevent layout jumps & sluggish rendering
-  const preloadedImageUrls = new Set();
-  function preloadImages(urls) {
-    if (typeof window === 'undefined' || !Array.isArray(urls)) return;
-    urls.forEach(url => {
-      if (!url || typeof url !== 'string' || preloadedImageUrls.has(url)) return;
-      preloadedImageUrls.add(url);
-      try {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-      } catch (_) {}
+  // Centralized Supabase Storage bucket photo fallback for all pages (Home, Catalog, Details, Itinerary, Admin)
+  const checkedBucketPhotoIds = new Set();
+  function resolveMissingBucketPhotos(catalogList) {
+    if (typeof window === 'undefined' || !Array.isArray(catalogList) || catalogList.length === 0) return;
+    if (!window.TourismHubSupabase || typeof TourismHubSupabase.fetchAttractionImagesFromBucket !== 'function' || !TourismHubSupabase.isReady()) {
+      return;
+    }
+    const missing = catalogList.filter(item => {
+      if (!item || !item.id || checkedBucketPhotoIds.has(item.id)) return false;
+      const img = String(item.image || '').trim();
+      return !img || img.includes('no-image.svg');
+    });
+    if (!missing.length) return;
+    missing.forEach(item => checkedBucketPhotoIds.add(item.id));
+
+    Promise.all(
+      missing.map(async item => {
+        try {
+          const urls = await TourismHubSupabase.fetchAttractionImagesFromBucket(item.id);
+          return (Array.isArray(urls) && urls.length > 0) ? { id: item.id, url: urls[0] } : null;
+        } catch (_) {
+          return null;
+        }
+      })
+    ).then(results => {
+      const found = results.filter(Boolean);
+      if (!found.length) return;
+      const foundMap = new Map(found.map(r => [r.id, r.url]));
+      const current = getItem(KEYS.CATALOG, []);
+      if (!Array.isArray(current) || current.length === 0) return;
+      let changed = false;
+      const updated = current.map(item => {
+        if (item && foundMap.has(item.id)) {
+          changed = true;
+          const url = foundMap.get(item.id);
+          return { ...item, image: url, images: [url] };
+        }
+        return item;
+      });
+      if (changed) {
+        setItem(KEYS.CATALOG, updated);
+        preloadImages(found.map(r => r.url));
+      }
+      try { sessionStorage.setItem('tourismhub_bucket_checked_ts', String(Date.now())); } catch (_) {}
     });
   }
 
+  // Preload all catalog attraction images: first 6 immediately (A-Z order), rest in background batches of 6
+  const preloadedImageUrls = new Set();
+  function loadSingleImage(url, highPriority) {
+    if (!url || typeof url !== 'string' || preloadedImageUrls.has(url)) return;
+    if (!/^https?:\/\//i.test(url) || url.includes('no-image.svg')) return;
+    preloadedImageUrls.add(url);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      if (highPriority) img.fetchPriority = 'high';
+      img.src = url;
+    } catch (_) {}
+  }
+
+  function preloadImages(urls) {
+    if (typeof window === 'undefined' || !Array.isArray(urls)) return;
+    const queue = [];
+    const seen = new Set();
+    urls.forEach(url => {
+      if (!url || typeof url !== 'string') return;
+      const clean = url.trim();
+      if (!clean || seen.has(clean) || preloadedImageUrls.has(clean)) return;
+      if (!/^https?:\/\//i.test(clean) || clean.includes('no-image.svg')) return;
+      seen.add(clean);
+      queue.push(clean);
+    });
+    if (!queue.length) return;
+
+    // 1. Immediately preload the first 6 above-the-fold images
+    queue.slice(0, 6).forEach(url => loadSingleImage(url, true));
+
+    // 2. Background-preload all remaining images in batches of 6
+    const rest = queue.slice(6);
+    if (!rest.length) return;
+    let idx = 0;
+    const scheduleNext = (fn) => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(fn, { timeout: 300 });
+      } else {
+        setTimeout(fn, 120);
+      }
+    };
+    const pumpBatch = () => {
+      const batch = rest.slice(idx, idx + 6);
+      idx += 6;
+      batch.forEach(url => loadSingleImage(url, false));
+      if (idx < rest.length) {
+        scheduleNext(pumpBatch);
+      }
+    };
+    scheduleNext(pumpBatch);
+  }
+
   function preloadAttractionImages(items) {
-    if (!Array.isArray(items)) return;
+    if (!Array.isArray(items) || items.length === 0) return;
+    // Sort A-Z by title so the top visible cards in Attractions Catalog preload first
+    const sorted = [...items].sort((a, b) =>
+      String((a && a.title) || '').localeCompare(String((b && b.title) || ''))
+    );
     const urls = [];
-    items.forEach(item => {
+    sorted.forEach(item => {
       if (!item) return;
-      if (item.image && typeof item.image === 'string' && !item.image.includes('images.unsplash.com/photo-')) {
+      if (item.image && typeof item.image === 'string') {
         urls.push(item.image);
       }
       if (Array.isArray(item.images)) {
         item.images.forEach(img => {
-          if (img && typeof img === 'string' && !img.includes('images.unsplash.com/photo-')) {
+          if (img && typeof img === 'string') {
             urls.push(img);
           }
         });
@@ -667,6 +780,14 @@ window.appUrl = function (target) {
     });
     preloadImages(urls);
   }
+
+  // Immediately prioritize preloading cached catalog attraction images on startup
+  try {
+    const initialCatalog = getItem(KEYS.CATALOG, []);
+    if (Array.isArray(initialCatalog) && initialCatalog.length > 0) {
+      preloadAttractionImages(initialCatalog);
+    }
+  } catch (_) {}
 
   // Public Store API
   const TourismHubStore = {
@@ -1712,7 +1833,9 @@ window.appUrl = function (target) {
       const cachedCatalog = getItem(KEYS.CATALOG, []);
       const isSameUser = lastSyncUser === currentSyncUser;
       const cachedEvents = getItem(KEYS.EVENTS, []);
-      const isCacheFresh = !force && isSameUser && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && Array.isArray(cachedEvents) && cachedEvents.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
+      const bucketAlreadyChecked = Boolean(sessionStorage.getItem('tourismhub_bucket_checked_ts'));
+      const hasMissingCatalogImage = !bucketAlreadyChecked && Array.isArray(cachedCatalog) && cachedCatalog.some(item => !item || !item.image || String(item.image).includes('no-image.svg'));
+      const isCacheFresh = !force && isSameUser && !hasMissingCatalogImage && Array.isArray(cachedCatalog) && cachedCatalog.length > 0 && Array.isArray(cachedEvents) && cachedEvents.length > 0 && (Date.now() - lastSyncTs) < SYNC_TTL_MS;
 
       try {
         if (!isCacheFresh) {

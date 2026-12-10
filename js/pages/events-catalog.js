@@ -32,8 +32,8 @@
 
     let list = events.filter(ev => {
       if (q) {
-        const hay = `${ev.title || ''} ${ev.attractionTitle || ''} ${ev.location || ''} ${ev.description || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const title = String(ev.title || '').toLowerCase();
+        if (!title.includes(q)) return false;
       }
       if (activeLocation !== 'all') {
         const loc = String(ev.location || '').toLowerCase();
