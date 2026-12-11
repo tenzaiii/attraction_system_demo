@@ -159,12 +159,14 @@
       if (!supabaseClient || !code) return { success: false };
       try {
         const cleanCode = String(code).toUpperCase().trim();
-        const { error } = await supabaseClient
-          .from('passes')
-          .update({ status: 'cancelled' })
-          .ilike('pass_code', cleanCode);
-        if (error) console.warn('⚠️ [Supabase] cancelPass error:', error.message);
-        return { success: !error, message: error ? error.message : 'Pass cancelled.' };
+        const [passRes, resvRes] = await Promise.allSettled([
+          supabaseClient.from('passes').update({ status: 'cancelled' }).ilike('pass_code', cleanCode),
+          supabaseClient.from('catalog_reservations').update({ status: 'cancelled' }).ilike('booking_reference', cleanCode)
+        ]);
+        const passErr = passRes.status === 'fulfilled' ? passRes.value.error : passRes.reason;
+        const resvErr = resvRes.status === 'fulfilled' ? resvRes.value.error : resvRes.reason;
+        if (passErr && resvErr) console.warn('⚠️ [Supabase] cancelPass error:', passErr.message || resvErr.message);
+        return { success: !passErr || !resvErr, message: (passErr && resvErr) ? (passErr.message || 'Cancel failed') : 'Pass cancelled.' };
       } catch (e) {
         console.warn('⚠️ [Supabase] cancelPass exception:', e.message);
         return { success: false, message: e.message };
@@ -1263,26 +1265,98 @@
     },
 
     /**
-     * Fetch all passes from Supabase `passes` table
+     * Map database row from `catalog_reservations` table to client pass object
+     * Uses `booking_reference` as `pass_code` and `catalog_title` as `attraction_title`
+     */
+    mapCatalogReservationFromDb(row) {
+      if (!row || !row.booking_reference) return null;
+      const rawAmt = row.total_amount ?? row.amount_paid ?? row.amount ?? 0;
+      const amtNum = typeof rawAmt === 'number'
+        ? rawAmt
+        : (parseFloat(String(rawAmt || '0').replace(/[^0-9.-]+/g, '')) || 0);
+      const rawStatus = String(row.status || 'valid').toLowerCase().trim();
+      const normalizedStatus = (rawStatus === 'confirmed' || rawStatus === 'paid' || rawStatus === 'active' || rawStatus === 'booked')
+        ? 'valid'
+        : rawStatus;
+      let checkedInTime = null;
+      if (row.scanned_at) {
+        try {
+          checkedInTime = new Date(row.scanned_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (_) {
+          checkedInTime = row.scanned_at;
+        }
+      }
+      const visitorName = row.visitor_name || row.guest_name || row.customer_name || row.full_name || 'Tourist Guest';
+      const visitorEmail = row.visitor_email || row.guest_email || row.customer_email || row.email || '';
+      const validDate = row.reservation_date || row.visit_date || row.booking_date || row.pass_date || row.date || 'Today';
+      const slot = row.time_slot || row.slot || row.schedule || 'All Day';
+      const partySize = Number(row.party_size || row.guests || row.guest_count || row.quantity || 1);
+      return {
+        id: row.id,
+        code: String(row.booking_reference).toUpperCase().trim(),
+        visitorName,
+        touristName: visitorName,
+        visitorEmail,
+        bookedByEmail: visitorEmail,
+        userId: row.user_id || null,
+        bookedByUserId: row.user_id || null,
+        attractionId: row.catalog_id || row.attraction_id || '',
+        attraction: row.catalog_title || row.attraction_title || 'Catalog Reservation',
+        partySize,
+        pax: partySize,
+        validDate,
+        date: validDate,
+        slot,
+        passType: 'Catalog Reservation Pass',
+        sourceTable: 'catalog_reservations',
+        amount: `₱${amtNum.toFixed(2)}`,
+        status: normalizedStatus,
+        checkedInAt: checkedInTime,
+        scannedAt: row.scanned_at || null,
+        scannedBy: row.scanned_by || null,
+        created_at: row.created_at
+      };
+    },
+
+    /**
+     * Fetch all passes from Supabase `passes` and `catalog_reservations` tables
      */
     async fetchPasses() {
       if (!supabaseClient) return null;
       try {
-        const { data, error } = await supabaseClient
-          .from('passes')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const [passesRes, resvRes] = await Promise.allSettled([
+          supabaseClient.from('passes').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('catalog_reservations').select('*').order('created_at', { ascending: false })
+        ]);
 
-        if (error) throw error;
-        if (!Array.isArray(data)) return {};
         const passesMap = {};
-        data.forEach(row => {
-          const mapped = this.mapPassFromDb(row);
-          if (mapped && mapped.code) {
-            passesMap[mapped.code] = mapped;
-          }
-        });
-        return passesMap;
+        let hadSuccess = false;
+
+        if (resvRes.status === 'fulfilled' && !resvRes.value.error && Array.isArray(resvRes.value.data)) {
+          hadSuccess = true;
+          resvRes.value.data.forEach(row => {
+            const mapped = this.mapCatalogReservationFromDb(row);
+            if (mapped && mapped.code) {
+              passesMap[mapped.code] = mapped;
+            }
+          });
+        } else if (resvRes.status === 'fulfilled' && resvRes.value.error) {
+          console.warn('⚠️ [Supabase] Failed to fetch catalog_reservations:', resvRes.value.error.message);
+        }
+
+        if (passesRes.status === 'fulfilled' && !passesRes.value.error && Array.isArray(passesRes.value.data)) {
+          hadSuccess = true;
+          passesRes.value.data.forEach(row => {
+            const mapped = this.mapPassFromDb(row);
+            if (mapped && mapped.code) {
+              passesMap[mapped.code] = mapped;
+            }
+          });
+        } else if (passesRes.status === 'fulfilled' && passesRes.value.error) {
+          console.warn('⚠️ [Supabase] Failed to fetch passes:', passesRes.value.error.message);
+        }
+
+        return hadSuccess ? passesMap : null;
       } catch (err) {
         console.warn('⚠️ [Supabase] Failed to fetch passes:', err.message);
         return null;
@@ -1290,7 +1364,7 @@
     },
 
     /**
-     * Fetch a single pass by its pass_code directly from Supabase `passes` table
+     * Fetch a single pass by its pass_code (or catalog_reservations.booking_reference)
      */
     async getPassByCode(code) {
       if (!supabaseClient || !code) return null;
@@ -1302,8 +1376,16 @@
           .ilike('pass_code', cleanCode)
           .maybeSingle();
 
-        if (error) throw error;
-        return data ? this.mapPassFromDb(data) : null;
+        if (!error && data) return this.mapPassFromDb(data);
+
+        const { data: resvData, error: resvErr } = await supabaseClient
+          .from('catalog_reservations')
+          .select('*')
+          .ilike('booking_reference', cleanCode)
+          .maybeSingle();
+
+        if (!resvErr && resvData) return this.mapCatalogReservationFromDb(resvData);
+        return null;
       } catch (err) {
         console.warn('⚠️ [Supabase] getPassByCode error:', err.message);
         return null;
@@ -1340,22 +1422,30 @@
     },
 
     /**
-     * Update pass status in Supabase `passes` table when scanned at entrance gate
+     * Update pass status in Supabase `passes` and `catalog_reservations` when scanned at entrance gate
      */
     async updatePassScanStatus(code, status, scannedBy = 'Digital Gate Scanner') {
       if (!supabaseClient || !code) return null;
       try {
         const cleanCode = String(code).trim().toUpperCase();
-        const { error } = await supabaseClient
-          .from('passes')
-          .update({
-            status: status,
-            scanned_at: new Date().toISOString(),
-            scanned_by: scannedBy
-          })
-          .ilike('pass_code', cleanCode);
+        const [passRes, resvRes] = await Promise.allSettled([
+          supabaseClient
+            .from('passes')
+            .update({
+              status: status,
+              scanned_at: new Date().toISOString(),
+              scanned_by: scannedBy
+            })
+            .ilike('pass_code', cleanCode),
+          supabaseClient
+            .from('catalog_reservations')
+            .update({ status: status })
+            .ilike('booking_reference', cleanCode)
+        ]);
 
-        if (error) throw error;
+        const passErr = passRes.status === 'fulfilled' ? passRes.value.error : passRes.reason;
+        const resvErr = resvRes.status === 'fulfilled' ? resvRes.value.error : resvRes.reason;
+        if (passErr && resvErr) throw passErr;
         console.log(`⚡ [Supabase] Updated pass ${cleanCode} status to "${status}"`);
         return { success: true };
       } catch (err) {

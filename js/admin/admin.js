@@ -2140,17 +2140,11 @@ document.addEventListener('DOMContentLoaded', () => {
       attendanceTrendsTable.innerHTML = sortedRows.map(({ item, metrics }) => {
         const { todayPax, utilRate, weekPax } = metrics;
 
-        let statusText = 'Normal';
-        let statusClass = 'active';
         let utilColor = '#0f766e';
 
         if (utilRate >= 90) {
-          statusText = 'Critical';
-          statusClass = 'closed';
           utilColor = '#dc2626';
         } else if (utilRate >= 75) {
-          statusText = 'Peak';
-          statusClass = 'maintenance';
           utilColor = '#d97706';
         }
 
@@ -2169,11 +2163,6 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div style="width: ${utilRate}%; height: 100%; background: ${utilColor}; border-radius: 99px;"></div>
                 </div>
               </div>
-            </td>
-            <td>
-              <span class="catalog-status-badge ${statusClass}">
-                ${statusText}
-              </span>
             </td>
           </tr>
         `;
